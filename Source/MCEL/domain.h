@@ -50,6 +50,7 @@
  */
 
 #ifndef MCEL_DOMAIN_H
+/*! \brief Include guard for domain.h. */
 #define MCEL_DOMAIN_H
 
 #include "mcelcommon.h"
@@ -83,21 +84,20 @@
  */
 #define MCEL_DOMAIN_STRING_WIDTH 17U
 
-
 /*!
  * \enum mcel_domain_types
  * \brief The MCEL hash domain identifiers used to separate commitment types.
  */
 typedef enum mcel_domain_types
 {
-	mcel_domain_none = 0U,				    /*!< Domain type is none */
-    mcel_domain_block = 1U,                 /*!< Block commitment domain */
-    mcel_domain_checkpoint = 2U,		    /*!< Checkpoint commitment domain */
-	mcel_domain_ciphertext = 3U,			/*!< Ciphertext payload commitment domain */
-    mcel_domain_node = 4U,				    /*!< Merkle internal node domain */
-    mcel_domain_plaintext = 5U,			    /*!< Plaintext payload commitment domain */
-    mcel_domain_record = 6U,			    /*!< Record commitment domain */
-	mcel_domain_anchor = 7U,				/*!< Anchor commitment domain */
+	mcel_domain_none = 0U, /*!< Domain type is none */
+	mcel_domain_block = 1U, /*!< Block commitment domain */
+	mcel_domain_checkpoint = 2U, /*!< Checkpoint commitment domain */
+	mcel_domain_ciphertext = 3U, /*!< Ciphertext payload commitment domain */
+	mcel_domain_node = 4U, /*!< Merkle internal node domain */
+	mcel_domain_plaintext = 5U, /*!< Plaintext payload commitment domain */
+	mcel_domain_record = 6U, /*!< Record commitment domain */
+	mcel_domain_anchor = 7U, /*!< Anchor commitment domain */
 } mcel_domain_types;
 
 /*!
@@ -105,7 +105,7 @@ typedef enum mcel_domain_types
  *
  * \param domain The domain enumeration member.
  *
- * \return Returns a pointer to the domain name string.
+ * \return Borrowed static NUL-terminated name; invalid identifiers map to the NONE name. Do not free or modify it.
  */
 MCEL_EXPORT_API const char* mcel_domain_to_name(mcel_domain_types domain);
 

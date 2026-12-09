@@ -50,16 +50,17 @@
  */
 
 #ifndef MCEL_INDEX_H
+/*! \brief Include guard for index.h. */
 #define MCEL_INDEX_H
 
 #include "mcelcommon.h"
 
 /**
- * \file mcel_index.h
+ * \file index.h
  * \brief MCEL auxiliary indexing layer
  * 
  * This module provides auxiliary indexing over MCEL records to enable efficient
- * O(1) lookup by key. Indices are derivable artifacts that can be rebuilt from
+ * Expected constant-time bucket lookup, subject to collision-chain length. Indices are derivable artifacts that can be rebuilt from
  * the ledger at any time and are not part of the Merkle commitment.
  *
  * Index integrity can be verified by rebuilding from source records. Indices may
@@ -72,8 +73,7 @@
  * - Composite indices: Multi-field key indexing
  *
  * All indices use hash-table implementation with separate chaining for collision
- * resolution. Load factor is maintained between 0.5 and 0.75 with automatic
- * resizing when thresholds are exceeded.
+ * resolution. The table grows when the configured load-factor threshold is exceeded.
  */
 
 /*!
@@ -100,9 +100,9 @@
  */
 typedef enum mcel_index_types
 {
-    mcel_index_type_primary = 1U,      /*!< Primary index (unique keys) */
-    mcel_index_type_secondary = 2U,    /*!< Secondary index (non-unique keys) */
-    mcel_index_type_composite = 3U     /*!< Composite multi-field index */
+	mcel_index_type_primary = 1U, /*!< Primary index (unique keys) */
+	mcel_index_type_secondary = 2U, /*!< Secondary index (non-unique keys) */
+	mcel_index_type_composite = 3U /*!< Composite multi-field index */
 } mcel_index_types;
 
 /*!
@@ -115,10 +115,10 @@ typedef enum mcel_index_types
  */
 MCEL_EXPORT_API typedef struct mcel_index_entry
 {
-    uint8_t* key;                       /*!< Variable-length key bytes */
-    size_t keylen;                      /*!< Key length in bytes */
-    uint64_t recordpos;                 /*!< Record position in ledger */
-    struct mcel_index_entry* next;      /*!< Next entry in collision chain */
+	uint8_t* key; /*!< Variable-length key bytes */
+	size_t keylen; /*!< Key length in bytes */
+	uint64_t recordpos; /*!< Record position in ledger */
+	struct mcel_index_entry* next; /*!< Next entry in collision chain */
 } mcel_index_entry;
 
 /*!
@@ -132,13 +132,13 @@ MCEL_EXPORT_API typedef struct mcel_index_entry
  */
 MCEL_EXPORT_API typedef struct mcel_index
 {
-    uint8_t indexhash[MCEL_INDEX_HASH_SIZE]; /*!< Index integrity hash */
-    mcel_index_entry** buckets;         /*!< Hash table bucket array */
-    size_t bucketcount;                 /*!< Number of buckets */
-    size_t entrycount;                  /*!< Total number of entries */
-    uint64_t buildtimestamp;            /*!< Index build time */
-    uint64_t indexedthrough;            /*!< Last indexed record position */
-    uint8_t indextype;                  /*!< Index type (mcel_index_types) */
+	uint8_t indexhash[MCEL_INDEX_HASH_SIZE]; /*!< Index integrity hash */
+	mcel_index_entry** buckets; /*!< Hash table bucket array */
+	size_t bucketcount; /*!< Number of buckets */
+	size_t entrycount; /*!< Total number of entries */
+	uint64_t buildtimestamp; /*!< Index build time */
+	uint64_t indexedthrough; /*!< Last processed record position; UINT64_MAX before the first nonempty batch */
+	uint8_t indextype; /*!< Index type (mcel_index_types) */
 } mcel_index;
 
 /*!
@@ -151,22 +151,20 @@ MCEL_EXPORT_API typedef struct mcel_index
  * Records may produce zero keys (not indexed), one key, or multiple keys
  * (for composite or multi-valued indices).
  *
- * \param record_header [const] A pointer to the record header structure.
- * \param record_payload [const] A pointer to the record payload bytes.
- * \param payload_len The payload length in bytes.
- * \param keys_out A pointer to receive the allocated array of key pointers.
- * \param key_lens_out A pointer to receive the allocated array of key lengths.
+ * \param recheader [const] A pointer to the record header structure.
+ * \param recpayload [const] A pointer to the record payload bytes.
+ * \param payloadlen The payload length in bytes.
+ * \param keysout A pointer to receive the allocated array of key pointers.
+ * \param keylensout A pointer to receive the allocated array of key lengths.
  *
- * \return The number of keys extracted (0 if record should not be indexed).
+ * \return The number of keys extracted (0 if record should not be indexed). The index takes ownership of the QSC-allocated keys and arrays.
  */
-typedef size_t (*mcel_index_key_extractor)
-(
+typedef size_t (*mcel_index_key_extractor)(
     const void* recheader,
     const uint8_t* recpayload,
     size_t payloadlen,
     uint8_t*** keysout,
-    size_t** keylensout
-);
+    size_t** keylensout);
 
 /*!
  * \brief Create and initialize a new MCEL index.
@@ -217,10 +215,17 @@ MCEL_EXPORT_API bool mcel_index_lookup(const mcel_index* index, const uint8_t* k
  * \return Returns true if the index was rebuilt successfully.
  */
 MCEL_EXPORT_API bool mcel_index_rebuild(mcel_index* index, const void** recheaders, const uint8_t** recpayloads, const size_t* payloadlens,
-    size_t reccount, mcel_index_key_extractor extractor);
+                                        size_t reccount, mcel_index_key_extractor extractor);
 
 /*!
  * \brief Update an index incrementally with new records.
+ *
+ * \details The first batch starts at position zero; each subsequent batch starts
+ * after the last processed record, including records that yield no keys. An empty
+ * batch leaves the position unchanged. UINT64_MAX is reserved for an unprocessed
+ * index. Direct insertion does not advance the batch position. If an insertion
+ * fails, rebuild the index from the source records before retrying. Access to an
+ * individual index must be serialized by the caller.
  *
  * \param index A pointer to the index structure.
  * \param recheaders [const] Array of new record header pointers.
@@ -232,7 +237,7 @@ MCEL_EXPORT_API bool mcel_index_rebuild(mcel_index* index, const void** recheade
  * \return Returns true if the index was updated successfully.
  */
 MCEL_EXPORT_API bool mcel_index_update(mcel_index* index, const void** recheaders, const uint8_t** recpayloads, const size_t* payloadlens,
-    size_t reccount, mcel_index_key_extractor extractor);
+                                       size_t reccount, mcel_index_key_extractor extractor);
 
 /*!
  * \brief Compute an integrity hash over the index contents.
@@ -257,7 +262,7 @@ MCEL_EXPORT_API bool mcel_index_compute_hash(const mcel_index* index, uint8_t* o
  * \return Returns true if the index is consistent with source records.
  */
 MCEL_EXPORT_API bool mcel_index_verify(const mcel_index* index, const void** recheaders, const uint8_t** recpayloads,
-    const size_t* payloadlens, size_t reccount, mcel_index_key_extractor extractor);
+                                       const size_t* payloadlens, size_t reccount, mcel_index_key_extractor extractor);
 
 /*!
  * \brief Free all resources associated with an index.

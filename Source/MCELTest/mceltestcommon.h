@@ -50,9 +50,10 @@
  */
 
 #ifndef MCEL_TEST_COMMON_H
+/*! \brief Include guard for mceltestcommon.h. */
 #define MCEL_TEST_COMMON_H
 
- /**
+/**
  * \internal
  * \file mceltestcommon.h
  * \brief This file contains common definitions

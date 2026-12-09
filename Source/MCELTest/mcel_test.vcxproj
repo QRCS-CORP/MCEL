@@ -141,7 +141,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\QSC\QSC\QSC.vcxproj">
-      <Project>{7b7f8e47-0f7c-4273-a229-a7ab2a452ea9}</Project>
+      <Project>{39B40E5F-DD73-43A6-B1C7-3E3B5E39D84A}</Project>
     </ProjectReference>
     <ProjectReference Include="..\MCEL\MCEL.vcxproj">
       <Project>{477429d9-9f8e-454a-9d48-37a3aad0ef9b}</Project>

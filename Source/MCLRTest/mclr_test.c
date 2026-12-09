@@ -40,6 +40,9 @@
 #include "mclr_example.h"
 #include "consoleutils.h"
 #include "stringutils.h"
+#include "acp.h"
+#include "memutils.h"
+#include <string.h>
 
 static void mclr_test_print_error(char* desc, mclr_errors error)
 {
@@ -248,49 +251,153 @@ static bool mclr_search_tests_run()
     return (err == mclr_error_none);
 }
 
-int main(void)
+/*!
+ * \brief Verify complete-chain acceptance and reject an invalid suffix.
+ * \return True if the complete-chain verification conditions pass.
+ */
+static bool mclr_chain_rejection_test(void)
 {
-    mclr_test_print_title();
+	uint8_t sk[MCEL_ASYMMETRIC_SIGNING_KEY_SIZE] = { 0U };
+	uint8_t pk[MCEL_ASYMMETRIC_VERIFY_KEY_SIZE] = { 0U };
+	uint8_t root[MCEL_BLOCK_HASH_SIZE] = { 0U };
+	uint8_t prev[MCEL_BLOCK_HASH_SIZE] = { 0U };
+	uint8_t firstcommit[MCEL_BLOCK_HASH_SIZE] = { 0U };
+	uint8_t secondcommit[MCEL_BLOCK_HASH_SIZE] = { 0U };
+	uint8_t head[MCEL_BLOCK_HASH_SIZE] = { 0U };
+	uint8_t sig[MCEL_CHECKPOINT_SIGNED_COMMIT_SIZE] = { 0U };
+	uint8_t first[MCEL_CHECKPOINT_BUNDLE_ENCODED_SIZE] = { 0U };
+	uint8_t second[MCEL_CHECKPOINT_BUNDLE_ENCODED_SIZE] = { 0U };
+	mcel_checkpoint_header hdr = { 0U };
+	mcel_checkpoint_audit_item items[2U] = { 0U };
+	size_t siglen = 0U;
+	bool res;
 
-    mclr_test_print_message("Running the MCLR ledger function set.");
-    mclr_test_print_message("");
+	res = mcel_signature_generate_keypair(pk, sk, qsc_acp_generate);
+	hdr.version = MCEL_CHECKPOINT_VERSION;
+	hdr.chk_sequence = 1U;
+	hdr.first_record_seq = 1U;
+	hdr.record_count = 1U;
 
-    if (mclr_ledger_tests_run() == true)
-    {
-        mclr_test_print_message("Success! The MCLR ledger tests have succeeded.");
-    }
-    else
-    {
-        mclr_test_print_message("Failure! The MCLR ledger tests have failed.");
-    }
+	if (res == true)
+	{
+		res = mcel_checkpoint_seal(firstcommit, sig, &siglen, &hdr, root, prev, sk, qsc_acp_generate) &&
+			mcel_checkpoint_bundle_encode(first, sizeof(first), &hdr, root, prev, sig, siglen);
+	}
 
-    mclr_test_print_message("");
-    mclr_test_print_message("Running the MCLR search test set.");
+	if (res == true)
+	{
+		hdr.chk_sequence = 2U;
+		hdr.first_record_seq = 2U;
+		res = mcel_checkpoint_seal(secondcommit, sig, &siglen, &hdr, root, firstcommit, sk, qsc_acp_generate) &&
+			mcel_checkpoint_bundle_encode(second, sizeof(second), &hdr, root, firstcommit, sig, siglen);
+	}
 
-    if (mclr_search_tests_run() == true)
-    {
-        mclr_test_print_message("Success! The MCLR search tests have succeeded.");
-    }
-    else
-    {
-        mclr_test_print_message("Failure! The MCLR search tests have failed.");
-    }
+	if (res == true)
+	{
+		items[0U].bundle = first;
+		items[0U].bundlelen = sizeof(first);
+		items[1U].bundle = second;
+		items[1U].bundlelen = sizeof(second);
+		res = (mclr_checkpoint_verify_chain(items, 2U, pk, sizeof(pk), head) == mclr_error_none &&
+			qsc_memutils_are_equal(head, secondcommit, sizeof(head)));
+	}
 
-    mclr_test_print_message("");
-    mclr_test_print_message("Running the MCLR wrapper regression test set.");
+	if (res == true)
+	{
+		second[sizeof(second) - 1U] ^= 1U;
+		res = (mclr_checkpoint_verify_chain(items, 2U, pk, sizeof(pk), head) == mclr_error_integrity_failure &&
+			qsc_memutils_are_equal(head, prev, sizeof(head)));
 
-    if (mclr_example_wrapper_regression_test() == mclr_error_none)
-    {
-        mclr_test_print_message("Success! The MCLR wrapper regression tests have succeeded.");
-    }
-    else
-    {
-        mclr_test_print_message("Failure! The MCLR wrapper regression tests have failed.");
-    }
+		if (res == false)
+		{
+			mclr_test_print_message("MCEL-02-M1: invalid final checkpoint accepted as valid prefix.");
+		}
+	}
 
-    mclr_test_print_message("");
-    mclr_test_print_message("Press any key to close...");
-    qsc_consoleutils_get_wait();
+	if (res == true)
+	{
+		items[1U].bundle = NULL;
+		items[1U].bundlelen = 0U;
+		res = (mclr_checkpoint_verify_chain(items, 2U, pk, sizeof(pk), head) == mclr_error_integrity_failure &&
+			qsc_memutils_are_equal(head, prev, sizeof(head)));
 
-    return 0;
+		if (res == false)
+		{
+			mclr_test_print_message("MCEL-02-M2: absent final checkpoint accepted.");
+		}
+	}
+
+	qsc_memutils_clear(sk, sizeof(sk));
+
+	return res;
+}
+
+/*! \brief Execute the test suite.
+ * \param argc The argument count.
+ * \param argv The argument vector; --interactive requests a closing pause.
+ * \return Zero on success; nonzero if a test fails.
+ */
+int main(int argc, char** argv)
+{
+	bool res = true;
+
+	mclr_test_print_title();
+
+	mclr_test_print_message("Running the MCLR ledger function set.");
+	mclr_test_print_message("");
+
+	if (mclr_ledger_tests_run() == true)
+	{
+		mclr_test_print_message("Success! The MCLR ledger tests have succeeded.");
+	}
+	else
+	{
+		mclr_test_print_message("Failure! The MCLR ledger tests have failed.");
+		res = false;
+	}
+
+	mclr_test_print_message("");
+	mclr_test_print_message("Running the MCLR search test set.");
+
+	if (mclr_search_tests_run() == true)
+	{
+		mclr_test_print_message("Success! The MCLR search tests have succeeded.");
+	}
+	else
+	{
+		mclr_test_print_message("Failure! The MCLR search tests have failed.");
+		res = false;
+	}
+
+	mclr_test_print_message("");
+	mclr_test_print_message("Running the MCLR wrapper regression test set.");
+
+	if (mclr_example_wrapper_regression_test() == mclr_error_none)
+	{
+		mclr_test_print_message("Success! The MCLR wrapper regression tests have succeeded.");
+	}
+	else
+	{
+		mclr_test_print_message("Failure! The MCLR wrapper regression tests have failed.");
+		res = false;
+	}
+
+	mclr_test_print_message("");
+	if (mclr_chain_rejection_test() == true)
+	{
+		mclr_test_print_message("PASS: MCLR complete-chain and invalid suffix verification.");
+	}
+	else
+	{
+		mclr_test_print_message("FAIL: MCLR complete-chain and invalid suffix verification.");
+		res = false;
+	}
+
+	if (argc == 2 && strcmp(argv[1U], "--interactive") == 0)
+	{
+		mclr_test_print_message("Press any key to close...");
+		qsc_consoleutils_get_wait();
+	}
+
+	return res == true ? 0 : 1;
 }

@@ -50,6 +50,7 @@
  */
 
 #ifndef MCEL_PROOF_H
+/*! \brief Include guard for proof.h. */
 #define MCEL_PROOF_H
 
 #include "mcelcommon.h"
@@ -57,7 +58,7 @@
 #include "merkle.h"
 
 /**
- * \file mcel_proof.h
+ * \file proof.h
  * \brief MCEL Merkle inclusion proof generation and verification
  * 
  * This module extends the base Merkle tree functionality with structured
@@ -108,21 +109,21 @@
  */
 MCEL_EXPORT_API typedef struct mcel_merkle_proof
 {
-    uint8_t merkleroot[MCEL_BLOCK_HASH_SIZE];   /*!< Ledger Merkle root at proof time */
-    uint8_t recordhash[MCEL_BLOCK_HASH_SIZE];   /*!< Target record commitment hash */
-    uint8_t** pathhashes;                       /*!< Array of sibling hash pointers */
-    uint8_t* pathdirections;                    /*!< Direction bits (0=left, 1=right) */
-    uint64_t ledgerrecordcount;                 /*!< Total records in ledger */
-    uint64_t recordposition;                    /*!< Position of target record */
-    uint64_t prooftimestamp;                    /*!< Proof generation timestamp */
-    size_t pathlength;                          /*!< Number of hashes in the path */
-    uint8_t version;                            /*!< Proof format version */
+	uint8_t merkleroot[MCEL_BLOCK_HASH_SIZE]; /*!< Ledger Merkle root at proof time */
+	uint8_t recordhash[MCEL_BLOCK_HASH_SIZE]; /*!< Target record commitment hash */
+	uint8_t** pathhashes; /*!< Array of sibling hash pointers */
+	uint8_t* pathdirections; /*!< Direction bits (0=left, 1=right) */
+	uint64_t ledgerrecordcount; /*!< Total records in ledger */
+	uint64_t recordposition; /*!< Position of target record */
+	uint64_t prooftimestamp; /*!< Proof generation timestamp */
+	size_t pathlength; /*!< Number of hashes in the path */
+	uint8_t version; /*!< Proof format version */
 } mcel_merkle_proof;
 
 /*!
  * \brief Generate a Merkle inclusion proof for a record at a specific position.
  *
- * \param proof A pointer to the proof structure to populate.
+ * \param proof A pointer to an unowned proof structure to populate; dispose a prior proof before reuse. On success, release the owned arrays with mcel_proof_dispose. On allocation failure, partially allocated arrays are released.
  * \param reccommits [const] Array of all record commitment hashes in the ledger.
  * \param reccount The total number of records in the ledger.
  * \param recposition The position of the target record (0..count-1).
@@ -131,14 +132,14 @@ MCEL_EXPORT_API typedef struct mcel_merkle_proof
  * \return Returns true if the proof was generated successfully.
  */
 MCEL_EXPORT_API bool mcel_proof_generate(mcel_merkle_proof* proof, const uint8_t* reccommits, size_t reccount,
-    uint64_t recposition, const uint8_t* merkleroot);
+                                         uint64_t recposition, const uint8_t* merkleroot);
 
 /*!
  * \brief Verify a Merkle inclusion proof against an expected root.
  *
  * \param proof [const] A pointer to the proof structure to verify.
  * \param exproot [const] The expected Merkle root (32 bytes).
- * \param experecordcount The expected ledger record count.
+ * \param expreccount The expected ledger record count.
  *
  * \return Returns true if the proof is valid.
  */
@@ -159,7 +160,7 @@ MCEL_EXPORT_API bool mcel_proof_serialize(uint8_t* output, size_t outlen, const 
 /*!
  * \brief Deserialize a canonical proof byte string into a proof structure.
  *
- * \param proof A pointer to the proof structure to populate.
+ * \param proof A pointer to an unowned proof structure to populate; dispose a prior proof before reuse. On success, release the owned arrays with mcel_proof_dispose. On allocation failure, partially allocated arrays are released.
  * \param input [const] A pointer to the serialized proof bytes.
  * \param inplen The length of the input buffer in bytes.
  *

@@ -50,6 +50,7 @@
  */
 
 #ifndef MCEL_COMMON_H
+/*! \brief Include guard for mcelcommon.h. */
 #define MCEL_COMMON_H
 
 #include <errno.h>
@@ -60,7 +61,7 @@
 #include "qsccommon.h"
 #include "intrinsics.h"
 
- /**
+/**
  * \internal
  * \file mcelcommon.h
  * \brief This file contains common definitions
@@ -79,40 +80,50 @@
 * \brief Enables the dll api exports
 */
 #if defined(_DLL)
-#	define MCEL_DLL_API
+/*! \brief Enable dynamic-library linkage declarations. */
+#define MCEL_DLL_API
 #endif
 /*!
 \def MCEL_EXPORT_API
 * \brief The api export prefix
 */
 #if defined(MCEL_DLL_API)
-#	if defined(QSC_SYSTEM_COMPILER_MSC)
-#		if defined(QSC_DLL_IMPORT)
-#			define MCEL_EXPORT_API __declspec(dllimport)
-#		else
-#			define MCEL_EXPORT_API __declspec(dllexport)
-#		endif
-#	elif defined(QSC_SYSTEM_COMPILER_GCC)
-#		if defined(QSC_DLL_IMPORT)
-#		define MCEL_EXPORT_API __attribute__((dllimport))
-#		else
-#		define MCEL_EXPORT_API __attribute__((dllexport))
-#		endif
-#	else
-#		if defined(__SUNPRO_C)
-#			if !defined(__GNU_C__)
-#				define MCEL_EXPORT_API __attribute__ (visibility(__global))
-#			else
-#				define MCEL_EXPORT_API __attribute__ __global
-#			endif
-#		elif defined(_MSG_VER)
-#			define MCEL_EXPORT_API extern __declspec(dllexport)
-#		else
-#			define MCEL_EXPORT_API __attribute__ ((visibility ("default")))
-#		endif
-#	endif
+#if defined(QSC_SYSTEM_COMPILER_MSC)
+#if defined(QSC_DLL_IMPORT)
+/*! \brief Platform-specific native import/export declaration. */
+#define MCEL_EXPORT_API __declspec(dllimport)
 #else
-#	define MCEL_EXPORT_API
+/*! \brief Platform-specific native import/export declaration. */
+#define MCEL_EXPORT_API __declspec(dllexport)
+#endif
+#elif defined(QSC_SYSTEM_COMPILER_GCC)
+#if defined(QSC_DLL_IMPORT)
+/*! \brief Platform-specific native import/export declaration. */
+#define MCEL_EXPORT_API __attribute__((dllimport))
+#else
+/*! \brief Platform-specific native import/export declaration. */
+#define MCEL_EXPORT_API __attribute__((dllexport))
+#endif
+#else
+#if defined(__SUNPRO_C)
+#if !defined(__GNU_C__)
+/*! \brief Platform-specific native import/export declaration. */
+#define MCEL_EXPORT_API __attribute__(visibility(__global))
+#else
+/*! \brief Platform-specific native import/export declaration. */
+#define MCEL_EXPORT_API __attribute__ __global
+#endif
+#elif defined(_MSG_VER)
+/*! \brief Platform-specific native import/export declaration. */
+#define MCEL_EXPORT_API extern __declspec(dllexport)
+#else
+/*! \brief Platform-specific native import/export declaration. */
+#define MCEL_EXPORT_API __attribute__((visibility("default")))
+#endif
+#endif
+#else
+/*! \brief Platform-specific native import/export declaration. */
+#define MCEL_EXPORT_API
 #endif
 
 #if defined(DEBUG) || defined(_DEBUG) || defined(__DEBUG__) || (defined(__GNUC__) && !defined(__OPTIMIZE__))
@@ -120,19 +131,20 @@
  * \def MCEL_DEBUG_MODE
  * \brief Defined when the build is in debug mode.
  */
-#	define MCEL_DEBUG_MODE
+#define MCEL_DEBUG_MODE
 #endif
 
 #ifdef MCEL_DEBUG_MODE
- /*!
+/*!
   * \def MCEL_ASSERT
   * \brief Define the assert function and guarantee it as debug only.
   */
-#  define MCEL_ASSERT(expr) assert(expr)
+#define MCEL_ASSERT(expr) assert(expr)
 #else
-#  define MCEL_ASSERT(expr) ((void)0)
+/*! \brief Debug-only assertion; disabled in this branch. */
+#define MCEL_ASSERT(expr) ((void)0)
 #endif
 
- /** \endcond DOXYGEN_IGNORE */
+/** \endcond DOXYGEN_IGNORE */
 
 #endif

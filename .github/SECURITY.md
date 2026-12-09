@@ -1,47 +1,17 @@
-# Security Policy
+# MCEL Security Policy
 
-## Supported Versions
+## Scope
 
-We support the latest release of UDIF. Older versions are not maintained and may be vulnerable.
+Report security or correctness issues affecting the public MCEL reference implementation and its documented artifact formats. Identify the repository revision, QSC dependency revision or snapshot, signature profile, compiler, operating system, architecture and relevant build flags. The public evaluation repository is not a commercial support agreement. Customers of MCELE should use their authorized QRCS support channel.
 
-| Version | Supported |
-|---------|-----------|
-| 1.x     | ✅ Yes     |
-| < 1.0   | ❌ No      |
+## Private reporting
 
-## Reporting a Vulnerability
+Please report suspected vulnerabilities privately to [contact@qrcscorp.ca](mailto:contact@qrcscorp.ca). Do not publish sensitive reproduction material, private keys, customer records or exploit details in a public issue. Include a concise impact description, reproducible steps using disposable fixtures, expected and observed behavior, and a proposed correction if available.
 
-If you discover a security vulnerability in MCEL, **please report it privately** and responsibly.
+QRCS assesses reports, coordinates disclosure, and prepares and qualifies corrections according to severity. As stated in the existing repository policy, we will respond within 72 hours and aim to provide a patch within 7 days, depending on severity. Commercial response commitments are governed by the applicable agreement.
 
-- **Do not** file public GitHub issues.
-- Contact us at: [contact@qrcscorp.ca](mailto:contact@qrcscorp.ca)
-- Include:
-  - A clear description of the issue
-  - Steps to reproduce
-  - A proposed fix if available
+## Assurance and disclosure
 
-We will respond within 72 hours and aim to provide a patch within 7 days, depending on severity.
+MCEL's formal analysis states the security assumptions and verification boundaries. The native regression suite, implementation review and platform qualification address distinct engineering properties; neither a successful build nor static analysis constitutes certification or comprehensive side-channel assurance. Record the affected configuration when reporting a finding.
 
-## Disclosure Policy
-
-We follow a coordinated disclosure approach:
-
-1. The reporter contacts us privately.
-2. We assess, fix, and test internally.
-3. We release an update and optionally credit the reporter.
-4. You may publicly disclose the issue after the fix is released.
-
-## Our Commitments
-
-- All code is reviewed for **MISRA C 2023**, **CERT C**, and **FIPS 140-3** compliance.
-- All cryptographic operations are designed to be **constant-time** and **side-channel resistant**.
-- Static and dynamic analysis tools such as **CodeQL** and **Cppcheck** are used regularly.
-- Dependencies are scanned and updated proactively.
-
-## Hall of Fame
-
-If you responsibly disclose a severe issue, we’d be happy to include your name here with your permission.
-
----
-
-Thank you for helping us keep MCEL secure.
+QRCS coordinates public disclosure with reporters and may acknowledge contributions with their permission.

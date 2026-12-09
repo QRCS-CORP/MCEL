@@ -2,36 +2,43 @@ name: Build
 
 on:
   push:
-    branches: [ master, main ]
+    branches: [master, main]
   pull_request:
-    branches: [ master, main ]
+    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    name: Build MCEL on ${{ matrix.os }}
+    name: MCEL ${{ matrix.os }} / ${{ matrix.profile }}
     runs-on: ${{ matrix.os }}
-
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
+        profile: [DILITHIUM, SPHINCSPLUS]
 
     steps:
-    - name: Checkout source
-      uses: actions/checkout@v5
-
-    - name: Set up MSVC
-      if: runner.os == 'Windows'
-      uses: ilammy/msvc-dev-cmd@v1
-      with:
-        arch: x64
-
-    - name: Configure MCEL
-      run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-
-    - name: Build MCEL
-      run: cmake --build build
-
-    - name: Run Tests
-      if: always()
-      run: ctest --test-dir build --output-on-failure
+      - name: Checkout source
+        uses: actions/checkout@v5
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Configure MCEL (pinned public QSC compatibility build)
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMCEL_PROFILE=${{ matrix.profile }} -DMCEL_BUILD_TESTS=ON
+      - name: Build library and regression executable
+        run: cmake --build build --parallel
+      - name: Run registered regression suite
+        run: ctest --test-dir build --no-tests=error --output-on-failure --verbose
+      - name: Retain CTest evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcel-${{ matrix.os }}-${{ matrix.profile }}-ctest
+          path: build/Testing/Temporary/LastTest.log
+          if-no-files-found: warn

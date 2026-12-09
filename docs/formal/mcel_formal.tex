@@ -1,0 +1,661 @@
+% Compile with pdfLaTeX; preferred class: IACR iacrcc v0.78, version=preprint.
+% If the class is not installed, the local compatibility branch below reproduces
+% the supplied manuscript's A4, Latin Modern, title, running-head and theorem layout.
+\newif\ifiacrclass
+\IfFileExists{iacrcc.cls}{\iacrclasstrue\documentclass[version=preprint]{iacrcc}}{\iacrclassfalse\documentclass[10pt,a4paper,twoside]{article}}
+\ifiacrclass\else
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,geometry,fancyhdr,hyperref}
+\geometry{a4paper,left=36.5mm,right=36.5mm,textheight=223mm,top=37mm,headheight=12pt,headsep=16pt}
+\hypersetup{hidelinks}
+\setlength{\parindent}{15pt}
+\setlength{\parskip}{0pt}
+\makeatletter
+\renewcommand{\title}[2][]{\gdef\@title{#2}}
+\newcommand{\addauthor}[2][]{\gdef\@author{#2}}
+\newcommand{\addaffiliation}[2][]{\gdef\iacraffiliation{#2, Canada}}
+\newcommand{\documentdate}[1]{\date{#1}}
+\newcommand{\keywords}[1]{\gdef\iacrkeywords{Merkle trees $\cdot$ evidence ledger $\cdot$ checkpoint commitments $\cdot$ cSHAKE $\cdot$ auditability $\cdot$ post-quantum signatures}}
+\newenvironment{textabstract}{\setbox0=\vbox\bgroup}{\egroup}
+\renewcommand{\maketitle}{\thispagestyle{empty}\begin{center}\vspace*{2em}{\LARGE\sffamily\bfseries\@title\par}\vskip1.5em{\large\@author\par}\vskip1em{\small\iacraffiliation\par}\end{center}\vskip1.4em\begingroup\renewcommand{\thefootnote}{}\footnotetext{E-mail: contact@qrcscorp.ca (John G. Underhill)}\endgroup}
+\renewenvironment{abstract}{\small\quotation\setlength{\parindent}{0pt}\noindent\textbf{\textsf{Abstract.}}\ }{\smallskip\par\textbf{\textsf{Keywords:}}\ \iacrkeywords\endquotation}
+\fancyhf{}\fancyhead[LE,RO]{\thepage}\fancyhead[RE]{Formal Analysis of MCEL}\fancyhead[LO]{John G. Underhill}\renewcommand{\headrulewidth}{0pt}\pagestyle{fancy}
+\theoremstyle{definition}\newtheorem{definition}{Definition}
+\theoremstyle{plain}\newtheorem{theorem}{Theorem}\newtheorem{lemma}{Lemma}\newtheorem{proposition}{Proposition}\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}\newtheorem{remark}{Remark}
+\makeatother
+\fi
+\usepackage{mathtools,booktabs,tabularx,microtype,needspace,placeins}
+\emergencystretch=2em
+\urlstyle{same}
+\title[running={Formal Analysis of MCEL}]{The Design and Formal Analysis of the Merkle-Chained Evidence Ledger}
+\addauthor[inst=1,email=contact@qrcscorp.ca]{John G. Underhill}
+\addaffiliation[country={Canada}]{Quantum Resistant Cryptographic Solutions Corporation}
+\documentdate{December 9, 2026}
+\keywords{Merkle trees, evidence ledger, checkpoint commitments, cSHAKE, auditability, post-quantum signatures}
+\newcommand{\concat}{\mathbin{\|}}
+\newcommand{\Enc}{\mathsf{Enc}}
+\newcommand{\HH}[1]{H_{\mathrm{#1}}}
+\theoremstyle{plain}\newtheorem*{authorityproposition}{Proposition}
+\raggedbottom
+\begin{document}
+
+\begin{textabstract}
+The Merkle-Chained Evidence Ledger (MCEL) gives a verifier three principal kinds of evidence: the contents of a sealed block, the position of a record within that block, and continuity between signed checkpoints. This paper formalizes those statements for the reference implementation. The duplicate-last Merkle construction binds an ordered sequence at a specified leaf count. The checkpoint header authenticates the expected count and the checkpoint commitment binds the block root and preceding checkpoint commitment. We prove binding and inclusion statements for well-formed openings, and characterize history verification relative to a retained boundary. We distinguish the two inclusion-proof interfaces from the full-leaf consistency witness, and treat freshness and anchor authenticity as independent evidentiary requirements. The version-one encodings and the representative commitment vectors are preserved. We additionally characterize the signing-authority transition profile implemented by the separate commercial integration layer. All nine original commitment vectors agree with the recorded native test and a separate SP 800-185 computation. The reductions are distinct from the implementation qualification evidence.
+\end{textabstract}
+\maketitle
+\begin{abstract}
+The Merkle-Chained Evidence Ledger (MCEL) gives a verifier three principal kinds of evidence: the contents of a sealed block, the position of a record within that block, and continuity between signed checkpoints. This paper formalizes those statements for the reference implementation. The duplicate-last Merkle construction binds an ordered sequence at a specified leaf count. The checkpoint header authenticates the expected count and the checkpoint commitment binds the block root and preceding checkpoint commitment. We prove binding and inclusion statements for well-formed openings, and characterize history verification relative to a retained boundary. We distinguish the two inclusion-proof interfaces from the full-leaf consistency witness, and treat freshness and anchor authenticity as independent evidentiary requirements. The version-one encodings and the representative commitment vectors are preserved. We additionally characterize the signing-authority transition profile implemented by the separate commercial integration layer. All nine original commitment vectors agree with the recorded native test and a separate SP 800-185 computation. The reductions are distinct from the implementation qualification evidence.
+\end{abstract}
+
+\section{Introduction}
+
+Audit trails are central to security-critical systems, including software supply-chain provenance, institutional records, privileged-access evidence, configuration history and forensic chain of custody. Conventional record stores can preserve operational data but do not necessarily provide portable cryptographic evidence that a relying party can validate independently. Distributed consensus can add public ordering and availability mechanisms, but these are not required for many controlled-writer applications.
+
+
+MCEL is an append-only cryptographic evidence construction. It separates the event representation from record commitments, ordered Merkle aggregation, signed checkpoint commitments and optional anchors. A writer constructs records and seals checkpoints. A verifier may receive a selected record and proof or an opened history over storage and transport that it does not trust. The construction emphasizes reproducibility, canonical serialization and explicit commitment relationships rather than distributed agreement.
+
+
+The security claims are scoped to what has been committed and authenticated. Tamper evidence and prefix uniqueness concern opened histories relative to known checkpoints. A compromised or malicious authority may choose false records or sign conflicting successors. Detection of equivocation requires comparison of incompatible authenticated observations; freshness and completeness require independently retained references and an application policy. The surrounding system supplies producer identity, authorization, event capture and time policy.
+
+
+This revision preserves the analyzed cryptographic construction and the nine original commitment vectors. It reviews the version-one construction against the 1.0.0-rc1 reference source, incorporates the corrected auxiliary indexing contract and the extended qualification record, and separates the optional MCLR authority-transition profile from the core proofs. No change to the cryptographic encodings is proposed. Section 2 defines the primitives and notation, Section 3 the threat model, Sections 4 and 5 the construction, Section 6 the security results, Sections 7 and 8 the invariants and correctness properties, Sections 9 and 10 the boundaries and implementation aspects, and Sections 11 and 12 the related work and conclusions.
+
+
+\section{Preliminaries and notation}
+
+\subsection{Byte strings and canonical encoding}
+
+All protocol objects are finite octet strings in $\mathcal{B}^{*}$, where $\mathcal{B}=\{0,1\}^{8}$. The notation $|X|$ denotes the length of a byte string in bytes or, for a vector of leaves, its number of entries. All hash outputs are elements of $\mathcal{B}^{32}$. Concatenation is written $X\concat Y$. Enc is canonical serialization. For distinct objects $A$ and $B$ of the same class, $\Enc(A)$ differs from $\Enc(B)$. Unsigned fixed-width integers are encoded big-endian. A hash output has 256 bits (32 bytes). The native C structure representation is not an encoding.
+
+
+\subsection{cSHAKE-256 and object domains}
+
+For suffix $s$, define $H_s(X)=\mathsf{cSHAKE256}(X,256,N,S_s)$ in the argument order of SP 800-185 \cite{sp800185}. N is the ASCII string MCEL-LEDGER; $S_s$ is MCEL-DOMAIN- followed by the four ASCII letters s. Strings exclude terminating NUL bytes. The special empty-root constant has its own framing (Section 5.4).
+
+
+\begin{table}[ht]
+\caption{MCEL commitment domains.}
+\small\noindent\begin{tabularx}{\linewidth}{@{}lp{0.38\linewidth}X@{}}\toprule
+
+Domain & Customization & Input class \\
+\midrule
+
+BLCK & MCEL-DOMAIN-BLCK & Block header and root \\
+
+CHCK & MCEL-DOMAIN-CHCK & Checkpoint header, root, predecessor \\
+
+CTXT & MCEL-DOMAIN-CTXT & Ciphertext payload \\
+
+NODE & MCEL-DOMAIN-NODE & Pair of child hashes \\
+
+PTXT & MCEL-DOMAIN-PTXT & Plaintext payload \\
+
+RCRD & MCEL-DOMAIN-RCRD & Record header and payload digest \\
+
+ANCR & MCEL-DOMAIN-ANCR & Checkpoint digest and external reference \\
+
+\bottomrule\end{tabularx}
+\end{table}
+
+Rather than requiring statistically independent concrete functions, assume collision resistance over the tagged family: an adversary cannot feasibly produce distinct pairs (s, X) and (t, Y) with equal H outputs. For an already fixed committed input the relevant assumption can be second-preimage resistance. Deterministic public hashes provide binding, not hiding.
+
+
+\subsection{Signature schemes}
+
+Write $(\mathsf{KeyGen},\mathsf{Sign},\mathsf{Verify})$ for the configured signature scheme and assume existential unforgeability under chosen-message attack (EUF-CMA). A signed-message encoding is a profile-defined representation from which successful verification recovers the authenticated message. Signature security is assessed over messages signed under the key in all contexts in which it is used, not only checkpoint messages. In the reference implementation every checkpoint bundle is signed. The reference default interface retains the Dilithium name in QSC; the analysis is parametric in the configured signature scheme. The release candidate has profiles 3 (DILITHIUM) and 4 (SPHINCSPLUS). These build identifiers and exact byte sizes, rather than a family name alone, determine artifact compatibility. The exact native artifact encoding and parameter set are determined by the pinned QSC implementation. A hash commitment is independent of the signature that authenticates it. Two different valid signature encodings of the same message are not distinct openings of the committed object.
+
+
+\subsection{Quantum model}
+
+We consider a quantum-computing adversary that accesses the protocol, storage, signing and verification interfaces through classical inputs and outputs (Q1). The collision and second-preimage reductions extract classical witnesses; the forgery reductions extract classical signed messages. The statements carry to this model conditional on the corresponding quantum hardness assumptions for the primitives. A Q2 analysis with superposition oracle access is not claimed. For 256-bit outputs the generic classical birthday scale is approximately $2^{128}$ evaluations. No concrete quantum work factor is inferred solely from digest length; the Q1 reduction assumes the relevant quantum collision, second-preimage and signature hardness.
+
+
+\subsection{Notation}
+
+\begin{table}[ht]
+\caption{Notation used in the analysis.}
+\small\noindent\begin{tabularx}{\linewidth}{@{}p{0.31\linewidth}X@{}}\toprule
+
+Symbol & Meaning \\
+\midrule
+
+$P_i, \mathsf{Hdr}_i$ & Stored payload and record header \\
+
+$p_i, x_i$ & Payload and record commitments \\
+
+$\mathsf{BHdr}_j, M_j, B_j$ & Block header, ordered Merkle root and block commitment \\
+
+$\mathsf{QHdr}_j, C_j$ & Checkpoint header and checkpoint commitment \\
+
+$T(X)$ & Duplicate-last root of ordered leaf vector X \\
+
+$n, i, d$ & Expected leaf count, zero-based position, proof depth \\
+
+$ARef, ACom$ & Canonical anchor reference and commitment \\
+
+$pk, sk$ & Verification and signing keys \\
+
+$negl(\lambda)$ & Negligible function of security parameter \(\lambda\) \\
+
+\bottomrule\end{tabularx}
+\end{table}
+
+\section{System and threat model}
+
+The writer supplies record content, header metadata, ordering, grouping and checkpoint policy. Storage retains opaque artifacts; it is not a cryptographic trust root. A verifier begins with the intended profile, namespace association, authentic verification key and any previously retained checkpoint or witness. It may be an external auditor, regulator, relying application or automated verifier.
+
+
+The adversary may read, modify, copy, delete, reorder, substitute or suppress record, block, checkpoint, proof and anchor artifacts; replay older valid states; present different histories to different parties; or compromise a writer and obtain signing keys. A signed record history is not assumed truthful merely because its authority signed it. A malicious authority may sign multiple successors for the same predecessor, and the adversary may withhold observations. Integrity verification is relative to the accepted history and externally required reference.
+
+
+We assume canonical framing and well-formed openings, and the primitive hardness properties stated above. A verifier that checks signatures under an unauthenticated key has not established the intended authority. A verifier that reads a count solely from a proof has not established the intended leaf vector. A verifier that receives its expected reference from the same untrusted evidence bundle has not established independent continuity.
+
+
+Denial of service, side-channel behavior of the reference primitives, availability, source-event truthfulness, operational protection of signing keys, and distributed consensus are not established by the binding proofs. Implementation qualification and operational security controls address these distinct obligations.
+
+
+\section{MCEL construction}
+
+\subsection{Layered structure}
+
+The construction is a layered commitment system. A payload is committed under its plaintext or ciphertext domain. A record commitment binds that digest and a canonical header. The ordered record commitments form a Merkle block. A block commitment binds its header and root. A signed checkpoint binds its own header, the selected block root and the previous checkpoint commitment. An optional anchor binds a checkpoint digest to an external reference. The cumulative ledger state arises at checkpoint granularity, not through a per-record predecessor hash.
+
+
+\subsection{Record types, namespaces and policy}
+
+The reference type set includes checkpoint reference, event, key rotation and policy/configuration records. An application may choose other semantics under its own policy. A record type identifying a key rotation does not authorize a verification-key change. A record key identifier is a committed field, not automatically a verification-key fingerprint or producer signature. An operational namespace is not included in the record commitment. Cryptographic separation of object types arises from the fixed cSHAKE customization strings. Separate ledger identities must be associated with their trusted keys and references by the deployment. Optional policy checks constrain accepted operations but do not change the binding proofs.
+
+
+\subsection{Block and checkpoint binding}
+
+An ordered leaf vector at an authenticated count is the object bound by a Merkle root. The block commitment additionally binds the block header. The signed checkpoint commitment includes its own header and the root, not the block commitment or the separate block header. A claim about an independently meaningful block timestamp or block identifier therefore needs its own authenticated association. The checkpoint chain is cumulative even when its successive block roots describe disjoint or overlapping sets.
+
+
+\subsection{Anchors}
+
+The baseline anchor commitment is unsigned and publicly computable. It binds a selected checkpoint commitment and canonical external reference. A trusted external observation, signature or publication service authenticates the association if required; the anchor digest alone does not prove existence by a particular wall-clock time. Operational namespace isolation, the choice of writer and anchor-publication cadence remain application matters.
+
+
+\section{Formal definition of MCEL}
+
+\subsection{Canonical headers and artifacts}
+
+Record wire order is (seq, time, plen, type, flags, ver, keyid), with field lengths (8, 8, 4, 4, 1, 1, 32). The encoded length is 58 bytes. Block and checkpoint wire orders are (seq, first, time, count, flags, ver, keyid), with field lengths (8, 8, 8, 4, 1, 1, 32), giving 62 bytes each. Their first field has block and checkpoint semantics, respectively.
+
+
+\[
+\begin{aligned}\Enc(\mathsf{Hdr}_i)&=\mathsf{seq}_i\concat\mathsf{time}_i\concat\mathsf{plen}_i\concat\mathsf{type}_i\\&\quad\concat\mathsf{flags}_i\concat\mathsf{ver}_i\concat\mathsf{keyid}_i\end{aligned}
+\]
+
+\[
+\begin{aligned}\Enc(\mathsf{BHdr}_j)&=\mathsf{bseq}_j\concat\mathsf{first}_j\concat\mathsf{time}_j\concat\mathsf{count}_j\\&\quad\concat\mathsf{flags}_j\concat\mathsf{ver}_j\concat\mathsf{keyid}_j\end{aligned}
+\]\[
+\begin{aligned}\Enc(\mathsf{QHdr}_j)&=\mathsf{qseq}_j\concat\mathsf{first}_j\concat\mathsf{time}_j\concat\mathsf{count}_j\\&\quad\concat\mathsf{flags}_j\concat\mathsf{ver}_j\concat\mathsf{keyid}_j\end{aligned}
+\]
+
+A stored record is $\Enc(\mathsf{Hdr})\concat p\concat P$, of length $90+|P|$. A stored block is $\Enc(\mathsf{BHdr})\concat M\concat B\concat x_0\concat\cdots\concat x_{n-1}$, of length $126+32n$. A signed bundle is $\Enc(\mathsf{QHdr})\concat M\concat C_{\mathrm{prev}}\concat\mathsf{SignedMessage}(C)$, of length $158+s$ for a signature of s bytes. The anchor reference is a four-byte prefix (version, flags, type, reserved), two big-endian 16-bit lengths, and the indicated chain and reference bytes; exact size is $8+|\mathsf{chainid}|+|\mathsf{ref}|$. The version-one anchor verifier requires reserved zero and positive lengths.
+
+
+\subsection{Payload commitment}
+
+\[
+p_i=\begin{cases}\HH{PTXT}(P_i),&e_i=0,\\\HH{CTXT}(P_i),&e_i=1.\end{cases}
+\]
+
+The low bit of the flags fixes the interpretation at append. P is the exact byte string supplied by the caller, with nonzero length in the reference commitment function. An encrypted payload includes the authentication tag when the optional RCS helper is used. The binding statement concerns the stored bytes, not the decrypted content unless that relationship is separately verified.
+
+
+\subsection{Record commitment}
+
+\[
+x_i=\HH{RCRD}(\Enc(\mathsf{Hdr}_i)\concat p_i)
+\]
+
+The hash input is exactly 90 bytes. Canonical encoding includes the payload length and encrypted flag. No previous ledger state or variable namespace is an input. Thus a record leaf is stateless with respect to block position; position is authenticated through the Merkle path.
+
+
+\subsection{Merkle node and empty root}
+
+\[
+D(a,b)=\HH{NODE}(a\concat b)
+\]
+
+For an ordered vector X, $T([x])=x$. For $|X|>1$ construct the next vector from pairwise D operations, copying the last node into its absent right-sibling position when the width is odd. Iterate until one node remains. The special empty root is
+
+
+\[
+T(())=\mathsf{cSHAKE256}(\texttt{MCEL-LEDGER},256,\epsilon,S_{\mathrm{NODE}})
+\]
+
+The function-name argument is empty and the name string is the message. This differs from $\HH{NODE}(\epsilon)$. The high-level block sealing interface requires positive count; the empty root is a primitive-level constant. For fixed $n>0$ the tree shape depends only on n; for varying n the duplicate-last rule can identify different vectors.
+
+
+\subsection{Block commitment}
+
+\[
+M_j=T(X_j),\qquad B_j=\HH{BLCK}(\Enc(\mathsf{BHdr}_j)\concat M_j)
+\]
+
+The BLCK input is 94 bytes. A well-formed opening relates the actual ordered vector and encoded block count. Low-level computations on caller-prepared objects do not independently establish that their metadata corresponds to persisted records.
+
+
+\subsection{Checkpoint commitment and signature}
+
+\[
+C_0=0^{256},\qquad C_j=\HH{CHCK}(\Enc(\mathsf{QHdr}_j)\concat M_j\concat C_{j-1})
+\]
+
+The CHCK input is 126 bytes. For the reference profile, a checkpoint bundle includes a signed message encoding of $C_j$. Authentication requires verification under the applicable trusted key, exact message recovery of 32 bytes and equality with the recomputed commitment. A verified bundle alone does not prove predecessor availability or genesis-to-head completeness. The native audit-path verifier checks adjacency within a supplied segment using one key; the caller establishes the starting boundary. The link verifier requires exact predecessor equality, a nonwrapping increment of checkpoint sequence by one, nondecreasing first-record sequence and nondecreasing checkpoint timestamp.
+
+
+\subsection{Anchor commitment}
+
+\[
+\mathsf{ACom}_j=\HH{ANCR}(C_j\concat\Enc(\mathsf{ARef}))
+\]
+
+The reference encoding uniquely delimits the external reference fields. The ANCR computation binds supplied bytes; a verifier validates their format separately. In a signed-anchor profile specify the signed bytes, trusted verification key and policy. The baseline anchor is not itself a signature.
+
+
+\subsection{Inclusion proofs}
+
+Let $0\le i<n$. A proof for $x_i$ under M contains the ordered sibling hashes $s_0,\ldots,s_{d-1}$, where $d=\lceil\log_2 n\rceil$. Initialize $a=x_i$, $w=n$ and $k=i$. At each level, the expected orientation is k modulo 2. If k is even compute $D(a,s)$; otherwise compute $D(s,a)$. When k is the unpaired final node at odd width, require $s=a$ for canonical duplication. Set $k=\lfloor k/2\rfloor$, $w=\lceil w/2\rceil$. Accept when the required number of levels is consumed and the result equals M.
+
+
+A raw path consumes $32d$ bytes and accepts capacity at least that value; its native interface requires $n>1$. The structured proof carries version, depth, 64-bit position, count, timestamp, 32-byte leaf/root, siblings and one direction byte per level. Its exact size is $90+33d$, $d\le32$. Its verifier checks the externally supplied root and count, position range and derived directions; the revised reference rejects non-Boolean directions and noncanonical duplicate siblings. The revised structured generator supports a depth-zero exhibit without allocating a zero-length path. The proof timestamp is not bound by the Merkle path. Verify a complete record by recomputing its leaf and comparing the intended position and metadata.
+
+
+\subsection{Consistency proofs}
+
+For positive $m\le n$, the full-leaf witness is $X=(x_0,\ldots,x_{n-1})$. Verification compares $T(X[0:m])$ with the authenticated older root and $T(X)$ with the authenticated newer root. The witness is $32n$ bytes. If $m=n$, the reference also accepts an empty witness when the roots agree. This establishes a prefix relationship between nested ordered vectors, not between arbitrary disjoint block roots. Checkpoint predecessor links establish continuity of ordinary disjoint blocks. Verification cost is linear in the supplied leaves.
+
+
+\section{Security analysis}
+
+We call a record opening well formed if header payload length equals the stored byte length, the payload interpretation is fixed by the flags, and its leaf is recomputed. A full block opening is well formed if every ordered leaf is recomputed from its record opening and the relevant positive authenticated count equals the leaf-vector length. For a checkpoint-only assertion the opening consists of its header, root and predecessor; an assertion about a covered vector additionally requires a well-formed opening of that root. A signature on an arbitrary root and count does not establish that such a vector exists or has been retained. Checkpoint openings use valid canonical headers and signatures under the intended profile. A history assertion includes its boundary and intended authority. All lengths, products and index conversions must be representable in the verifier. These conditions are hypotheses of the following results, not consequences of a standalone hash calculation.
+
+
+\subsection{Assumptions}
+
+For an adversary $\mathcal{A}$ let $\operatorname{Adv}^{\mathrm{coll}}_{H}(\mathcal{A})$ be the probability that it returns two distinct valid tagged inputs $(s,X)$ and $(t,Y)$ with $H_s(X)=H_t(Y)$. For a designated fixed input the corresponding second-preimage experiment applies. Include the empty-root framing as a distinct input class whenever it participates in a cross-class comparison. Canonical encoding is injective on the supported object class.
+
+Let $\operatorname{Adv}^{\mathrm{euf}}_{\Sigma}(\mathcal{F})$ be the success probability of a forgery on a message not queried to the signing oracle for an uncompromised key. A forgery on a previously signed message is not required in this analysis. If a claimed artifact was never authorized but its digest was signed in a different context, the reduction must instead extract a cross-context digest collision or exclude the context by key policy. The assumptions are stated separately for the tagged cSHAKE family and the optional transition construction below.
+
+Each binding reduction constructs one collision witness from a successful pair of incompatible openings. Thus the success probability of that opening experiment is at most the collision advantage of the constructed reduction (plus any separately identified authenticity failure for signed evidence), with time overhead bounded by parsing and the hash computations on the supplied openings. The fixed 256-bit profile is not an asymptotic security family unless generalized explicitly.
+
+
+\subsection{Canonical encoding}
+
+\begin{definition}[Canonical encoding]
+Enc is injective if $\Enc(A)=\Enc(B)$ implies $A=B$ for objects in the defined class. Fixed-width record, block and checkpoint fields and explicit anchor lengths produce a unique parse for a well-formed version-one artifact. The signature profile and framing must be known before parsing. Canonical serialization is part of the cryptographic definition, not a native memory-layout convention.
+\end{definition}
+
+\subsection{Payload and record binding}
+
+\begin{lemma}[Payload binding]
+For a fixed interpretation e and committed payload P, an alternative $P'$ differing from P with equal payload commitment yields a second preimage in the appropriate payload domain.
+\end{lemma}
+
+\begin{proof}
+For $e=0$ the equality is $\HH{PTXT}(P^{\prime})=\HH{PTXT}(P)$; for $e=1$ it is the corresponding CTXT equality. The inputs differ by hypothesis. 
+\end{proof}
+
+\begin{lemma}[Record binding at a fixed opening]
+Given a well-formed record (Hdr,P) and its commitment, a distinct well-formed opening with the same commitment yields a second preimage or collision in RCRD or the relevant payload domain.
+\end{lemma}
+
+\begin{proof}
+If $\Enc(\mathsf{Hdr})$ or p differs, the two record-domain inputs differ. Equality of their output gives a collision (a second preimage when the first record input is fixed). Otherwise the header and interpretation coincide and equality of p for different payloads gives the payload collision. If both header and payload coincide there is no distinct opening. 
+\end{proof}
+
+\begin{lemma}[Record and anchor binding for chosen openings]
+Two distinct well-formed openings of the same record commitment imply a collision in the tagged record/payload family. Two distinct canonical openings of an anchor commitment imply an ANCR collision.
+\end{lemma}
+
+\begin{proof}
+Apply the parse argument of Lemma 2 without fixing one input in advance. The anchor preimage begins with exactly 32 checkpoint bytes followed by an injective anchor encoding. Distinct pairs produce distinct inputs; equality of their digest is a collision. 
+\end{proof}
+
+\subsection{Merkle root binding}
+
+\begin{lemma}[Binding at authenticated count]
+Given two different ordered vectors X and Y of the same positive length n for which $T(X)=T(Y)$, one can extract a collision in NODE.
+\end{lemma}
+
+\begin{proof}
+For $n=1$, root equality is leaf equality, contradicting difference. Otherwise pick an index at which the leaves differ. Trace their corresponding paths upward. Both paths have the same heights and orientations, fixed by n and the chosen index. Since the leaf values differ but the terminal roots agree, there is a first level at which the path values agree. At that level the child on the chosen path differs. The ordered 64-byte node inputs therefore differ while their outputs agree. This gives a NODE collision, including if a node was duplicated at an odd width. 
+\end{proof}
+
+The count is essential: $T([a,b,c])=D(D(a,b),D(c,c))=T([a,b,c,c])$. This is a structural equality, not a cryptographic collision. Different declared lengths give different canonical headers. The verified count must be taken from authenticated metadata and checked against the proof/opening rather than accepted from the presenting party alone.
+
+
+\subsection{Block soundness}
+
+\begin{theorem}[Block and checkpoint binding]
+Two distinct well-formed openings of one block commitment yield a tagged-family collision. Two checkpoint histories of the same positive length with one terminal commitment bind identical checkpoint triples; at every position where both supply a well-formed covered-record opening, those ordered record vectors are identical, or one obtains such a collision. This conclusion does not compare independent block-header fields or alternative valid signature representations.
+\end{theorem}
+
+\begin{proof}
+At the block layer a different header/root pair yields distinct BLCK inputs. If both match, their counts agree, and different ordered leaves yield a NODE collision by Lemma 4. If the leaves agree but the records differ, apply Lemma 3. At the terminal checkpoint, different (QHdr, M, Prev) triples give a CHCK collision. Equal triples give equal predecessor digests. Repeat backwards through the equal number of history entries. At each opened count/root pair, apply Lemmas 4 and 3. The reduction requires at most traversal of the two supplied histories and record openings. The statement concerns the signed checkpoint header and root; independent block-header fields are not implicitly authenticated by CHCK. 
+\end{proof}
+
+\subsection{Checkpoint-chain prefix uniqueness}
+
+\begin{definition}[Checkpoint chain]
+A chain of t checkpoints has commitments $C_1,\ldots,C_t$ with each triple satisfying the equation in Section 5.6 and genesis predecessor $C_0$ equal to 32 zero bytes. A segment begins at an independently specified predecessor rather than necessarily at genesis.
+\end{definition}
+
+\begin{theorem}[Checkpoint commitment binding]
+Two distinct well-formed (QHdr,M,Prev) triples that produce equal C yield a CHCK collision.
+\end{theorem}
+
+\begin{proof}
+The input is 62 + 32 + 32 bytes, uniquely parsed by its fixed widths. Distinct triples imply different input bytes. Equality of their outputs is a collision. 
+\end{proof}
+
+\begin{theorem}[Prefix uniqueness at a retained boundary]
+Let two valid chains or segments have the same positive checkpoint count $t$, the same specified starting boundary and an identical retained terminal commitment. They bind the same sequence of checkpoint triples and all corresponding well-formed opened record vectors, except with the probability of a relevant collision. Acceptance of an extension relative to a retained checkpoint requires the expected first predecessor, the expected successor sequence (where applicable), and authentication of every successive transition.
+\end{theorem}
+
+\begin{proof}
+Apply Theorem 2 backwards from the terminal commitment until the specified starting boundary; a first unequal triple produces a collision. Equal roots and counts bind the ordered vectors by Lemma 4; equal leaves bind well-formed record openings by Lemma 3. The extension verifier checks that its first predecessor is the retained head and its sequence is the expected successor, then checks each adjacent link and signature. A supplied segment with a different first predecessor fails the explicit boundary test; substituting an incompatible opening of the retained boundary or a previously authorized commitment requires a collision or the applicable authenticity failure. A newly authorized extension can be one of several valid successors and need not be globally unique. No claim is made that two different-length chains have the same number of historical transitions, or that a valid extension is the newest possible extension. 
+\end{proof}
+
+\begin{remark}
+The reference chain-link checks include nonwrapping sequential checkpoint numbering and nondecreasing first-record sequence and timestamp. They are operational checks, not assumptions needed for the backward hash reduction. They do not require non-overlap or gap-free record ranges. A profile may choose overlapping, cumulative or disjoint block sets.
+\end{remark}
+
+\begin{corollary}[Modification detectability]
+Changing an opened record covered by a retained checkpoint causes a differing leaf, root or checkpoint triple, or produces the corresponding collision.
+\end{corollary}
+
+\begin{proof}
+Apply Lemmas 2--4 and Theorem 1. When the signature is required, a different commitment must also be authenticated under the applicable key. 
+\end{proof}
+
+\begin{corollary}[Deletion and reordering detectability]
+Deleting a record from a well-formed opening changes its count; reordering records so that the ordered vector differs changes the root except for a NODE collision. Reordering linked checkpoints changes predecessor relationships or authenticated triples.
+\end{corollary}
+
+\begin{proof}
+The count is authenticated in the checkpoint header. At fixed count use Lemma 4. For checkpoint transitions use Theorem 2 and the expected link conditions. Identical leaves exchanged in a way that leaves the vector unchanged are not a distinct cryptographic opening. 
+\end{proof}
+
+An authorized signer can create competing successors. Comparing independently authenticated incompatible successors under the same ledger identity and predecessor reveals divergence. Signatures cannot force a party to publish its newest head, and no commitment proves that an event omitted before append was ever observed.
+
+
+\subsection{Inclusion proof soundness}
+
+\begin{theorem}[Position-bound inclusion]
+Let M be the root of an honestly constructed ordered vector X of authenticated positive length n, with expected $0\le i<n$. If a proof verifies a leaf x at position i under M but x differs from $X[i]$, one can extract a NODE collision.
+\end{theorem}
+
+\begin{proof}
+For $n=1$, acceptance requires $x=M=X[0]$. Otherwise the verifier starts at x, derives each orientation and height from i and n, and ends at M. Compare that computed path with the genuine path from $X[i]$. Their starting values differ and terminal values agree. At the first level where the accumulators agree, their ordered node inputs differ on the child position fixed by i. Their outputs agree, giving a NODE collision. The proof need not be assumed to open a well-formed subtree for each sibling; the path comparison extracts the witness directly. 
+\end{proof}
+
+A proof asserted under a root that the signer did not construct from the stated vector is not a full opening of that vector. The signed root and count are the intended authenticated parameters. Bind the record by recomputing its leaf, compare the expected index and enforce path canonicality. The structured proof additionally carries generation metadata that is not signed merely by inclusion. Corrected reference generation supports the singleton structured proof; raw proof APIs retain their existing $n>1$ contract.
+
+
+\subsection{Consistency proof soundness}
+
+\begin{theorem}[Full-leaf consistency]
+For independently authenticated positive counts $1\le m\le n$ and roots $M_m$, $M_n$, an accepted nonempty full-leaf witness gives openings of both roots and establishes the prefix relation. Any incompatible well-formed opening of either root yields a NODE collision. The equal-count, equal-root empty-witness case establishes equality of openings if they exist; it does not establish their existence or reveal any leaves.
+\end{theorem}
+
+\begin{proof}
+The verifier computes both $T(X[0:m])$ and $T(X)$ from the same witness. Each equality is required, so the witness itself gives the two openings. For fixed positive counts, Lemma 4 yields a collision if either opening differs from another well-formed vector at its specified count. If $m=n$ and the equal-root special case uses no witness, the assertion is identity of the two committed vectors under the same fixed-count assumption, not disclosure of the leaves. 
+\end{proof}
+
+This witness reveals all newer leaf commitments and requires linear recomputation. It is not the compact RFC 9162 consistency-proof format. For independent ordinary blocks, use the checkpoint chain to establish continuity; the full-leaf witness is meaningful for nested leaf vectors only.
+
+
+\subsection{Signed checkpoint authenticity}
+
+\begin{theorem}[New-checkpoint authenticity]
+An adversary without the uncompromised authority signing key who presents an accepted reference bundle for a checkpoint commitment never previously signed under that key (in any signing context) supplies an EUF-CMA forgery. The result assumes correct framing, verification and authenticated key selection.
+\end{theorem}
+
+\begin{proof}
+Verify requires a valid signature recovering exactly the recomputed 32-byte C. The new signed message is a valid EUF-CMA forgery. If the message was previously signed as a checkpoint but a different triple is accepted, Theorem 2 gives a collision. If the message was previously signed only in a different construction, the shared-key cross-context assumption is required. A replay or an alternative valid signature on the same checkpoint is not a forgery; the history policy determines admissibility. 
+\end{proof}
+
+\begin{remark}
+The exact signature-profile signed-message length must be checked before recovery into a 32-byte buffer. The revised core performs this check and propagates signing failures. MCLR verifies every supplied checkpoint and intervening link; it cannot treat a valid prefix followed by invalid input as a successful chain. A valid segment does not automatically establish genesis or freshness.
+\end{remark}
+
+\subsection{Anchor binding and optional authenticity}
+
+\begin{theorem}[Anchor binding]
+For canonical reference encodings, two distinct (C, ARef) openings with the same ACom yield an ANCR collision.
+\end{theorem}
+
+\begin{proof}
+The first 32 bytes fix C and the length-delimited reference is injective. Different pairs have distinct hash inputs. Equal digest yields a collision. 
+\end{proof}
+
+\begin{theorem}[Optional signed-anchor authenticity]
+In a profile that authenticates a specified anchor message by a signature, a valid signature on a new message under an uncompromised authenticated witness key yields an EUF-CMA forgery.
+\end{theorem}
+
+\begin{proof}
+The accepted signature on a new message is directly a forgery under that scheme. The baseline unsigned digest is publicly computable and supplies only binding. The deployment validates witness identity, publication and time. 
+\end{proof}
+
+\subsection{Object-domain separation}
+
+\begin{theorem}[Object-domain isolation]
+If a verifier recomputes the specified tagged hash for one object class and accepts the digest of a distinct tagged input as that result, one obtains a collision in the tagged family.
+\end{theorem}
+
+\begin{proof}
+The object class fixes the customization string. Equality for different tags, even if the message bytes coincide, is equality of outputs for distinct tagged inputs. A singleton root is its leaf, not a separate NODE hash. Copying a digest into a field without recomputation is not an experiment covered by this theorem. 
+\end{proof}
+
+\begin{remark}
+This theorem is about object domains, not operational namespaces. A shared key used in multiple ledgers requires an independently authenticated association of the intended ledger with its state. Altering the core hash inputs to include a namespace would define a new artifact profile.
+\end{remark}
+
+\subsection{Optional commercial authority-transition profile}
+
+MCLR implements a separate dual-signed transition artifact, not a new MCEL checkpoint version. The initial key and namespace are independently provisioned. For namespace byte string $u$, profile identifier $p$, accepted checkpoint count $j$, current head $C_j$ and replacement verification key $pk'$, define
+\[
+\begin{aligned}
+R&=\texttt{MCLRROT1}\concat\mathsf{BE}_{32}(p)\concat\mathsf{BE}_{64}(j)\\
+ &\quad\concat C_j\concat\mathsf{SHA3\text{-}256}(u)\concat pk',\\
+r&=\mathsf{SHA3\text{-}256}(R).
+\end{aligned}
+\]
+Here $\mathsf{BE}_{k}$ denotes an unsigned $k$-bit big-endian integer, and the replacement key has the exact configured profile size. The artifact is $R$ followed by the two profile signed-message encodings of $r$, first under the active key and then under $pk'$. The prefix length is $84+|pk'|$. The ordinal is an accepted checkpoint count, not necessarily the numeric checkpoint sequence. The verifier requires a nonempty accepted history, matching profile, ordinal, head and namespace digest, a different replacement key, exact artifact size, and no earlier transition at this boundary. Both signatures must verify before authority state is updated. The initial trust root remains unchanged.
+
+The transition uses SHA3-256 rather than the CHCK cSHAKE domain. Because both artifact classes sign a 32-byte digest, the shared-key assumption includes collision resistance of the combined set of checkpoint and rotation signing-digest constructions, not merely collision resistance of each function in isolation. It also includes namespace-digest collision resistance when distinguishing different namespaces. Keys used for other message formats must have a signing policy that excludes reuse of authorized messages as ledger digests, or the relevant cross-context binding must be established separately.
+
+
+\begin{authorityproposition}[Conditional authority continuity]
+Assume the combined signing-digest and namespace binding assumptions above, EUF-CMA security for uncompromised active keys, and correct boundary replay. A verifier beginning at the authentic initial key and namespace cannot accept a key change not authorized by the current signing authority, except by producing a forgery or a relevant digest collision, relative to the authority's permitted transition messages. The replacement signature authenticates the transition under the proposed key; it is not an independent proof of institutional identity or live control.
+\end{authorityproposition}
+
+\begin{proof}[Proof sketch]
+Induct on accepted transitions, and consider the first transition whose replacement was not authorized under the active key. Before it, the verifier has the correct authority relative to the accepted history. If $r$ was never signed by that key, the old-key signed message is an EUF-CMA forgery. If it was signed for a different transition, injective framing yields a SHA3-256 collision, or a collision of namespace digests when the namespace alone differs. If it was signed only for a checkpoint, the distinct tagged signing-digest constructions produce the same digest, contradicting the combined assumption. Signing outside these contexts is governed by the stated key policy. The replacement-key check authenticates the same $r$ under $pk'$; it does not establish an external identity for the replacement. The verifier checks all boundary fields and changes state only after successful verification. A compromised or malicious active key can authorize a replacement, so that case is outside the authenticity guarantee. 
+\end{proof}
+
+A transition can occur after a checkpoint without advancing the head. A later checkpoint binds the prior checkpoint digest rather than directly hashing the transition log; replay and the expected active key are part of the commercial authority-continuity claim. To detect rollback of that transition, the verifier must independently retain the active key as well as the head (and the export counts in a complete-history workflow). Key rotation is within the configured signature profile; it is not algorithm migration. This extension leaves the original MCEL proof reductions and encodings unchanged.
+
+
+\Needspace{18\baselineskip}
+\section{Security invariants}
+
+\begin{table}[!ht]
+\caption{Security invariants and their conditions.}
+\small\noindent\begin{tabularx}{\linewidth}{@{}p{0.29\linewidth}X@{}}\toprule
+
+Invariant & Condition \\
+\midrule
+
+Record binding & The leaf binds the well-formed record header and payload digest under the selected interpretation. \\
+
+Ordered block & The root binds the ordered vector at a trusted positive count. \\
+
+Checkpoint continuity & Each accepted successor binds the previous commitment and satisfies the intended link rules. \\
+
+Signature scope & The signature authenticates the recomputed checkpoint commitment under the selected trusted key. \\
+
+Anchor scope & A trusted anchor binds the checkpoint and reference; authenticity/time are external. \\
+
+Policy independence & Policy controls which operations are admitted, not the cryptographic binding of artifacts. \\
+
+Authority continuity (MCLR) & Accept a transition only at the authenticated boundary under both keys; retain active authority independently. \\
+
+\bottomrule\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\section{Correctness properties}
+
+\begin{proposition}[Deterministic commitments]
+Identical canonical byte inputs and domain parameters give identical payload, record, node, block, checkpoint and anchor commitments.
+\end{proposition}
+
+\begin{proof}
+Each is a deterministic cSHAKE computation with the specified framing. The tree algorithm has a deterministic ordered reduction. 
+\end{proof}
+
+\begin{proposition}[Independent block verification]
+A verifier given a well-formed ordered opening and independently trusted expected commitment can recompute the root and block digest without contacting the writer.
+\end{proposition}
+
+\begin{proof}
+The computation requires only the encoded header and leaf vector derived from public or disclosed stored bytes. 
+\end{proof}
+
+\begin{proposition}[Independent checkpoint verification]
+A verifier given a bundle, matching profile and authentic verification key can recompute C and verify its signed-message encoding without the signing key.
+\end{proposition}
+
+\begin{proof}
+The canonical fields are parsed from the bundle, the hash is deterministic, and signature verification is public. Authenticity is conditional on the trusted key. 
+\end{proof}
+
+\begin{proposition}[Retained-head append-only evidence]
+With a trusted boundary, known profile and trusted authority policy, the verifier can check whether a supplied segment extends that boundary, and whether its disclosed openings match the accepted commitments. The check does not establish uniqueness of future signed extensions.
+\end{proposition}
+
+\begin{proof}
+Theorem 3 and the link checks establish boundary continuity; Theorems 1 and 4 establish the specified openings; Theorem 6 establishes new-message authenticity under its hypotheses. The proposition does not infer events that were not committed or the existence of a later undisclosed state. 
+\end{proof}
+
+\section{Limitations and non-goals}
+
+No consensus. An authorized authority may sign divergent histories. Comparison of incompatible authenticated observations exposes divergence, but the construction does not synchronize observers or select a globally authoritative successor.
+
+
+No liveness or availability. MCEL does not require the writer to append or checkpoint, retain payloads, or publish proofs. Replication, retention and monitoring are deployment responsibilities.
+
+
+No truthfulness or source completeness. Commitment evidence binds what was recorded. Independent event authentication and application transaction controls establish what should have been recorded and why. Query results do not establish the absence of omitted events.
+
+
+Freshness. An old authentic checkpoint may be replayed. A verifier must retain or obtain an independently authenticated expected state; matching that reference does not prove there is no later state. The same applies to a transition not followed by a new checkpoint.
+
+
+Identity and policy. Committed identifiers, timestamps and policy records are data, not automatic proof of the corresponding authorization, time or policy correctness. Optional RCS confidentiality is a distinct claim. Public commitments allow guessing of low-entropy plaintext. The cryptographic construction does not provide institutional non-repudiation absent key governance and evidentiary procedures.
+
+
+\section{Implementation considerations}
+
+\subsection{Profile fidelity and migration}
+
+The exact domain strings, 32-byte output, big-endian field layouts, empty-root framing and duplicate-last rule must be retained for historical compatibility. A different digest length or tree rule requires a separately identified profile and authenticated transition procedure. Keep historical verifiers, keys, parameters and retained references. A key rotation within a profile must not be treated as a change of cryptographic algorithm.
+
+
+\subsection{Reference interfaces and evidence discipline}
+
+Native raw proof verification consumes the required prefix of a capacity buffer; a serialized enclosing object defines exact framing where needed. Structured proof parsing validates exact size, direction and position semantics. The MCLR full-record verifier recomputes the record commitment, checks metadata and count against the authenticated checkpoint, and verifies the proof. MCLR proof encoding adds a 64-bit record sequence and 32-bit event type to the structured proof; these are compared against the canonical record header, not independent evidence of identity. Proof sizes are $102+33d$ bytes for MCLR v1. Auxiliary indexing and lookup are not part of these reductions. The 09A.1 correction preserves hash-bucket traversal order through resizing and continues the position counter across batches; pre-correction auxiliary indexes must be rebuilt from committed records.
+
+
+\subsection{Storage and recovery}
+
+The core callbacks delegate durable storage to the host. A storage provider may be untrusted for the purposes of the proof model even if the operational application needs a private, reliable filesystem. MCLR publishes committed log lengths using an atomically replaced local manifest after flushing new bytes. On reopen it authenticates checkpoint and transition history and discards bytes beyond committed lengths; the unkeyed manifest checksum detects damage, not malicious rewriting. The provider does not verify every persisted payload or establish whole-directory freshness. Preserve an independently trusted head/authority and verify selected evidence.
+
+
+\subsection{Policy and practical verification example}
+
+Append accepts a caller-selected event header and payload; the application determines admission policy, sequence and clock. In the Appendix A fixture the three records have commitments $x_0$, $x_1$, $x_2$. The three-leaf root is $D(D(x_0,x_1),D(x_2,x_2))$. To verify record 3 (zero-based index 2), use a proof with first sibling $x_2$ and second sibling $D(x_0,x_1)$. The expected count of three is obtained from the verified checkpoint. Recompute the record leaf from header and DEF, and compute $D(D(x_0,x_1),D(x_2,x_2))$ from the path. Compare all 32 bytes to the authenticated root. A second checkpoint commits to the same root with a new header and predecessor; verify the new bundle and its previous commitment against the retained checkpoint 1. Retain checkpoint 2 for the next audit. The fixture isolates predecessor and header inputs; it does not establish distinct block intervals.
+
+
+\subsection{Implementation qualification}
+
+The predecessor paper identifies the original source archive by SHA-256 \texttt{d7c6f40832568585}\allowbreak\texttt{d35e43650cbc37f8}\allowbreak\texttt{01a62410d76c5bf20}\allowbreak\texttt{e37f8362a8c1b83}. The current review uses the MCEL and MCELE 1.0.0-rc1 source candidates with the subsequent native test-reporting change. The two editions share implementation semantics and version-one encodings, with separate PREL and CASL notices. The QSC tree is pinned by the release dependency inventory; equivalence to the original pre-audit QSC tree is not asserted. The stage-07 native check reproduced all nine Appendix A values. A separate byte-level SP 800-185 computation for this revision also reproduced all nine, including the empty-root framing. Neither test is a premise of the formal reductions.
+
+The qualification record \cite{qualification} reports both signature profiles passing the stage-07 Linux x64 GCC scalar and accelerated builds, cross-build interoperability, default-profile ASan/UBSan/LSan and thread sanitizer tests, and both profiles passing the 09B scalar regression. Stage 09C adds alternate-profile address, undefined-behavior and leak sanitizer tests, 193,291 parser and authority-transition inputs, five optimized GCC/Clang binary inspections and 200,000 timing samples. The reported maximum absolute Welch statistic was 2.697 against a screening threshold of 4.5. Sustained ledger trials covered 32,768 and 8,192 records respectively; 48 abrupt-process-death trials retained all acknowledged appends and the previously retained head. These are bounded implementation observations, not proofs of constant-time behavior, complete parser coverage or physical power-loss durability. The later extracted Linux scalar candidates passed C, C++, Python, Go and Java 21 consumer testing for both profiles; the full reference-application rerun was incomplete. Windows/MSVC, ARM64, UDIF runtime, Rust, .NET, stable Java FFM, alternate-profile thread sanitization and broader side-channel/physical power-loss qualification remain open. Release authorization and independently authenticated package signatures are distinct from the protocol proofs.
+
+
+\section{Related work}
+
+Merkle introduced authenticated tree structures \cite{merkle}. Haber and Stornetta studied cryptographic time-stamping \cite{haber}. Crosby and Wallach examined efficient tamper-evident logging \cite{crosby}. Certificate Transparency \cite{ctold,ct} makes certificate issuance auditable through Merkle-tree-based evidence and signed tree heads; its tree and consistency proof format differ from MCEL. MCEL targets controlled-writer applications, binds independently composed sealed-block roots to an explicit checkpoint chain, and uses cSHAKE object-domain separation. The construction neither requires public consensus nor claims Certificate Transparency interoperability.
+
+
+\section{Conclusion}
+
+MCEL provides a layered cryptographic evidence model based on canonical record serialization, domain-separated cSHAKE-256 commitments, an ordered duplicate-last Merkle construction and signed checkpoint chaining. Conditional binding and signature reductions establish what a verified opening proves. Independently authenticated counts, keys, checkpoint boundaries and external references define the scope of evidence. The optional commercial integration layer extends operational workflows without changing the core construction. Retained references, authenticated event admission, custody, availability and policy are the surrounding system's responsibilities.
+
+
+\appendix
+\section{Reproducible commitment vectors}\label{app:vectors}
+Use the 32 bytes $00,01,\ldots,1\mathrm{F}$ (hexadecimal) as the key identifier in every header. Record $i=1,2,3$ has sequence $i$, time $99+i$, type 2, flags 0, version 1, and the exact ASCII payload \texttt{A}, \texttt{BC}, or \texttt{DEF}, respectively. The payload length is its byte count. The \texttt{CTXT} row gives the alternate digest of the same single byte \texttt{A}; the block uses all three plaintext record commitments. The block header fields are $(1,1,110,3,0,1,\mathsf{keyid})$ in wire order. Checkpoint $j=1,2$ uses $(j,1,110+j,3,0,1,\mathsf{keyid})$, the same three-leaf root, and the preceding commitment starting at $0^{256}$. Using the same root twice isolates the predecessor and header inputs in this fixture. The anchor binds $C_2$ to version 1, flags 0, type 1, reserved 0, chain identifier \texttt{test}, and reference \texttt{01} (two ASCII bytes).
+\begin{flushleft}\small
+\begin{tabular}{@{}ll@{}}\toprule
+Object & 32-byte digest in hexadecimal \\\midrule
+PTXT & \texttt{81eef3a253b61d71e0770280d677d4a7} \\[-2pt]
+ & \texttt{e7c1810f42fa5353826208270582d794} \\[2pt]
+CTXT & \texttt{1f0e2b20fb0fa8cfb5648851867a2962} \\[-2pt]
+ & \texttt{31848a84753447939a6dd40a4bbe5961} \\[2pt]
+Record 1 & \texttt{8648d98307b98488358f22317c27e367} \\[-2pt]
+ & \texttt{6787a5addf50da02f2bc570ebec362d3} \\[2pt]
+Empty root & \texttt{1538383ed74e57201a4ab69df3d2b37d} \\[-2pt]
+ & \texttt{fc650ea1488638b9dcd352ab1984acf1} \\[2pt]
+Three-leaf root & \texttt{b815487f3ec6ed4a67f4d66cfda14203} \\[-2pt]
+ & \texttt{1e3dc79219aa9c5bec1d6979b995f96a} \\[2pt]
+Block & \texttt{4d9842d0ad2a61f972bd49c8bafb51bf} \\[-2pt]
+ & \texttt{d1716f73ca50e801a2ce73b1dec11d68} \\[2pt]
+Checkpoint 1 & \texttt{b599d2b8c43cc98bf8c47151838b160c} \\[-2pt]
+ & \texttt{a03e99566753639ffb89b5862649c5bd} \\[2pt]
+Checkpoint 2 & \texttt{f1044aa2ba16608da01d23ecc4fc3d5c} \\[-2pt]
+ & \texttt{62eba8368bb5f3d302589e54e23670ca} \\[2pt]
+Anchor & \texttt{86540d987f644753c5febd07bdce8d34} \\[-2pt]
+ & \texttt{55ad7cfb7084a3d69559e4c0be0f0c50} \\[2pt]
+\bottomrule\end{tabular}
+\end{flushleft}
+
+All nine digests are identical to the predecessor vectors. The recorded native check used the stage-07 default-profile scalar library. The separate calculation for this revision encoded the fixed-width fields explicitly, implemented the SP 800-185 bytepad and cSHAKE framing, and checked the Keccak computation against SHA3-256, SHAKE256 and a published cSHAKE sample before reproducing these values. No production source was changed.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{merkle} R. C. Merkle. Protocols for Public Key Cryptosystems. IEEE Symposium on Security and Privacy, 1980. \url{https://ieeexplore.ieee.org/document/6233529}
+
+\bibitem{haber} S. Haber and W. S. Stornetta. How to Time-Stamp a Digital Document. Journal of Cryptology 3(2), 1991. \url{https://link.springer.com/article/10.1007/BF00196791}
+
+\bibitem{crosby} S. A. Crosby and D. S. Wallach. Efficient Data Structures for Tamper-Evident Logging. USENIX Security, 2009.
+
+\bibitem{ctold} B. Laurie, A. Langley and E. Kasper. Certificate Transparency. RFC 6962, 2013. \url{https://www.rfc-editor.org/rfc/rfc6962}
+
+\bibitem{fips202} NIST. SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions. FIPS 202, 2015.
+
+\bibitem{sp800185} J. Kelsey, S. Chang and R. Perlner. SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash, and ParallelHash. NIST SP 800-185, 2016.
+
+\bibitem{fips204} NIST. Module-Lattice-Based Digital Signature Standard. FIPS 204, 2024.
+
+\bibitem{bellare} M. Bellare and P. Rogaway. Introduction to Modern Cryptography. UCSD Lecture Notes, 2005.
+
+\bibitem{mcel-spec} J. G. Underhill. Merkle-Chained Evidence Ledger Specification, QRCS-MCEL-TS, Revision 1.2, December 2026.
+
+\bibitem{ct} B. Laurie et al. Certificate Transparency Version 2.0. RFC 9162, 2021. \url{https://www.rfc-editor.org/rfc/rfc9162}
+
+\bibitem{fips205} NIST. Stateless Hash-Based Digital Signature Standard. FIPS 205, 2024.
+
+\bibitem{qualification} QRCS Corporation. MCEL/MCELE Engineering Qualification, stages 07, 09B, 09C and 09D, December 2026. Configuration manifests, regression logs and distribution-candidate evidence; controlled engineering records.
+
+\end{thebibliography}
+\end{document}

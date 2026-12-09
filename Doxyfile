@@ -1,0 +1,24 @@
+# Public MCEL API reference. Generated output is not committed to source control.
+PROJECT_NAME           = "MCEL"
+PROJECT_BRIEF          = "Merkle-Chained Evidence Ledger"
+OUTPUT_DIRECTORY       = build
+INPUT                  = Source/MCEL docs/publications.md
+FILE_PATTERNS          = *.h *.c *.md
+RECURSIVE              = NO
+EXTRACT_ALL            = NO
+EXTRACT_STATIC         = NO
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = NO
+OPTIMIZE_OUTPUT_FOR_C  = YES
+GENERATE_HTML          = YES
+HTML_OUTPUT            = site
+HTML_EXTRA_STYLESHEET  = docs/mcel_extra_style.css
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+PREDEFINED             = MCEL_EXPORT_API= QSC_EXPORT_API= MCEL_CPLUSPLUS_ENABLED_START= MCEL_CPLUSPLUS_ENABLED_END= QSC_CPLUSPLUS_ENABLED_START= QSC_CPLUSPLUS_ENABLED_END= MCEL_CONFIG_DILITHIUM

@@ -1,3 +1,54 @@
+/* 2025-2026 Quantum Resistant Cryptographic Solutions Corporation
+ * All Rights Reserved.
+ *
+ * NOTICE:
+ * This software and all accompanying materials are the exclusive property of
+ * Quantum Resistant Cryptographic Solutions Corporation (QRCS). The intellectual
+ * and technical concepts contained herein are proprietary to QRCS and are
+ * protected under applicable Canadian, U.S., and international copyright,
+ * patent, and trade secret laws.
+ *
+ * CRYPTOGRAPHIC ALGORITHMS AND IMPLEMENTATIONS:
+ * - This software includes implementations of cryptographic primitives and
+ *   algorithms that are standardized or in the public domain, such as AES
+ *   and SHA-3, which are not proprietary to QRCS.
+ * - This software also includes cryptographic primitives, constructions, and
+ *   algorithms designed by QRCS, including but not limited to RCS, SCB, CSX, QMAC, and
+ *   related components, which are proprietary to QRCS.
+ * - All source code, implementations, protocol compositions, optimizations,
+ *   parameter selections, and engineering work contained in this software are
+ *   original works of QRCS and are protected under this license.
+ *
+ * LICENSE AND USE RESTRICTIONS:
+ * - This software is licensed under the Quantum Resistant Cryptographic Solutions
+ *   Public Research and Evaluation License (QRCS-PREL), 2025-2026.
+ * - Permission is granted solely for non-commercial evaluation, academic research,
+ *   cryptographic analysis, interoperability testing, and feasibility assessment.
+ * - Commercial use, production deployment, commercial redistribution, or
+ *   integration into products or services is strictly prohibited without a
+ *   separate written license agreement executed with QRCS.
+ * - Licensing and authorized distribution are solely at the discretion of QRCS.
+ *
+ * EXPERIMENTAL CRYPTOGRAPHY NOTICE:
+ * Portions of this software may include experimental, novel, or evolving
+ * cryptographic designs. Use of this software is entirely at the user's risk.
+ *
+ * DISCLAIMER:
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
+ * FOR A PARTICULAR PURPOSE, SECURITY, OR NON-INFRINGEMENT. QRCS DISCLAIMS ALL
+ * LIABILITY FOR ANY DIRECT, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+ * ARISING FROM THE USE OR MISUSE OF THIS SOFTWARE.
+ *
+ * FULL LICENSE:
+ * This software is subject to the Quantum Resistant Cryptographic Solutions
+ * Public Research and Evaluation License (QRCS-PREL), 2025-2026. The complete license terms
+ * are provided in the accompanying LICENSE file or at https://www.qrcscorp.ca.
+ *
+ * Written by: John G. Underhill
+ * Contact: contact@qrcscorp.ca
+ */
+
 #include "mclr.h"
 #include "fileutils.h"
 #include "memutils.h"
@@ -657,58 +708,75 @@ mclr_errors mclr_checkpoint_import_bundle(const char* filepath, uint8_t* outbuf,
     return err;
 }
 
+/*!
+ * \brief Seal a checkpoint bundle for the current ledger state and store the checkpoint in the checkpoint log.
+ *
+ * \param state A pointer to the mclr context structure.
+ * \param chkeyid [const] A pointer to the checkpoint key identifier array of size \c MCEL_CHECKPOINT_KEYID_SIZE.
+ * \param chksequence The checkpoint sequence number.
+ * \param firstrecseq The first record sequence number covered by this checkpoint.
+ * \param timestamp The checkpoint timestamp value.
+ * \param reccount The number of records included in the referenced block.
+ * \param chkflags The checkpoint flags.
+ * \param blkroot [const] A pointer to the block Merkle root array of size \c MCEL_HASH_SIZE.
+ * \param bundlebuf A pointer to the output bundle encoding buffer.
+ * \param bundlebuflen The output bundle buffer size in bytes.
+ * \param outchk A pointer to the returned checkpoint receipt structure.
+ *
+ * \return Returns the returned mclr error value.
+ */
 mclr_errors mclr_checkpoint_seal(mclr_logging_state* state, const uint8_t* chkeyid, uint64_t chksequence, uint64_t firstrecseq, uint64_t timestamp,
-    uint32_t reccount, uint8_t chkflags, const uint8_t* blkroot, uint8_t* bundlebuf, size_t bundlebuflen, mclr_checkpoint_receipt* outchk)
+	uint32_t reccount, uint8_t chkflags, const uint8_t* blkroot, uint8_t* bundlebuf, size_t bundlebuflen, mclr_checkpoint_receipt* outchk)
 {
-    MCLR_ASSERT(state != NULL);
-    MCLR_ASSERT(chkeyid != NULL);
-    MCLR_ASSERT(blkroot != NULL);
-    MCLR_ASSERT(bundlebuf != NULL);
-    MCLR_ASSERT(bundlebuflen != 0U);
-    MCLR_ASSERT(outchk != NULL);
+	MCLR_ASSERT(state != NULL);
+	MCLR_ASSERT(chkeyid != NULL);
+	MCLR_ASSERT(blkroot != NULL);
+	MCLR_ASSERT(bundlebuf != NULL);
+	MCLR_ASSERT(bundlebuflen != 0U);
+	MCLR_ASSERT(outchk != NULL);
 
-    mclr_errors err;
+	mclr_errors err;
 
-    if (state != NULL && chkeyid != NULL && blkroot != NULL && bundlebuf != NULL && bundlebuflen != 0U && outchk != NULL && state->sigkey != NULL)
-    {
-        const size_t req = mcel_checkpoint_bundle_encoded_size((size_t)MCEL_ASYMMETRIC_SIGNATURE_SIZE);
+	if (state != NULL && chkeyid != NULL && blkroot != NULL && bundlebuf != NULL && bundlebuflen != 0U && outchk != NULL && state->sigkey != NULL)
+	{
+		const size_t req = (size_t)MCEL_CHECKPOINT_BUNDLE_ENCODED_SIZE;
 
-        if (req != 0U && bundlebuflen >= req)
-        {
-            mcel_checkpoint_header hdr = { 0U };
-            uint8_t chkcommit[MCEL_BLOCK_HASH_SIZE] = { 0U };
-            uint64_t outpos;
+		if (req != 0U && bundlebuflen >= req)
+		{
+			mcel_checkpoint_header hdr = { 0U };
+			uint8_t chkcommit[MCEL_BLOCK_HASH_SIZE] = { 0U };
+			uint64_t outpos;
 
-            outpos = 0U;
-            mclr_checkpoint_header_init(&hdr, chkeyid, chksequence, firstrecseq, timestamp, reccount, chkflags);
+			outpos = 0U;
+			mclr_checkpoint_header_init(&hdr, chkeyid, chksequence, firstrecseq, timestamp, reccount, chkflags);
 
-            if (mcel_ledger_seal_checkpoint(&state->ledger, chkcommit, &hdr, blkroot, state->sigkey, bundlebuf, bundlebuflen, &outpos) == true)
-            {
-                qsc_memutils_clear(outchk, sizeof(mclr_checkpoint_receipt));
-                qsc_memutils_copy(outchk->check_commit, chkcommit, MCEL_BLOCK_HASH_SIZE);
-                outchk->chkplogpos = outpos;
-                qsc_memutils_copy(&outchk->header, &hdr, sizeof(hdr));
+			if (mcel_ledger_seal_checkpoint(&state->ledger, chkcommit, &hdr, blkroot, state->sigkey, bundlebuf, bundlebuflen, &outpos) == true)
+			{
+				qsc_memutils_clear(outchk, sizeof(mclr_checkpoint_receipt));
+				qsc_memutils_copy(outchk->check_commit, chkcommit, MCEL_BLOCK_HASH_SIZE);
+				outchk->chkplogpos = outpos;
+				qsc_memutils_copy(&outchk->header, &hdr, sizeof(hdr));
 
-                /* treat the bundle as fixed-size encoded, matching the required size for the signature */
-                outchk->bundlelen = mcel_checkpoint_bundle_encoded_size((size_t)MCEL_ASYMMETRIC_SIGNATURE_SIZE);
-                err = mclr_error_none;
-            }
-            else
-            {
-                err = mclr_error_chain_seal;
-            }
-        }
-        else
-        {
-            err = mclr_error_chain_seal;
-        }
-    }
-    else
-    {
-        err = mclr_error_invalid_input;
-    }
+				/* treat the bundle as fixed-size encoded, matching the required size for the signature */
+				outchk->bundlelen = req;
+				err = mclr_error_none;
+			}
+			else
+			{
+				err = mclr_error_chain_seal;
+			}
+		}
+		else
+		{
+			err = mclr_error_chain_seal;
+		}
+	}
+	else
+	{
+		err = mclr_error_invalid_input;
+	}
 
-    return err;
+	return err;
 }
 
 mclr_errors mclr_checkpoint_verify_bundle(const uint8_t* bundle, size_t bundlelen, const uint8_t* sigpubkey, size_t sigpubkeylen, uint8_t* outchkcommit,
@@ -755,80 +823,53 @@ mclr_errors mclr_checkpoint_verify_bundle(const uint8_t* bundle, size_t bundlele
     return err;
 }
 
+/*!
+ * \brief Verify an ordered checkpoint chain represented by checkpoint audit items.
+ *
+ * \param items [const] A pointer to an array of checkpoint audit items.
+ * \param itemcount The number of items in the array.
+ * \param sigpubkey [const] A pointer to the signature verification public key.
+ * \param sigpubkeylen The public key length in bytes.
+ * \param outheadcommit A pointer to the output head checkpoint commitment array of size \c MCEL_HASH_SIZE.
+ *
+ * \return Returns the returned mclr error value.
+ */
 mclr_errors mclr_checkpoint_verify_chain(const mcel_checkpoint_audit_item* items, size_t itemcount, const uint8_t* sigpubkey, size_t sigpubkeylen, uint8_t* outheadcommit)
 {
-    MCLR_ASSERT(items != NULL);
-    MCLR_ASSERT(itemcount != 0U);
-    MCLR_ASSERT(sigpubkey != NULL);
-    MCLR_ASSERT(sigpubkeylen != 0U);
-    MCLR_ASSERT(outheadcommit != NULL);
+	MCLR_ASSERT(items != NULL);
+	MCLR_ASSERT(itemcount != 0U);
+	MCLR_ASSERT(sigpubkey != NULL);
+	MCLR_ASSERT(sigpubkeylen != 0U);
+	MCLR_ASSERT(outheadcommit != NULL);
 
-    mclr_errors err;
+	mclr_errors err;
 
-    if (items != NULL && itemcount != 0U && sigpubkey != NULL && outheadcommit != NULL)
-    {
-        if (sigpubkeylen == (size_t)MCEL_ASYMMETRIC_VERIFY_KEY_SIZE)
-        {
-            qsc_memutils_clear(outheadcommit, MCEL_BLOCK_HASH_SIZE);
+	if (items != NULL && itemcount != 0U && sigpubkey != NULL && outheadcommit != NULL)
+	{
+		if (sigpubkeylen == (size_t)MCEL_ASYMMETRIC_VERIFY_KEY_SIZE)
+		{
+			qsc_memutils_clear(outheadcommit, MCEL_BLOCK_HASH_SIZE);
 
-            /* fast path: MCEL provides a whole-audit verification routine */
-            if (mcel_checkpoint_audit_path_verify(outheadcommit, items, itemcount, sigpubkey) == false)
-            {
-                uint8_t prevcommit[MCEL_BLOCK_HASH_SIZE] = { 0U };
-                mcel_checkpoint_header prevhdr = { 0U };
-                bool haveprev;
+			if (mcel_checkpoint_audit_path_verify(outheadcommit, items, itemcount, sigpubkey) == true)
+			{
+				err = mclr_error_none;
+			}
+			else
+			{
+				err = mclr_error_integrity_failure;
+			}
+		}
+		else
+		{
+			err = mclr_error_authentication;
+		}
+	}
+	else
+	{
+		err = mclr_error_invalid_input;
+	}
 
-                haveprev = false;
-
-                for (size_t i = 0; i < itemcount; ++i)
-                {
-                    uint8_t curcommit[MCEL_BLOCK_HASH_SIZE] = { 0U };
-                    uint8_t curblkroot[MCEL_BLOCK_HASH_SIZE] = { 0U };
-                    uint8_t curprevcommit[MCEL_BLOCK_HASH_SIZE] = { 0U };
-                    mcel_checkpoint_header curhdr = { 0U };
-
-                    if (mcel_checkpoint_bundle_verify(curcommit, &curhdr, curblkroot, curprevcommit, items[i].bundle, items[i].bundlelen, sigpubkey) == false)
-                    {
-                        err = mclr_error_integrity_failure;
-                        break;
-                    }
-
-                    if (haveprev)
-                    {
-                        if (mcel_checkpoint_chain_link_verify(prevcommit, curprevcommit, &prevhdr, &curhdr) == false)
-                        {
-                            err = mclr_error_integrity_failure;
-                            break;
-                        }
-                    }
-
-                    qsc_memutils_copy(prevcommit, curcommit, MCEL_BLOCK_HASH_SIZE);
-                    qsc_memutils_copy(&prevhdr, &curhdr, sizeof(curhdr));
-                    haveprev = true;
-                }
-
-                if (haveprev == true)
-                {
-                    qsc_memutils_copy(outheadcommit, prevcommit, MCEL_BLOCK_HASH_SIZE);
-                    err = mclr_error_none;
-                }
-            }
-            else
-            {
-                err = mclr_error_none;
-            }
-        }
-        else
-        {
-            err = mclr_error_authentication;
-        }
-    }
-    else
-    {
-        err = mclr_error_invalid_input;
-    }
-
-    return err;
+	return err;
 }
 
 const char* mclr_error_to_string(mclr_errors err)

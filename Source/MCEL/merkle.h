@@ -50,6 +50,7 @@
  */
 
 #ifndef MCEL_MERKLE_H
+/*! \brief Include guard for merkle.h. */
 #define MCEL_MERKLE_H
 
 #include "mcelcommon.h"

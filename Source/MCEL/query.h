@@ -50,6 +50,7 @@
  */
 
 #ifndef MCEL_QUERY_H
+/*! \brief Include guard for query.h. */
 #define MCEL_QUERY_H
 
 #include "mcelcommon.h"
@@ -57,7 +58,7 @@
 #include "mcel.h"
 
 /**
- * \file mcel_query.h
+ * \file query.h
  * \brief MCEL query API for filtering and searching records
  * 
  * This module provides rich query capabilities over MCEL records with support
@@ -104,18 +105,18 @@
  */
 MCEL_EXPORT_API typedef struct mcel_query_filter
 {
-    uint8_t keyid[MCEL_RECORD_KEYID_SIZE];  /*!< Record keyid must match (if filter_by_keyid set) */
-    uint8_t* searchkey;                     /*!< Index key to search (NULL = no key filter) */
-    uint64_t afterts;                       /*!< Include records after this timestamp (0 = no filter) */
-    uint64_t beforets;                      /*!< Include records before this timestamp (0 = no filter) */
-    uint64_t limit;                         /*!< Return at most this many results (0 = no limit) */
-    uint64_t offset;                        /*!< Skip this many matching results (pagination) */
-    size_t searchkeylen;                    /*!< Search key length in bytes */
-    uint32_t requiredtype;                  /*!< Record type must match (0 = no filter) */
-    uint16_t requiredflags;                 /*!< Record flags must have these bits set (0 = no filter) */
-    uint16_t excludedflags;                 /*!< Record flags must NOT have these bits set (0 = no filter) */
-    uint8_t filterbykeyid;                  /*!< Non-zero to filter by keyid field */
-    uint8_t reverseorder;                   /*!< Non-zero for reverse chronological order */
+	uint8_t keyid[MCEL_RECORD_KEYID_SIZE]; /*!< Record keyid must match (if filter_by_keyid set) */
+	uint8_t* searchkey; /*!< Index key to search (NULL = no key filter) */
+	uint64_t afterts; /*!< Include records after this timestamp (0 = no filter) */
+	uint64_t beforets; /*!< Include records before this timestamp (0 = no filter) */
+	uint64_t limit; /*!< Return at most this many results (0 = no limit) */
+	uint64_t offset; /*!< Skip this many matching results (pagination) */
+	size_t searchkeylen; /*!< Search key length in bytes */
+	uint32_t requiredtype; /*!< Record type must match (0 = no filter) */
+	uint16_t requiredflags; /*!< Record flags must have these bits set (0 = no filter) */
+	uint16_t excludedflags; /*!< Record flags must NOT have these bits set (0 = no filter) */
+	uint8_t filterbykeyid; /*!< Non-zero to filter by keyid field */
+	uint8_t reverseorder; /*!< Non-zero for reverse chronological order */
 } mcel_query_filter;
 
 /*!
@@ -129,12 +130,12 @@ MCEL_EXPORT_API typedef struct mcel_query_filter
  */
 MCEL_EXPORT_API typedef struct mcel_query_result
 {
-    uint64_t* recpositions;                 /*!< Array of matching record positions */
-    uint64_t querytimeus;                   /*!< Query execution time in microseconds */
-    uint64_t totalmatches;                  /*!< Total matching records (if counted) */
-    size_t count;                           /*!< Number of results returned */
-    uint8_t hasmore;                        /*!< Non-zero if more results exist beyond limit */
-    uint8_t usedindex;                      /*!< Non-zero if query used an index */
+	uint64_t* recpositions; /*!< Array of matching record positions */
+	uint64_t querytimeus; /*!< Query execution time in microseconds */
+	uint64_t totalmatches; /*!< Total matching records (if counted) */
+	size_t count; /*!< Number of results returned */
+	uint8_t hasmore; /*!< Non-zero if more results exist beyond limit */
+	uint8_t usedindex; /*!< Non-zero if query used an index */
 } mcel_query_result;
 
 /*!
@@ -143,9 +144,9 @@ MCEL_EXPORT_API typedef struct mcel_query_result
  */
 typedef enum mcel_query_strategy
 {
-    mcel_query_strategy_index_lookup = 1U,   /*!< Direct index lookup by key */
-    mcel_query_strategy_index_scan = 2U,     /*!< Scan index entries */
-    mcel_query_strategy_ledger_scan = 3U     /*!< Full ledger scan */
+	mcel_query_strategy_index_lookup = 1U, /*!< Direct index lookup by key */
+	mcel_query_strategy_index_scan = 2U, /*!< Scan index entries */
+	mcel_query_strategy_ledger_scan = 3U /*!< Full ledger scan */
 } mcel_query_strategy;
 
 /*!
@@ -161,8 +162,8 @@ typedef enum mcel_query_strategy
  *
  * \return Returns true if the query executed successfully.
  */
-MCEL_EXPORT_API bool mcel_query_execute(mcel_query_result* result, const void** recheaders,  uint8_t** recpayloads, const size_t* payloadlens,
-    size_t reccount, const mcel_query_filter* filter, const mcel_index* index);
+MCEL_EXPORT_API bool mcel_query_execute(mcel_query_result* result, const void** recheaders, uint8_t** recpayloads, const size_t* payloadlens,
+                                        size_t reccount, const mcel_query_filter* filter, const mcel_index* index);
 
 /*!
  * \brief Count matching records without retrieving positions.

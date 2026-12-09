@@ -49,7 +49,12 @@
  * Contact: contact@qrcscorp.ca
  */
 
+/*! \file doxymain.h
+ * \brief Native cryptographic ledger construction and auxiliary mechanisms.
+ */
+
 #ifndef MCEL_DOXYMAIN_H
+/*! \brief Include guard for doxymain.h. */
 #define MCEL_DOXYMAIN_H
 
 /*!
@@ -94,7 +99,7 @@
  * MCEL uses the QSC cryptographic library: <a href="https://github.com/QRCS-CORP/QSC">The QSC Library</a>
  * \section conclusion_sec Conclusion
  *
- * QRCS-PL private License. See license file for details.
+ * QRCS-PREL license. See LICENSE.txt for details.
  * All rights reserved by QRCS Corporation, copyrighted and patents pending.
  *
  * \author John G. Underhill

@@ -1,3 +1,54 @@
+/* 2021-2026 Quantum Resistant Cryptographic Solutions Corporation
+ * All Rights Reserved.
+ *
+ * NOTICE:
+ * This software and all accompanying materials are the exclusive property of
+ * Quantum Resistant Cryptographic Solutions Corporation (QRCS). The intellectual
+ * and technical concepts contained herein are proprietary to QRCS and are
+ * protected under applicable Canadian, U.S., and international copyright,
+ * patent, and trade secret laws.
+ *
+ * CRYPTOGRAPHIC ALGORITHMS AND IMPLEMENTATIONS:
+ * - This software includes implementations of cryptographic primitives and
+ *   algorithms that are standardized or in the public domain, such as AES
+ *   and SHA-3, which are not proprietary to QRCS.
+ * - This software also includes cryptographic primitives, constructions, and
+ *   algorithms designed by QRCS, including but not limited to RCS, SCB, CSX, QMAC, and
+ *   related components, which are proprietary to QRCS.
+ * - All source code, implementations, protocol compositions, optimizations,
+ *   parameter selections, and engineering work contained in this software are
+ *   original works of QRCS and are protected under this license.
+ *
+ * LICENSE AND USE RESTRICTIONS:
+ * - This software is licensed under the Quantum Resistant Cryptographic Solutions
+ *   Public Research and Evaluation License (QRCS-PREL), 2025-2026.
+ * - Permission is granted solely for non-commercial evaluation, academic research,
+ *   cryptographic analysis, interoperability testing, and feasibility assessment.
+ * - Commercial use, production deployment, commercial redistribution, or
+ *   integration into products or services is strictly prohibited without a
+ *   separate written license agreement executed with QRCS.
+ * - Licensing and authorized distribution are solely at the discretion of QRCS.
+ *
+ * EXPERIMENTAL CRYPTOGRAPHY NOTICE:
+ * Portions of this software may include experimental, novel, or evolving
+ * cryptographic designs. Use of this software is entirely at the user's risk.
+ *
+ * DISCLAIMER:
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
+ * FOR A PARTICULAR PURPOSE, SECURITY, OR NON-INFRINGEMENT. QRCS DISCLAIMS ALL
+ * LIABILITY FOR ANY DIRECT, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+ * ARISING FROM THE USE OR MISUSE OF THIS SOFTWARE.
+ *
+ * FULL LICENSE:
+ * This software is subject to the Quantum Resistant Cryptographic Solutions
+ * Public Research and Evaluation License (QRCS-PREL), 2025-2026. The complete license terms
+ * are provided in the accompanying LICENSE file or at https://www.qrcscorp.ca.
+ *
+ * Written by: John G. Underhill
+ * Contact: contact@qrcscorp.ca
+ */
+
 #include "mclr_example.h"
 #include "consoleutils.h"
 #include "csp.h"
@@ -271,33 +322,40 @@ static bool mclr_example_build_path(void* context, char* output, size_t outlen, 
     return res;
 }
 
-static bool mclr_example_store_size(void* context, const uint8_t* location, size_t loclen, size_t* length)
+/*! \brief Obtain the byte length of an example storage object.
+ * \param context The example storage context.
+ * \param location The logical storage location.
+ * \param loclen The location length in bytes.
+ * \param length Receives the object size.
+ * \return True if the size is obtained; false otherwise, preserving the native adapter convention.
+ */
+static bool mclr_example_store_size(void* context, const uint8_t* location, size_t loclen, uint64_t* length)
 {
-    MCLR_ASSERT(context != NULL);
-    MCLR_ASSERT(location != NULL);
-    MCLR_ASSERT(loclen != 0U);
-    MCLR_ASSERT(length != NULL);
+	MCLR_ASSERT(context != NULL);
+	MCLR_ASSERT(location != NULL);
+	MCLR_ASSERT(loclen != 0U);
+	MCLR_ASSERT(length != NULL);
 
-    char fpath[MCLR_EXAMPLE_MAX_PATH] = { 0U };
-    mclr_example_storage* sctx;
-    bool res;
+	char fpath[MCLR_EXAMPLE_MAX_PATH] = { 0U };
+	mclr_example_storage* sctx;
+	bool res;
 
-    res = false;
+	res = false;
 
 
-    *length = 0;
-    sctx = (mclr_example_storage*)context;
+	*length = 0;
+	sctx = (mclr_example_storage*)context;
 
-    if (mclr_example_build_path(sctx, fpath, sizeof(fpath), (const char*)location, *length) == true)
-    {
-        if (qsc_fileutils_valid_path(fpath) == true)
-        {
-            *length = (uint64_t)qsc_fileutils_get_size(fpath);
-            res = true;
-        }
-    }
+	if (mclr_example_build_path(sctx, fpath, sizeof(fpath), (const char*)location, loclen) == true)
+	{
+		if (qsc_fileutils_valid_path(fpath) == true)
+		{
+			*length = (uint64_t)qsc_fileutils_get_size(fpath);
+			res = true;
+		}
+	}
 
-    return res;
+	return res;
 }
 
 static bool mclr_example_store_read(void* context, const uint8_t* location, size_t loclen, uint8_t* output, size_t outlen, size_t* readlen)
@@ -373,51 +431,68 @@ static bool mclr_example_store_write(void* context, const uint8_t* location, siz
     return res;
 }
 
+/*! \brief Append data to an example storage object.
+ * \param context The example storage context.
+ * \param location The logical storage location.
+ * \param loclen The location length in bytes.
+ * \param input The input data.
+ * \param inlen The number of input bytes.
+ * \param position Optional output receiving the initial append offset.
+ * \return True when all input bytes were written; false on failure.
+ */
 static bool mclr_example_store_append(void* context, const uint8_t* location, size_t loclen, const uint8_t* input, size_t inlen, uint64_t* position)
 {
-    MCLR_ASSERT(context != NULL);
-    MCLR_ASSERT(location != NULL);
-    MCLR_ASSERT(loclen != 0U);
-    MCLR_ASSERT(input != NULL);
-    MCLR_ASSERT(inlen != 0U);
-    MCLR_ASSERT(position != NULL);
+	MCLR_ASSERT(context != NULL);
+	MCLR_ASSERT(location != NULL);
+	MCLR_ASSERT(loclen != 0U);
+	MCLR_ASSERT(input != NULL);
+	MCLR_ASSERT(inlen != 0U);
 
-    mclr_example_storage* sctx;
-    char fpath[MCLR_EXAMPLE_MAX_PATH] = { 0U };
-    bool res;
+	mclr_example_storage* sctx;
+	char fpath[MCLR_EXAMPLE_MAX_PATH] = { 0U };
+	bool res;
 
-    *position = 0;
-    res = false;
-    sctx = (mclr_example_storage*)context;
+	res = false;
 
-    if (mclr_example_build_path(sctx, fpath, sizeof(fpath), (const char*)location, loclen) == true)
-    {
-        if (qsc_fileutils_valid_path(fpath) == true)
-        {
-            size_t w;
+	if (position != NULL)
+	{
+		*position = 0U;
+	}
+	sctx = (mclr_example_storage*)context;
 
-            w = qsc_fileutils_get_size(fpath);
-            FILE* fp = qsc_fileutils_open(fpath, qsc_fileutils_mode_append, true);
+	if (mclr_example_build_path(sctx, fpath, sizeof(fpath), (const char*)location, loclen) == true)
+	{
+		if (qsc_fileutils_valid_path(fpath) == true)
+		{
+			size_t w;
 
-            if (fp != NULL)
-            {
-                if (qsc_fileutils_seekto(fp, w) == true)
-                {
-                    /* append */
-                    w = qsc_fileutils_write((const char*)input, inlen, w, fp);
-                    qsc_fileutils_close(fp);
+			w = qsc_fileutils_get_size(fpath);
+			FILE* fp = qsc_fileutils_open(fpath, qsc_fileutils_mode_append, true);
 
-                    if (w == inlen)
-                    {
-                        *position = (uint64_t)w;
-                        res = true;
-                    }
-                }
-            }
-        }
-    }
+			if (fp != NULL)
+			{
+				if (qsc_fileutils_seekto(fp, w) == true)
+				{
+					/* append */
+					const size_t written = qsc_fileutils_write((const char*)input, inlen, w, fp);
 
-    return res;
+					if (written == inlen)
+					{
+						if (position != NULL)
+						{
+							*position = (uint64_t)w;
+						}
+
+						res = true;
+					}
+				}
+
+				qsc_fileutils_close(fp);
+			}
+		}
+	}
+
+	return res;
 }
 
 static void mclr_example_make_store_callbacks(mcel_store_callbacks* callstore, mclr_example_storage* sctx)

@@ -50,6 +50,7 @@
  */
 
 #ifndef MCEL_ANCHOR_H
+/*! \brief Include guard for anchor.h. */
 #define MCEL_ANCHOR_H
 
 #include "mcelcommon.h"
@@ -90,14 +91,14 @@
 */
 MCEL_EXPORT_API typedef struct mcel_anchor_reference
 {
-	uint8_t version;						/*!< The anchor reference format version */
-	uint8_t flags;							/*!< Anchor reference flags (reserved for future use) */
-	uint8_t type;							/*!< Anchor type identifier (application-defined) */
-	uint8_t reserved;						/*!< Reserved, must be 0 */
-	uint16_t chain_id_len;					/*!< The chain identifier length in bytes */
-	uint16_t reference_len;					/*!< The reference length in bytes */
-	const uint8_t* chain_id;				/*!< A pointer to the chain identifier bytes */
-	const uint8_t* reference;				/*!< A pointer to the reference bytes (txid, witness id, etc.) */
+	uint8_t version; /*!< The anchor reference format version */
+	uint8_t flags; /*!< Anchor reference flags (reserved for future use) */
+	uint8_t type; /*!< Anchor type identifier (application-defined) */
+	uint8_t reserved; /*!< Reserved, must be 0 */
+	uint16_t chain_id_len; /*!< The chain identifier length in bytes */
+	uint16_t reference_len; /*!< The reference length in bytes */
+	const uint8_t* chain_id; /*!< A pointer to the chain identifier bytes */
+	const uint8_t* reference; /*!< A pointer to the reference bytes (txid, witness id, etc.) */
 } mcel_anchor_reference;
 
 /*!
@@ -146,9 +147,9 @@ MCEL_EXPORT_API size_t mcel_anchor_reference_encoded_size(size_t cidlen, size_t 
  *
  * \param flags A pointer to the returned flags value, can be NULL.
  * \param type A pointer to the returned type value, can be NULL.
- * \param chainid A pointer to the returned chain identifier pointer, can be NULL.
+ * \param chainid Optional output receiving a borrowed view into input; valid only while input remains valid.
  * \param chainidlen A pointer to the returned chain identifier length, can be NULL.
- * \param reference A pointer to the returned reference pointer, can be NULL.
+ * \param reference Optional output receiving a borrowed view into input; valid only while input remains valid.
  * \param reflen A pointer to the returned reference length, can be NULL.
  * \param input [const] A pointer to the encoded anchor reference bytes.
  * \param inlen The length of the encoded anchor reference in bytes.
@@ -156,6 +157,6 @@ MCEL_EXPORT_API size_t mcel_anchor_reference_encoded_size(size_t cidlen, size_t 
  * \return Returns true if the encoding is valid and canonical.
  */
 MCEL_EXPORT_API bool mcel_anchor_reference_verify(uint8_t* flags, uint8_t* type, const uint8_t** chainid, uint16_t* chainidlen,
-	const uint8_t** reference, uint16_t* reflen, const uint8_t* input, size_t inlen);
+                                                  const uint8_t** reference, uint16_t* reflen, const uint8_t* input, size_t inlen);
 
 #endif

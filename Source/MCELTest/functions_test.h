@@ -49,13 +49,19 @@
  * Contact: contact@qrcscorp.ca
  */
 
+/*! \file functions_test.h
+ * \brief Native MCEL test harness; disposable fixtures only.
+ */
+
 #ifndef MCEL_TEST_FUNCTIONS_H
+/*! \brief Include guard for functions_test.h. */
 #define MCEL_TEST_FUNCTIONS_H
 
 #include "mceltestcommon.h"
 
 /**
- * /file functions_test.h internal MCEL functions test implementation.
+ * \file functions_test.h
+ * \brief Internal MCEL functions test declarations.
  *
  * Internal implementation details.
  * This file is not part of the public API.
@@ -118,8 +124,6 @@ bool mceltest_block_seal(void);
  */
 bool mceltest_checkpoint_seal_verify(void);
 
-
-
 /**
  * /file extensions_test.h
  * MCEL extensions (index, query, proof) test implementation.
@@ -128,7 +132,7 @@ bool mceltest_checkpoint_seal_verify(void);
  * This file is not part of the public API.
  */
 
- /*!
+/*!
   * \brief Run the MCEL index self-test.
   *
   * \details
@@ -198,9 +202,6 @@ bool mceltest_proof_end_to_end(void);
  * \return Returns true if all tests passed, false on any failure.
  */
 bool mceltest_extensions_run(void);
-
-
-
 
 /*!
  * \brief Run MCEL anchor reference regression tests.

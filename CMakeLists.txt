@@ -1,50 +1,107 @@
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.18)
+project(MCEL LANGUAGES C)
 
-project(MCEL_Complete C)
+# Keep the native target usable by higher-level applications (including UDIF).
+set(MCEL_PROFILE "DILITHIUM" CACHE STRING "MCEL signature profile")
+set_property(CACHE MCEL_PROFILE PROPERTY STRINGS DILITHIUM SPHINCSPLUS)
+if(NOT MCEL_PROFILE MATCHES "^(DILITHIUM|SPHINCSPLUS)$")
+    message(FATAL_ERROR "MCEL_PROFILE must be DILITHIUM or SPHINCSPLUS")
+endif()
+set(QSC_ROOT "" CACHE PATH "Local QSC directory containing qsccommon.h")
+set(MCEL_QSC_GIT_TAG "9f152147ba5cec62b443753dad9df3e1886da880" CACHE STRING "Public QSC compatibility revision")
+option(MCEL_STRICT_WARNINGS "Treat MCEL and MCEL test compiler warnings as errors" ON)
+option(MCEL_VERIFY_QSC_SNAPSHOT "Require exact qualified QSC source snapshot" OFF)
 
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_C_EXTENSIONS OFF)
-
-# Build-type default
-if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
-  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
+        set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+    endif()
+    set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    include(CTest)
+    option(MCEL_BUILD_TESTS "Build MCEL regression executable" ${BUILD_TESTING})
+else()
+    option(MCEL_BUILD_TESTS "Build MCEL regression executable" OFF)
 endif()
 
-# Output dirs
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+# An enclosing application may already provide its own QSC target. Never fetch
+# or compile a second copy in that case. The parent owns its QSC configuration.
+if(TARGET qsc)
+    if(MCEL_VERIFY_QSC_SNAPSHOT)
+        message(FATAL_ERROR "Verify the parent QSC target separately, or build MCEL standalone with QSC_ROOT")
+    endif()
+    message(STATUS "MCEL: using parent qsc target; parent owns QSC provenance and flags")
+else()
+    if(NOT QSC_ROOT)
+        include(FetchContent)
+        # Populate source without executing the dependency's own CMake project.
+        # The explicit module list below matches the standalone qualification build.
+        FetchContent_Declare(QSC
+            GIT_REPOSITORY https://github.com/QRCS-CORP/QSC.git
+            GIT_TAG "${MCEL_QSC_GIT_TAG}"
+            SOURCE_SUBDIR _mcel_source_only)
+        FetchContent_MakeAvailable(QSC)
+        set(QSC_ROOT "${qsc_SOURCE_DIR}/Source/QSC")
+        message(STATUS "MCEL: public QSC compatibility revision ${MCEL_QSC_GIT_TAG}")
+    endif()
+    if(NOT EXISTS "${QSC_ROOT}/qsccommon.h")
+        message(FATAL_ERROR "QSC_ROOT must point to the directory containing qsccommon.h")
+    endif()
+    if(MCEL_VERIFY_QSC_SNAPSHOT)
+        include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/VerifyQSC.cmake")
+        mcel_verify_qsc("${QSC_ROOT}")
+    else()
+        message(STATUS "MCEL: QSC source compatibility build (not verified against qualified snapshot)")
+    endif()
+    find_package(Threads REQUIRED)
+    set(QSC_MODULES acp csp rdp sysutils cpuidex async rcs sha3 memutils intutils
+        consoleutils fileutils folderutils stringutils timestamp dilithium
+        dilithiumbase dilithiumbase_avx2 sphincsplus sphincsplusbase sphincsplusbase_avx2)
+    foreach(module IN LISTS QSC_MODULES)
+        list(APPEND MCEL_QSC_SOURCES "${QSC_ROOT}/${module}.c")
+    endforeach()
+    add_library(qsc STATIC ${MCEL_QSC_SOURCES})
+    target_include_directories(qsc PUBLIC "${QSC_ROOT}")
+    set_target_properties(qsc PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES POSITION_INDEPENDENT_CODE ON)
+    target_link_libraries(qsc PUBLIC Threads::Threads)
+    if(WIN32)
+        target_link_libraries(qsc PUBLIC bcrypt advapi32 shell32 psapi iphlpapi ws2_32 shlwapi user32)
+    else()
+        target_link_libraries(qsc PUBLIC m)
+    endif()
+endif()
 
-# Download and build QSC
-include(FetchContent)
-FetchContent_Declare(
-  QSC
-  GIT_REPOSITORY https://github.com/QRCS-CORP/QSC.git
-  GIT_TAG master
-)
-FetchContent_MakeAvailable(QSC)
-
-# MCEL Static Library
-file(GLOB_RECURSE MCEL_SOURCES "Source/MCEL/*.c")
-file(GLOB_RECURSE MCEL_HEADERS "Source/MCEL/*.h")
-
-add_library(mcel STATIC ${MCEL_SOURCES} ${MCEL_HEADERS})
-target_include_directories(mcel PUBLIC "Source/MCEL")
+set(MCEL_SOURCES
+    Source/MCEL/anchor.c Source/MCEL/domain.c Source/MCEL/index.c
+    Source/MCEL/mcel.c Source/MCEL/merkle.c Source/MCEL/proof.c Source/MCEL/query.c)
+add_library(mcel STATIC ${MCEL_SOURCES})
+set_target_properties(mcel PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(mcel PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/Source/MCEL")
+target_compile_definitions(mcel PUBLIC MCEL_CONFIG_${MCEL_PROFILE})
 target_link_libraries(mcel PUBLIC qsc)
 
-# MCEL Test
-file(GLOB_RECURSE MCEL_TEST_SOURCES "Source/MCELTest/*.c")
+function(mcel_warnings target)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4)
+        if(MCEL_STRICT_WARNINGS)
+            target_compile_options(${target} PRIVATE /WX)
+        endif()
+    elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+        if(MCEL_STRICT_WARNINGS)
+            target_compile_options(${target} PRIVATE -Werror)
+        endif()
+    endif()
+endfunction()
+mcel_warnings(mcel)
 
-add_executable(mcel_test ${MCEL_TEST_SOURCES})
-target_include_directories(mcel_test PRIVATE "Source/MCELTest")
-target_link_libraries(mcel_test PRIVATE mcel)
-
-# Warnings
-foreach(target mcel mcel_test)
-  if (MSVC)
-    target_compile_options(${target} PRIVATE /W4 /WX)
-  else()
-    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
-  endif()
-endforeach()
+if(MCEL_BUILD_TESTS)
+    enable_testing()
+    add_executable(mcel_test Source/MCELTest/functions_test.c Source/MCELTest/mcel_test.c)
+    set_target_properties(mcel_test PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES)
+    target_include_directories(mcel_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/Source/MCELTest")
+    target_link_libraries(mcel_test PRIVATE mcel)
+    mcel_warnings(mcel_test)
+    add_test(NAME MCEL.NativeRegression COMMAND mcel_test)
+    set_tests_properties(MCEL.NativeRegression PROPERTIES TIMEOUT 900)
+endif()
