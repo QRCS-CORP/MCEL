@@ -16,7 +16,40 @@
 
 MCEL transforms application records into canonical commitments, aggregates ordered record commitments in Merkle trees, and authenticates successive checkpoints using post-quantum signatures. A relying party can validate selected evidence and continuity with a trusted historical boundary without contacting the originating application or trusting its storage provider.
 
-The public C reference library is intended for cryptographic review, research, interoperability testing and evaluation. **MCEL Extended (MCELE)** is the separately licensed commercial SDK, providing durable local storage, recovery, search, authenticated signing-authority transitions, an ABI and language bindings.
+## Public proof-of-concept implementation
+
+This repository contains the **public proof-of-concept (PoC) and reference implementation of MCEL**, published to support cryptographic transparency, independent security analysis, protocol research, interoperability testing and technical evaluation. It includes the native C library, regression tests, technical specification and formal analysis. The public implementation demonstrates the core cryptographic construction and provides application-controlled storage callbacks, canonical artifact encoding, commitment generation, signed checkpoint chaining, inclusion and consistency proofs, anchoring, and optional policy and indexing interfaces.
+
+The public edition is distributed under the QRCS Public Research and Evaluation License (QRCS-PREL). It is not the commercial SDK or a licensed production distribution. Organizations integrating MCEL into operational products and services should evaluate the separately licensed commercial edition, MCEL Extended (MCELE).
+
+## MCEL Extended (MCELE): Commercial SDK
+
+**MCELE is the commercial integration SDK for building durable, independently verifiable event histories and cryptographic audit evidence into enterprise applications, infrastructure and services.** It incorporates the same MCEL commitment construction and canonical artifact formats, together with the MCLR integration library, persistent storage, authenticated authority management and a stable language-neutral integration interface. It is designed to embed within an existing application without requiring a standalone ledger server, distributed consensus network or mandatory database engine.
+
+### Commercial SDK capabilities
+
+| Capability | Description |
+|---|---|
+| Cryptographic evidence | Domain-separated cSHAKE-256 commitments, ordered Merkle aggregation, post-quantum signed checkpoint chaining and portable record inclusion proofs. Supports both configured QSC signature profiles. |
+| Durable ledger storage | Native local-file provider with synchronized log writes and atomic publication of committed file lengths. Retains canonical records, sealed blocks, signed checkpoints and authority-transition history. |
+| Recovery and interruption handling | Reopens authenticated checkpoint and rotation history, restores committed storage boundaries and removes uncommitted tails. Exclusive directory ownership prevents competing provider instances from writing to the same ledger. |
+| Concurrent integration | Serialized operations within each ledger owner and concurrent operation across independent ledger instances. Applications can integrate multiple event producers through their own admission and queuing mechanisms. |
+| Record retrieval and search | Direct retrieval by retained byte offset, bounded forward scanning and application metadata filters. Native MCLR also supplies indexed and reverse-query capabilities. Search discovers candidate evidence; signed inclusion is verified separately. |
+| Signing-authority management | Authenticated key rotation using signatures from both the current and replacement authorities, bound to the checkpoint boundary and namespace. Historical evidence remains verifiable from the original trusted public key. |
+| Independent audit and evidence export | Offline replay of signed checkpoint and authority-transition history, complete selected-record verification, retained-head and active-key comparison, and binding to independently authenticated external witness references. An auditor requires neither the private signing key nor a live connection to the writer. |
+| Optional payload confidentiality | RCS-256 authenticated encryption helpers for stored payloads, with application-managed keys, unique nonces and associated data. Commitments authenticate the exact stored ciphertext representation. |
+| Native integration ABI | Versioned C ABI 1.0 with 27 entry points, opaque ledger and verifier handles, explicit buffer capacities, status reporting and documented ownership. Static and shared native library builds. |
+| Language SDKs | C++17, C# / .NET 8, Rust, Python, Go and Java bindings over the common native ABI, with consumer tests and language-specific quick starts. |
+| Developer and operations resources | Integration guide, operations manual, complete ABI reference, examples, and reference workflows for security audit, digital evidence custody and software supply-chain provenance. |
+| Engineering assurance and distribution | Native and cross-language regression suites, storage fault tests, sanitizer and fuzzing evidence, machine-code and timing assessments, sustained workloads, and release-candidate packages with dependency provenance, integrity inventories and software bills of materials. |
+
+### Integration and commercial availability
+
+MCELE supports enterprise audit, privileged-access and identity accountability, software release provenance, digital evidence custody, industrial and institutional records, and AI execution accountability. The application retains control of event schemas, producer authentication, admission policy, sequence allocation, signing-key custody, retention and independently trusted witness references. The SDK supplies the cryptographic evidence and local ledger integration mechanisms.
+
+The commercial SDK is governed by the **QRCS Commercial Application Software License (QRCS-CASL)** and the applicable written agreement. Linux x64 release-candidate source and binary packages have been qualified within the documented scope; additional platform and language configurations are subject to their respective qualification gates and final release approval.
+
+For commercial SDK access, technical evaluation and licensing, contact [licensing@qrcscorp.ca](mailto:licensing@qrcscorp.ca) or visit [QRCS Corporation](https://www.qrcscorp.ca).
 
 ## Documentation
 
