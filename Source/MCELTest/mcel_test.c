@@ -88,7 +88,7 @@ static void mclr_test_print_message(const char* message)
 static void print_title(void)
 {
 	mclr_test_print_message("***************************************************");
-	mclr_test_print_message("* MCEL: Merkle Chained Event Ledger Test          *");
+	mclr_test_print_message("* MCEL: Merkle-Chained Evidence Ledger Test       *");
 	mclr_test_print_message("*                                                 *");
 	mclr_test_print_message("* Release:   v1.0.0.0 (A1)                        *");
 	mclr_test_print_message("* License:   QRCS-PREL                            *");

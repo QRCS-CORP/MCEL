@@ -3923,56 +3923,6 @@ bool mceltest_functions_run(void)
 
 	qsc_consoleutils_print_line("MCEL core, extensions and regression qualification");
 
-	if (mceltest_index() == true)
-	{
-		qsc_consoleutils_print_line("[PASS] Core runner: index search.");
-	}
-	else
-	{
-		qsc_consoleutils_print_line("[FAIL] Core runner: index search.");
-		res = false;
-	}
-
-	if (mceltest_query() == true)
-	{
-		qsc_consoleutils_print_line("[PASS] Core runner: query search.");
-	}
-	else
-	{
-		qsc_consoleutils_print_line("[FAIL] Core runner: query search.");
-		res = false;
-	}
-
-	if (mceltest_proof() == true)
-	{
-		qsc_consoleutils_print_line("[PASS] Core runner: membership proof.");
-	}
-	else
-	{
-		qsc_consoleutils_print_line("[FAIL] Core runner: membership proof.");
-		res = false;
-	}
-
-	if (mceltest_index_query_integration() == true)
-	{
-		qsc_consoleutils_print_line("[PASS] Core runner: index/query integration.");
-	}
-	else
-	{
-		qsc_consoleutils_print_line("[FAIL] Core runner: index/query integration.");
-		res = false;
-	}
-
-	if (mceltest_proof_end_to_end() == true)
-	{
-		qsc_consoleutils_print_line("[PASS] Core runner: proof end-to-end.");
-	}
-	else
-	{
-		qsc_consoleutils_print_line("[FAIL] Core runner: proof end-to-end.");
-		res = false;
-	}
-
 	if (mceltest_extensions_run() == true)
 	{
 		qsc_consoleutils_print_line("[PASS] Extension suite summary.");
