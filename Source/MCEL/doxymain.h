@@ -58,7 +58,7 @@
 #define MCEL_DOXYMAIN_H
 
 /*!
- * \mainpage MCEL: Merkle Chained Event Ledger
+ * \mainpage MCEL: Merkle-Chained Evidence Ledger
  *
  * \section mcel_overview Overview
  * MCEL is a Merkle rooted, append-only event ledger designed for tamper-evident logging and audit.
