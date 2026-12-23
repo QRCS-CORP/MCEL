@@ -116,7 +116,7 @@ cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --no-tests=error --output-on-failure --verbose
 ```
 
-By default the standalone build retrieves QSC at the public commit recorded in `CMakeLists.txt`. Set `MCEL_QSC_GIT_TAG` explicitly to evaluate another revision. This is a compatibility configuration, not a claim that the public revision is byte-identical to the December 2026 qualification snapshot. The enclosing application may instead supply its own `qsc` CMake target; MCEL reuses it without compiling a duplicate dependency. The exported native target is `mcel`.
+By default the standalone build retrieves QSC at the public commit recorded in `CMakeLists.txt`. Set `MCEL_QSC_GIT_TAG` explicitly to evaluate another revision. This compatibility configuration identifies the pinned public QSC revision; the exact-snapshot configuration below verifies the December 2026 qualification snapshot. The enclosing application may instead supply its own `qsc` CMake target; MCEL reuses it without compiling a duplicate dependency. The exported native target is `mcel`.
 
 ### Build against an existing QSC source tree
 
@@ -134,7 +134,7 @@ For the alternate profile, set `-DMCEL_PROFILE=SPHINCSPLUS` and use a fresh buil
 
 ### Visual Studio
 
-Open `Source/MCEL.sln` in Visual Studio 2022. The solution expects the separate QSC project at `../QSC/QSC/QSC.vcxproj` relative to the solution directory (that is, `QSC/QSC/QSC.vcxproj` from the repository root). Place or configure the matching QSC checkout accordingly. Alternatively use the CMake build with `-G "Visual Studio 17 2022" -A x64` and the explicit `QSC_ROOT` directory. Windows execution remains a qualification gate.
+Open `Source/MCEL.sln` in Visual Studio 2022. The solution expects the separate QSC project at `../QSC/QSC/QSC.vcxproj` relative to the solution directory (that is, `QSC/QSC/QSC.vcxproj` from the repository root). Place or configure the matching QSC checkout accordingly. Alternatively use the CMake build with `-G "Visual Studio 17 2022" -A x64` and the explicit `QSC_ROOT` directory. The hosted Windows/MSVC x64 CMake build and native regression suite passed for both supplied signature profiles.
 
 ### Test reporting
 
@@ -144,7 +144,7 @@ CTest invokes the native regression application noninteractively. It prints a de
 
 The public reference implementation has passed Linux x64 native regression testing using the identified QSC snapshot and both supplied signature profiles. Historical qualification also covers GCC compile-time accelerated builds, Clang scalar builds and the documented sanitizer and parser tests. See the technical specification and formal analysis for scope and reproducibility.
 
-The repository CI defines Linux, macOS and Windows compatibility builds for both profiles. A configured runner is not a completed qualification. Windows/MSVC, native ARM64 and pinned UDIF runtime integration remain open; commercial SDK-specific qualification is maintained separately. No certification or production release approval is asserted by this public evaluation distribution.
+The integrated engineering revision `d29c002951746a686266bb6d1880950293537139` passed all 33 distinct native regression groups in each Linux x64 and Windows/MSVC x64 configuration for both signature profiles (132 group executions). [Native build results](https://github.com/QRCS-CORP/MCEL/actions/runs/51433300081) and [CodeQL results](https://github.com/QRCS-CORP/MCEL/actions/runs/51433300051) record the current compatibility campaign against pinned public QSC. Linux and Windows CodeQL jobs completed successfully for both profiles; the macOS jobs were queued at the 23 December 2026 review checkpoint. The [earlier native campaign](https://github.com/QRCS-CORP/MCEL/actions/runs/48244124722) and [earlier CodeQL campaign](https://github.com/QRCS-CORP/MCEL/actions/runs/50572895487) each passed all six platform/profile configurations at baseline `13d5fa9c307ea89924f4f7ec1edec655da97048a`. Commercial SDK release qualification is maintained separately.
 
 ## License and commercial integration
 
