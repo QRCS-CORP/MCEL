@@ -1,0 +1,186 @@
+name: MCEL ledger conformance and coverage
+on:
+  workflow_dispatch:
+  push:
+    branches: [assurance/mcel-pa-03-run]
+
+permissions:
+  contents: read
+
+jobs:
+  ledger:
+    if: github.repository == 'QRCS-CORP/MCEL'
+    name: Ledger / ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [DILITHIUM, SPHINCSPLUS]
+    env:
+      PROFILE: ${{ matrix.profile }}
+      MCEL_REF: 25d58490e01eea27dbe380d96f9de356f773fb08
+      QSC_REF: 9f152147ba5cec62b443753dad9df3e1886da880
+    steps:
+      - name: Read campaign fixture
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          path: harness
+          sparse-checkout: Assurance/Tests
+      - name: Read pinned ledger
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ env.MCEL_REF }}
+          persist-credentials: false
+          path: core
+      - name: Read pinned public dependency
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: QRCS-CORP/QSC
+          ref: ${{ env.QSC_REF }}
+          persist-credentials: false
+          path: dependency
+          sparse-checkout: Source/QSC
+      - name: Configure and check test discovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence profiles
+          exec > >(tee evidence/build.log) 2>&1
+          test "$(git -C core rev-parse HEAD)" = "$MCEL_REF"
+          test "$(git -C dependency rev-parse HEAD)" = "$QSC_REF"
+          test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
+          printf '%s\n' "$GITHUB_SHA" "$MCEL_REF" "$QSC_REF" "$PROFILE" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RUNNER_ARCH" > evidence/identity.txt
+          sha256sum harness/Assurance/Tests/appendix_test.c core/Source/MCEL/*.[ch] > evidence/inputs.sha256
+          clang-18 --version
+          llvm-cov-18 --version
+          llvm-profdata-18 --version
+          cmake --version
+          ninja --version
+          lscpu
+          cmake -S core -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 \
+            -DCMAKE_BUILD_TYPE=Release -DMCEL_BUILD_TESTS=ON -DMCEL_PROFILE="$PROFILE" \
+            -DQSC_ROOT="$PWD/dependency/Source/QSC" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+            -DCMAKE_C_FLAGS="-fprofile-instr-generate -fcoverage-mapping"
+          cp build/compile_commands.json evidence/
+          cmake --build build --parallel 2
+          ctest --test-dir build --show-only=json-v1 > evidence/tests.json
+          python3 -c 'import json,sys; sys.exit([t["name"] for t in json.load(open("evidence/tests.json"))["tests"]] != ["MCEL.NativeRegression"])'
+      - name: Measure the native suite
+        id: native
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LLVM_PROFILE_FILE="$PWD/profiles/native-%p.profraw"
+          ctest --test-dir build --no-tests=error --verbose 2>&1 | tee evidence/native.log
+          cp build/Testing/Temporary/LastTest.log evidence/
+          grep -F '[PASS] ' evidence/LastTest.log | grep -vi 'summary' | sed 's/^.*\[PASS\] //' | LC_ALL=C sort > evidence/groups.txt
+          test "$(wc -l < evidence/groups.txt)" -eq 33
+          test "$(sha256sum evidence/groups.txt | cut -d' ' -f1)" = "0b68de748a74c7d6593aa12d36455782f4708b54e45403b1af47d1525bd0db5f"
+      - name: Export raw coverage for all seven ledger units
+        if: always() && steps.native.outcome != 'skipped'
+        shell: bash
+        run: |
+          set -euo pipefail
+          llvm-profdata-18 merge -sparse profiles/native-*.profraw -o evidence/native.profdata
+          files=("$PWD"/core/Source/MCEL/*.c)
+          test "${#files[@]}" -eq 7
+          llvm-cov-18 export build/bin/mcel_test -instr-profile=evidence/native.profdata "${files[@]}" > evidence/coverage.json
+          llvm-cov-18 report build/bin/mcel_test -instr-profile=evidence/native.profdata "${files[@]}" | tee evidence/coverage.txt
+          python3 - <<'PY'
+          import glob, json, pathlib, sys
+          data = json.load(open('evidence/coverage.json'))['data'][0]
+          actual = {pathlib.Path(f['filename']).resolve() for f in data['files']}
+          expected = {pathlib.Path(p).resolve() for p in glob.glob('core/Source/MCEL/*.c')}
+          if actual != expected:
+              sys.exit('Ledger coverage file set differs from the frozen scope')
+          summary = {}
+          for kind, target in [('lines', 95), ('branches', 90)]:
+              metric = data['totals'][kind]
+              if metric['count'] <= 0:
+                  sys.exit('Missing coverage denominator for ' + kind)
+              summary[kind] = dict(metric, target=target, review_required=metric['covered']*100 < target*metric['count'])
+          print(json.dumps(summary, indent=2))
+          pathlib.Path('evidence/targets.json').write_text(json.dumps(summary, indent=2))
+          PY
+      - name: Reproduce Appendix A once for the shared commitment encoding
+        if: always() && matrix.profile == 'DILITHIUM' && steps.native.outcome != 'skipped'
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang-18 -std=gnu11 -Wall -Wextra -Wpedantic -Werror -O2 -DNDEBUG -DMCEL_CONFIG_DILITHIUM \
+            -Icore/Source/MCEL -Idependency/Source/QSC harness/Assurance/Tests/appendix_test.c \
+            build/lib/libmcel.a build/lib/libqsc.a -fprofile-instr-generate -pthread -lm -o build/bin/appendix
+          LLVM_PROFILE_FILE="$PWD/profiles/appendix.profraw" build/bin/appendix | tee evidence/appendix.log
+          test "$(grep -Fc '[PASS] ' evidence/appendix.log)" -eq 9
+      - name: Seal collected evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cd evidence
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > run.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Retain profile evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ledger-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+
+  checkpoint:
+    if: github.repository == 'QRCS-CORP/MCEL'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Read public model
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: Assurance/Formal
+      - name: Verify tool identity and prove checkpoint properties
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence tool
+          cp Assurance/Formal/MCEL.spthy evidence/
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/identity.txt
+          sudo apt-get update
+          sudo apt-get install -y maude graphviz
+          dpkg-query -W maude graphviz > evidence/packages.txt
+          curl --retry 3 -fsSL https://github.com/tamarin-prover/tamarin-prover/releases/download/1.10.0/tamarin-prover-1.10.0-linux64-ubuntu.tar.gz -o tool/tamarin.tar.gz
+          echo '538fe055b65f419aac4710015948f0e6a2253d2f61958c136e2d2bd67981028c  tool/tamarin.tar.gz' | sha256sum -c - | tee evidence/integrity.log
+          tar -xf tool/tamarin.tar.gz -C tool
+          exe=$(find tool -type f -name tamarin-prover -print -quit)
+          test -n "$exe"
+          chmod +x "$exe"
+          "$exe" --version > evidence/version.txt 2>&1
+          grep -F '1.10.0' evidence/version.txt
+          timeout 720 "$exe" --prove evidence/MCEL.spthy > evidence/proof.log 2>&1
+          tail -25 evidence/proof.log
+          grep -F 'All wellformedness checks were successful' evidence/proof.log
+          grep -E 'honest_chain .exists-trace.: verified' evidence/proof.log
+          grep -E 'origin .all-traces.: verified' evidence/proof.log
+          grep -E 'predecessor .all-traces.: verified' evidence/proof.log
+          grep -E 'single_consumption .all-traces.: verified' evidence/proof.log
+      - name: Seal model and diagnostics
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd evidence
+          sha256sum ./* > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Retain formal evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: checkpoint-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
