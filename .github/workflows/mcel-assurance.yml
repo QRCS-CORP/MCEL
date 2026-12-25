@@ -2,14 +2,14 @@ name: MCEL ledger conformance and coverage
 on:
   workflow_dispatch:
   push:
-    branches: [assurance/mcel-pa-03-run]
+    branches: [assurance/mcel-pa-03-run, assurance/mcel-pa-02-proof]
 
 permissions:
   contents: read
 
 jobs:
   ledger:
-    if: github.repository == 'QRCS-CORP/MCEL'
+    if: github.repository == 'QRCS-CORP/MCEL' && github.ref != 'refs/heads/assurance/mcel-pa-02-proof'
     name: Ledger / ${{ matrix.profile }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -135,7 +135,7 @@ jobs:
 
   checkpoint:
     if: github.repository == 'QRCS-CORP/MCEL'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 20
     steps:
       - name: Read public model
@@ -151,7 +151,8 @@ jobs:
           cp Assurance/Formal/MCEL.spthy evidence/
           printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/identity.txt
           sudo apt-get update
-          sudo apt-get install -y maude graphviz
+          sudo apt-get install -y maude=3.1-2 graphviz
+          test "$(maude --version)" = '3.1'
           dpkg-query -W maude graphviz > evidence/packages.txt
           curl --retry 3 -fsSL https://github.com/tamarin-prover/tamarin-prover/releases/download/1.10.0/tamarin-prover-1.10.0-linux64-ubuntu.tar.gz -o tool/tamarin.tar.gz
           echo '538fe055b65f419aac4710015948f0e6a2253d2f61958c136e2d2bd67981028c  tool/tamarin.tar.gz' | sha256sum -c - | tee evidence/integrity.log
@@ -161,6 +162,7 @@ jobs:
           chmod +x "$exe"
           "$exe" --version > evidence/version.txt 2>&1
           grep -F '1.10.0' evidence/version.txt
+          if grep -qi unsupported evidence/version.txt; then exit 1; fi
           timeout 720 "$exe" --prove evidence/MCEL.spthy > evidence/proof.log 2>&1
           tail -25 evidence/proof.log
           grep -F 'All wellformedness checks were successful' evidence/proof.log
