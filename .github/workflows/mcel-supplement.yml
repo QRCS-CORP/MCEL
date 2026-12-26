@@ -1,0 +1,146 @@
+name: MCEL supplemental API coverage
+on:
+  workflow_dispatch:
+  push:
+    branches: [assurance/mcel-pa-02-functional]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  ledger:
+    if: github.repository == 'QRCS-CORP/MCEL'
+    name: Ledger / ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [DILITHIUM, SPHINCSPLUS]
+    env:
+      PROFILE: ${{ matrix.profile }}
+      MCEL_REF: 25d58490e01eea27dbe380d96f9de356f773fb08
+      QSC_REF: 9f152147ba5cec62b443753dad9df3e1886da880
+    steps:
+      - name: Read campaign fixture
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          path: harness
+          sparse-checkout: Assurance/Tests
+      - name: Read pinned ledger
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ env.MCEL_REF }}
+          persist-credentials: false
+          path: core
+      - name: Read pinned public dependency
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: QRCS-CORP/QSC
+          ref: ${{ env.QSC_REF }}
+          persist-credentials: false
+          path: dependency
+          sparse-checkout: Source/QSC
+      - name: Configure and check test discovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence profiles
+          exec > >(tee evidence/build.log) 2>&1
+          test "$(git -C core rev-parse HEAD)" = "$MCEL_REF"
+          test "$(git -C dependency rev-parse HEAD)" = "$QSC_REF"
+          test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
+          printf '%s\n' "$GITHUB_SHA" "$MCEL_REF" "$QSC_REF" "$PROFILE" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RUNNER_ARCH" > evidence/identity.txt
+          sha256sum harness/Assurance/Tests/supplement_test.c core/Source/MCEL/*.[ch] > evidence/inputs.sha256
+          clang-18 --version
+          llvm-cov-18 --version
+          llvm-profdata-18 --version
+          cmake --version
+          ninja --version
+          lscpu
+          cmake -S core -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 \
+            -DCMAKE_BUILD_TYPE=Release -DMCEL_BUILD_TESTS=ON -DMCEL_PROFILE="$PROFILE" \
+            -DQSC_ROOT="$PWD/dependency/Source/QSC" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+            -DCMAKE_C_FLAGS="-fprofile-instr-generate -fcoverage-mapping"
+          cp build/compile_commands.json evidence/
+          cmake --build build --parallel 2
+          ctest --test-dir build --show-only=json-v1 > evidence/tests.json
+          python3 -c 'import json,sys; sys.exit([t["name"] for t in json.load(open("evidence/tests.json"))["tests"]] != ["MCEL.NativeRegression"])'
+
+      - name: Retrieve verified native counters
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "$PROFILE" in
+            DILITHIUM) id=17872556207; digest=acb736096dbd62145595886d219eb5fc10126d4912e6aba4749c0550de9c768c ;;
+            SPHINCSPLUS) id=17873020824; digest=8dd2934846d3920a0e009ba3da4386d55a9c3b6bd9e09ed9182421a965d41b78 ;;
+            *) exit 1 ;;
+          esac
+          gh api "repos/QRCS-CORP/MCEL/actions/artifacts/$id/zip" > base.zip
+          echo "$digest  base.zip" | sha256sum -c -
+          unzip -q base.zip -d base
+          (cd base && sha256sum -c SHA256SUMS)
+          test "$(sed -n '4p' base/identity.txt)" = "$PROFILE"
+          grep '  core/' base/inputs.sha256 | sha256sum -c -
+          echo "$id $digest" > evidence/baseline.txt
+      - name: Execute only supplemental API tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang-18 -std=gnu11 -O3 -DNDEBUG -DMCEL_CONFIG_"$PROFILE" -Wall -Wextra -Wpedantic -Werror -Icore/Source/MCEL -Idependency/Source/QSC harness/Assurance/Tests/supplement_test.c build/lib/libmcel.a build/lib/libqsc.a -fprofile-instr-generate -fcoverage-mapping -pthread -lm -o build/bin/supplement
+          LLVM_PROFILE_FILE="$PWD/profiles/new.profraw" timeout 600 build/bin/supplement 2>&1 | tee evidence/supplement.log
+          test "$(grep -Fc '[PASS] ' evidence/supplement.log)" -eq 4
+      - name: Confirm counter compatibility and export merged results
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=("$PWD"/core/Source/MCEL/*.c)
+          llvm-cov-18 export build/bin/mcel_test -instr-profile=base/native.profdata "${files[@]}" > evidence/replay.json
+          llvm-profdata-18 merge -sparse profiles/new.profraw -o evidence/new.profdata
+          llvm-profdata-18 merge -sparse base/native.profdata evidence/new.profdata -o evidence/merged.profdata
+          llvm-cov-18 export build/bin/mcel_test -instr-profile=evidence/merged.profdata "${files[@]}" > evidence/coverage.json
+          llvm-cov-18 report build/bin/mcel_test -instr-profile=evidence/merged.profdata "${files[@]}" | tee evidence/coverage.txt
+          python3 - <<'PY'
+          import json, pathlib, sys
+          def units(path):
+              return {pathlib.Path(x['filename']).name:x for x in json.load(open(path))['data'][0]['files']}
+          old = units('base/coverage.json')
+          replay = units('evidence/replay.json')
+          new = units('evidence/coverage.json')
+          if len(old)!=7 or old.keys()!=new.keys() or old.keys()!=replay.keys():
+              sys.exit('Production scope mismatch')
+          for f in old:
+              for field in ['segments','branches','summary']:
+                  if old[f][field]!=replay[f][field]:
+                      sys.exit('Native counter mismatch '+f)
+              for kind in ['lines','branches','functions']:
+                  a,b=old[f]['summary'][kind],new[f]['summary'][kind]
+                  if a['count']!=b['count'] or a['covered']>b['covered']:
+                      sys.exit('Incompatible totals '+f)
+          totals=json.load(open('evidence/coverage.json'))['data'][0]['totals']
+          if totals['functions']['covered']!=75:
+              sys.exit('Expected all 75 production functions')
+          pathlib.Path('evidence/totals.json').write_text(json.dumps(totals,indent=2))
+          PY
+      - name: Seal collected evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cd evidence
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > run.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Retain profile evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: supplemental-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
