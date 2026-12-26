@@ -1,0 +1,110 @@
+name: MCEL shared control reconciliation
+on:
+  workflow_dispatch:
+  push:
+    branches: [assurance/mcel-pa-02-controls]
+permissions:
+  contents: read
+jobs:
+  synchronized:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PROFILE: thread
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout: Assurance/Tests
+      - name: Confirm synchronization
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          clang-18 --version > evidence/compiler.txt
+          grep -F '18.1.3' evidence/compiler.txt
+          cp Assurance/Tests/thread_control.c evidence/
+          echo "$GITHUB_SHA" > evidence/identity.txt
+          clang-18 -O0 -g -pthread -fsanitize=thread -fno-sanitize-recover=all evidence/thread_control.c -o worker
+          TSAN_OPTIONS=halt_on_error=1 timeout 60 ./worker 2>&1 | tee evidence/clean.log
+          grep -F '[PASS] Joined worker' evidence/clean.log
+          if grep -E 'WARNING:|FATAL:' evidence/clean.log; then exit 1; fi
+      - name: Seal collected evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cd evidence
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > run.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Retain profile evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: thread-control-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+
+  solver:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    env:
+      PROFILE: solver
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: QRCS-CORP/DKTP
+          ref: 10e11916acecc906eefd2807be8112c0614c22d8
+          persist-credentials: false
+          sparse-checkout: Assurance/Toolchain/Archives
+      - name: Verify retained controls on Maude 3.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence tool
+          echo 'd6779608f6d489211c338b545c04815f54dccc2145e8503e5bbffad880e35c4e  Assurance/Toolchain/Archives/17741393680.zip' | sha256sum -c -
+          unzip -q Assurance/Toolchain/Archives/17741393680.zip control.spthy negative.spthy -d evidence
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/identity.txt
+          sudo apt-get update
+          sudo apt-get install -y maude=3.1-2 graphviz
+          test "$(maude --version)" = '3.1'
+          dpkg-query -W maude graphviz > evidence/packages.txt
+          curl --retry 3 -fsSL https://github.com/tamarin-prover/tamarin-prover/releases/download/1.10.0/tamarin-prover-1.10.0-linux64-ubuntu.tar.gz -o tool/tamarin.tar.gz
+          echo '538fe055b65f419aac4710015948f0e6a2253d2f61958c136e2d2bd67981028c  tool/tamarin.tar.gz' | sha256sum -c - | tee evidence/integrity.log
+          tar -xf tool/tamarin.tar.gz -C tool
+          exe=$(find tool -type f -name tamarin-prover -print -quit)
+          test -n "$exe"
+          chmod +x "$exe"
+          "$exe" --version > evidence/version.txt 2>&1
+          grep -F '1.10.0' evidence/version.txt
+          if grep -qi unsupported evidence/version.txt; then exit 1; fi
+
+          timeout 180 "$exe" --prove evidence/control.spthy > evidence/pass.log 2>&1
+          timeout 180 "$exe" --prove evidence/negative.spthy > evidence/fail.log 2>&1
+          grep -F 'All wellformedness checks were successful' evidence/pass.log
+          grep -F 'All wellformedness checks were successful' evidence/fail.log
+          grep -E 'reachable .*verified' evidence/pass.log
+          grep -E 'secrecy .*verified' evidence/pass.log
+          grep -E 'reachable .*verified' evidence/fail.log
+          grep -E 'secrecy .*falsified' evidence/fail.log
+      - name: Seal collected evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cd evidence
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > run.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Retain profile evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: solver-control-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90

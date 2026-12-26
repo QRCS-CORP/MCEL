@@ -1,0 +1,117 @@
+name: MCEL integrated runtime checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [assurance/mcel-pa-03-runtime]
+
+permissions:
+  contents: read
+
+jobs:
+  runtime:
+    if: github.repository == 'QRCS-CORP/MCEL'
+    name: Runtime / ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [DILITHIUM, SPHINCSPLUS]
+    env:
+      ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+      PROFILE: ${{ matrix.profile }}
+      MCEL_REF: 25d58490e01eea27dbe380d96f9de356f773fb08
+      QSC_REF: 9f152147ba5cec62b443753dad9df3e1886da880
+    steps:
+      - name: Read campaign fixture
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          path: harness
+          sparse-checkout: Assurance/Tests
+      - name: Read pinned ledger
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ env.MCEL_REF }}
+          persist-credentials: false
+          path: core
+      - name: Read pinned public dependency
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: QRCS-CORP/QSC
+          ref: ${{ env.QSC_REF }}
+          persist-credentials: false
+          path: dependency
+          sparse-checkout: Source/QSC
+      - name: Configure and check test discovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          exec > >(tee evidence/build.log) 2>&1
+          test "$(git -C core rev-parse HEAD)" = "$MCEL_REF"
+          test "$(git -C dependency rev-parse HEAD)" = "$QSC_REF"
+          test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
+          printf '%s\n' "$GITHUB_SHA" "$MCEL_REF" "$QSC_REF" "$PROFILE" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RUNNER_ARCH" > evidence/identity.txt
+          sha256sum harness/Assurance/Tests/supplement_test.c core/Source/MCEL/*.[ch] > evidence/inputs.sha256
+          clang-18 --version
+          llvm-cov-18 --version
+          llvm-profdata-18 --version
+          cmake --version
+          ninja --version
+          lscpu
+          cmake -S core -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 \
+            -DCMAKE_BUILD_TYPE=Release -DMCEL_BUILD_TESTS=ON -DMCEL_PROFILE="$PROFILE" \
+            -DQSC_ROOT="$PWD/dependency/Source/QSC" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+            -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
+          cp build/compile_commands.json evidence/
+          cmake --build build --parallel 2
+          ctest --test-dir build --show-only=json-v1 > evidence/tests.json
+          python3 -c 'import json,sys; sys.exit([t["name"] for t in json.load(open("evidence/tests.json"))["tests"]] != ["MCEL.NativeRegression"])'
+
+          grep -F '18.1.3' <(clang-18 --version)
+          python3 - <<'PY'
+          import json, sys
+          db = json.load(open('evidence/compile_commands.json'))
+          if not db or any('-fsanitize=address,undefined' not in x['command'] for x in db):
+              sys.exit('Instrumentation missing')
+          if sum('/Source/MCEL/' in x['file'] for x in db) != 7:
+              sys.exit('Unexpected native scope')
+          PY
+      - name: Check existing native contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          ctest --test-dir build --no-tests=error --verbose 2>&1 | tee evidence/native.log
+          cp build/Testing/Temporary/LastTest.log evidence/
+          grep -F '[PASS] ' evidence/LastTest.log | grep -vi 'summary' | sed 's/^.*\[PASS\] //' | LC_ALL=C sort > evidence/groups.txt
+          test "$(wc -l < evidence/groups.txt)" -eq 33
+          test "$(sha256sum evidence/groups.txt | cut -d' ' -f1)" = "0b68de748a74c7d6593aa12d36455782f4708b54e45403b1af47d1525bd0db5f"
+
+      - name: Check supplemental contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang-18 -std=gnu11 -O3 -DNDEBUG -DMCEL_CONFIG_"$PROFILE" -Wall -Wextra -Wpedantic -Werror -Icore/Source/MCEL -Idependency/Source/QSC harness/Assurance/Tests/supplement_test.c build/lib/libmcel.a build/lib/libqsc.a -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -pthread -lm -o build/bin/supplement
+          timeout 600 build/bin/supplement 2>&1 | tee evidence/supplement.log
+          test "$(grep -Fc '[PASS] ' evidence/supplement.log)" -eq 4
+          if grep -E 'ERROR: (Address|Leak)Sanitizer|runtime error:|\[FAIL\]' evidence/native.log evidence/supplement.log; then exit 1; fi
+      - name: Seal collected evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cd evidence
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > run.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Retain profile evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: runtime-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
