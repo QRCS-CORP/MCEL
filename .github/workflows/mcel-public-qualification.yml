@@ -85,6 +85,8 @@ jobs:
           echo "$digest  base.zip" | sha256sum -c -
           unzip -q base.zip -d base
           (cd base && sha256sum -c SHA256SUMS)
+          test "$(sed -n '1p' base/identity.txt)" = 084f7c7a672f1f3f594ba4fb3fdfacaa23d095d9
+          test "$(sed -n '5p' base/identity.txt)" = 52052781802
           test "$(sed -n '4p' base/identity.txt)" = "$PROFILE"
           test "$(sed -n '2p' base/identity.txt)" = "$MCEL_REF"
           test "$(sed -n '3p' base/identity.txt)" = "$QSC_REF"
@@ -158,6 +160,7 @@ jobs:
           set -euo pipefail
           mkdir -p evidence
           cd evidence
+          printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_JOB" "$RUNNER_OS" "$RUNNER_ARCH" > provenance.txt
           printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > run.txt
           find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           sha256sum -c SHA256SUMS
@@ -266,6 +269,7 @@ jobs:
           set -euo pipefail
           mkdir -p evidence
           cd evidence
+          printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_JOB" "$RUNNER_OS" "$RUNNER_ARCH" > provenance.txt
           printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > run.txt
           find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           sha256sum -c SHA256SUMS
@@ -347,6 +351,7 @@ jobs:
           set -euo pipefail
           mkdir -p evidence
           cd evidence
+          printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_JOB" "$RUNNER_OS" "$RUNNER_ARCH" > provenance.txt
           printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > run.txt
           find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           sha256sum -c SHA256SUMS
@@ -432,6 +437,7 @@ jobs:
           set -euo pipefail
           mkdir -p evidence
           cd evidence
+          printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_JOB" "$RUNNER_OS" "$RUNNER_ARCH" > provenance.txt
           printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > run.txt
           find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           sha256sum -c SHA256SUMS
@@ -532,6 +538,7 @@ jobs:
           set -euo pipefail
           mkdir -p evidence
           cd evidence
+          printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_JOB" "$RUNNER_OS" "$RUNNER_ARCH" > provenance.txt
           printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > run.txt
           find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           sha256sum -c SHA256SUMS
