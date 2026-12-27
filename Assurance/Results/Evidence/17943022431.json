@@ -1,0 +1,25 @@
+{
+  "id": "MCEL-SAN-DELTA-DILITHIUM",
+  "members": {
+    "identity.txt": {
+      "sha256": "3b66d28e257b35027a576decd6340922bcff91d0d35f713704a80a3268c5f05e",
+      "text": "3948818f63532a4039d679551caf5875b2af40fe\n25d58490e01eea27dbe380d96f9de356f773fb08\n9f152147ba5cec62b443753dad9df3e1886da880\nDILITHIUM\n52028747597\n1\nX64\n"
+    },
+    "run.txt": {
+      "sha256": "1ad5fa0da999e407ece1fc46de75173fb70bbbe45ae8e60200fe53982ba3e988",
+      "text": "52028747597\n1\nDILITHIUM\n"
+    },
+    "wire.log": {
+      "sha256": "0857ed22fcdb203692ef70f2828e9d6b45fd1238ebb86584d267e68ec9e95e36",
+      "text": "MCEL independent wire qualification\n[PASS] WIRE-01 record header encoding\n[PASS] WIRE-02 block header encoding\n[PASS] WIRE-03 checkpoint fields and encoding\n[PASS] WIRE-04 binary anchor slices and encoding\n[PASS] CTX-01 independent sequence histories\n[PASS] CTX-02 inclusive payload and record type policy\n6 of 6 wire checks passed\n"
+    },
+    "contract.log": {
+      "sha256": "779dad1a183d0df4e9353214a0136f5d1f7743cbcce743c0102d01b4ba119278",
+      "text": "MCEL storage and consumer contract qualification\n[PASS] STORE-01 record refusal and framing\n[PASS] STORE-02 history refusal before publication\n[PASS] STORE-03 overwrite refusal without head adoption\n[PASS] STORE-04 append-only head publication\n[PASS] PAGE-01 filtered interior page\n[PASS] PAGE-02 final offset and retained count\n[PASS] PAGE-03 empty secondary lookup\n[PASS] PROOF-01 exact capacity after short buffer\n8 of 8 contract checks passed\n"
+    },
+    "options.txt": {
+      "sha256": "115b9dc39655aca6acbc378150470abfe9aa2975d3b34d8259890de3a7aa7356",
+      "text": "detect_leaks=1:halt_on_error=1\nhalt_on_error=1:print_stacktrace=1\n"
+    }
+  }
+}

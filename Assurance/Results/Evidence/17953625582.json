@@ -1,0 +1,41 @@
+{
+  "id": "MCEL-RESIDUAL-SPHINCSPLUS",
+  "members": {
+    "identity.txt": {
+      "sha256": "69f91738c5d64ae811fbb30b6db1b72616aaf7ac8b1105d15eb1d299f5b062e6",
+      "text": "084f7c7a672f1f3f594ba4fb3fdfacaa23d095d9\n25d58490e01eea27dbe380d96f9de356f773fb08\n9f152147ba5cec62b443753dad9df3e1886da880\nSPHINCSPLUS\n52052781802\n1\nX64\n"
+    },
+    "run.txt": {
+      "sha256": "616b0d43c9fd75d39b9e1f6fc6f79ca26fe7b089c947a41f5c832cfdaff56daa",
+      "text": "52052781802\n1\nSPHINCSPLUS\n"
+    },
+    "residual.log": {
+      "sha256": "7d5d288bf7dfb5e21a4c2011a82c398c1f27e56b804adcb55bd079041cc7c425",
+      "text": "MCEL allocation and policy qualification\n[PASS] ALLOC-01 bucket initialization recovery\n[PASS] ALLOC-02 entry refusal and single retry\n[PASS] ALLOC-03 key copy rollback and retry\n[PASS] ALLOC-04 candidate lookup recovery\n[PASS] ALLOC-05 filtered page recovery\n[PASS] ALLOC-06 fallback scan recovery and ordering\n[PASS] POLICY-01 final successor and exhausted cursor\n7 of 7 residual checks passed\n"
+    },
+    "provider_status.log": {
+      "sha256": "15eb92e91f71c8364fa8f31c602830a0dbd02d05b7b634c2af777df74c6fdbcf",
+      "text": "MCEL native provider failure contract\n[PASS] KEY-01 native key buffer cleanup on provider refusal\n1 of 1 provider checks passed\n"
+    },
+    "options.txt": {
+      "sha256": "115b9dc39655aca6acbc378150470abfe9aa2975d3b34d8259890de3a7aa7356",
+      "text": "detect_leaks=1:halt_on_error=1\nhalt_on_error=1:print_stacktrace=1\n"
+    },
+    "coverage.txt": {
+      "sha256": "01cfae703d38d9eed0751928e824f3f795389aa98ed42e8d552ffde4722ac3bc",
+      "text": "Filename                      Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover\n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\nanchor.c                           96                 0   100.00%           4                 0   100.00%         150                 0   100.00%          70                29    58.57%\ndomain.c                           20                 1    95.00%           2                 0   100.00%          25                 4    84.00%          10                 4    60.00%\nindex.c                           224                 3    98.66%          11                 0   100.00%         376                 9    97.61%         160                46    71.25%\nmcel.c                            926                37    96.00%          35                 0   100.00%        1072                74    93.10%         590               239    59.49%\nmerkle.c                          188                 8    95.74%           7                 0   100.00%         285                28    90.18%         114                44    61.40%\nproof.c                           267                 9    96.63%           8                 0   100.00%         385                34    91.17%         172                55    68.02%\nquery.c                           193                 4    97.93%           8                 0   100.00%         320                15    95.31%         154                30    80.52%\n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\nTOTAL                            1914                62    96.76%          75                 0   100.00%        2613               164    93.72%        1270               447    64.80%\n"
+    },
+    "totals.json": {
+      "sha256": "9117b1b007b07a6ef9506593047a6ff40cbba73e46bec0b6414224c05aad54b8",
+      "text": "{\n  \"branches\": {\n    \"count\": 1270,\n    \"covered\": 823,\n    \"notcovered\": 447,\n    \"percent\": 64.80314960629921\n  },\n  \"functions\": {\n    \"count\": 75,\n    \"covered\": 75,\n    \"percent\": 100\n  },\n  \"instantiations\": {\n    \"count\": 75,\n    \"covered\": 75,\n    \"percent\": 100\n  },\n  \"lines\": {\n    \"count\": 2613,\n    \"covered\": 2449,\n    \"percent\": 93.7236892460773\n  },\n  \"mcdc\": {\n    \"count\": 0,\n    \"covered\": 0,\n    \"notcovered\": 0,\n    \"percent\": 0\n  },\n  \"regions\": {\n    \"count\": 1914,\n    \"covered\": 1852,\n    \"notcovered\": 62,\n    \"percent\": 96.760710553814\n  }\n}"
+    },
+    "baseline.txt": {
+      "sha256": "92503bb337a4ee8c572b12ac74889a320d329e3d61f77ad1c59631be9e4671ed",
+      "text": "17942284408 1c738d16bd6c16de10b9232421f723a45beffc54e79e5467d50122c3b7e31418\n"
+    },
+    "clang.txt": {
+      "sha256": "3635b8631d4ebcd8ed7586f4e01e7a6b44407de9d38db6e01daca9c242ed7a53",
+      "text": "Ubuntu clang version 18.1.3 (1ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/bin\n"
+    }
+  }
+}

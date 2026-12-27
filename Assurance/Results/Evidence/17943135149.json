@@ -1,0 +1,17 @@
+{
+  "id": "MCEL-CONTRACT-DILITHIUM",
+  "members": {
+    "identity.txt": {
+      "sha256": "f154c4e615f02093c79748425a0d7f2c3758e4c783de60f626edb9b59508c6ed",
+      "text": "f7ee9b7760b037906f88a23519248689eaca207e\n25d58490e01eea27dbe380d96f9de356f773fb08\n9f152147ba5cec62b443753dad9df3e1886da880\nDILITHIUM\n52026660357\n1\nX64\n"
+    },
+    "run.txt": {
+      "sha256": "5fcf8fd282555cb89c66b9854683c2c21628fa91bc0e963893e76d20ef2ab2c2",
+      "text": "52026660357\n1\nDILITHIUM\n"
+    },
+    "contract.log": {
+      "sha256": "779dad1a183d0df4e9353214a0136f5d1f7743cbcce743c0102d01b4ba119278",
+      "text": "MCEL storage and consumer contract qualification\n[PASS] STORE-01 record refusal and framing\n[PASS] STORE-02 history refusal before publication\n[PASS] STORE-03 overwrite refusal without head adoption\n[PASS] STORE-04 append-only head publication\n[PASS] PAGE-01 filtered interior page\n[PASS] PAGE-02 final offset and retained count\n[PASS] PAGE-03 empty secondary lookup\n[PASS] PROOF-01 exact capacity after short buffer\n8 of 8 contract checks passed\n"
+    }
+  }
+}

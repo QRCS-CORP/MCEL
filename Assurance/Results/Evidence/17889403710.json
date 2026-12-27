@@ -1,0 +1,17 @@
+{
+  "id": "MCEL-SUP-SPHINCSPLUS",
+  "members": {
+    "identity.txt": {
+      "sha256": "ef5f39daf75d846920c4f2be6f6242c855ac83a139664b0f1fd5028c3140d3f2",
+      "text": "bfeb72bea92fe5abeafab24a5b8ac9c4197f99e9\n25d58490e01eea27dbe380d96f9de356f773fb08\n9f152147ba5cec62b443753dad9df3e1886da880\nSPHINCSPLUS\n51890763574\n1\nX64\n"
+    },
+    "run.txt": {
+      "sha256": "32f5c09362577e7249ca9e5174a4049d9375bdad42aadc88a958327555bb526a",
+      "text": "51890763574\n1\nSPHINCSPLUS\n"
+    },
+    "supplement.log": {
+      "sha256": "be8815ea483abb5e22a80c427fd321b5ab99556d5dddaa179451982c79d14c73",
+      "text": "QRCS MCEL supplemental regression\n[PASS] Generated signing pair\n[PASS] Checkpoint head snapshot\n[PASS] Checkpoint policy\n[PASS] Time and key query\nSummary: four checks passed.\n"
+    }
+  }
+}

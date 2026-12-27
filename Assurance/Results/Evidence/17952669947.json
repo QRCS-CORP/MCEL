@@ -1,0 +1,25 @@
+{
+  "id": "MCEL-SIZE-COMMON64",
+  "members": {
+    "identity.txt": {
+      "sha256": "91ba3ebaf34c05fe086095716307d59dfede766a4c643062d40ed6f0e58ef75a",
+      "text": "084f7c7a672f1f3f594ba4fb3fdfacaa23d095d9\n25d58490e01eea27dbe380d96f9de356f773fb08\n9f152147ba5cec62b443753dad9df3e1886da880\nCOMMON64\n52052781802\n1\nX64\n"
+    },
+    "run.txt": {
+      "sha256": "886675db9158927ef6b55b486b64dff22b9fde47bdf4da616f33563f866aa0a1",
+      "text": "52052781802\n1\nCOMMON64\n"
+    },
+    "version.txt": {
+      "sha256": "643bfa628a771bed83ee7f6e8424eae5a2738c1180cbaf6f717b134520b7512d",
+      "text": "6.6.0 (cbmc-6.6.0)\n"
+    },
+    "verdicts.txt": {
+      "sha256": "451db7d87ae3454f32ce4b9a57b4780244a1be558ce753ccedeb52902b1077fa",
+      "text": "SIZE-01 size_block_test.assertion.1 SUCCESS\nSIZE-02 size_rotation_test.assertion.1 SUCCESS\nSIZE-03 size_path_test.assertion.1 SUCCESS\nSIZE-04 size_anchor_test.assertion.1 SUCCESS\n"
+    },
+    "result.json": {
+      "sha256": "4c6b89894517d1bf857d0babf90b48bcb9baa7e43293e5426a95dfe112609f24",
+      "text": "[\n  {\n    \"program\": \"CBMC 6.6.0 (cbmc-6.6.0)\"\n  },\n  {\n    \"messageText\": \"CBMC version 6.6.0 (cbmc-6.6.0) 64-bit x86_64 linux\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Type-checking size_contract\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Generating GOTO Program\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Adding CPROVER library (x86_64)\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Removal of function pointers and virtual functions\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Generic Property Instrumentation\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Starting Bounded Model Checking\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Passing problem to propositional reduction\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"converting SSA\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"Running propositional reduction\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"messageText\": \"SAT checker: instance is UNSATISFIABLE\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"result\": [\n      {\n        \"description\": \"SIZE-01 block length\",\n        \"property\": \"size_block_test.assertion.1\",\n        \"sourceLocation\": {\n          \"file\": \"harness/Assurance/Tests/size_contract.c\",\n          \"function\": \"size_block_test\",\n          \"line\": \"79\",\n          \"workingDirectory\": \"/home/runner/work/MCEL/MCEL\"\n        },\n        \"status\": \"SUCCESS\"\n      },\n      {\n        \"description\": \"SIZE-02 rotation payload length\",\n        \"property\": \"size_rotation_test.assertion.1\",\n        \"sourceLocation\": {\n          \"file\": \"harness/Assurance/Tests/size_contract.c\",\n          \"function\": \"size_rotation_test\",\n          \"line\": \"90\",\n          \"workingDirectory\": \"/home/runner/work/MCEL/MCEL\"\n        },\n        \"status\": \"SUCCESS\"\n      },\n      {\n        \"description\": \"SIZE-03 proof length\",\n        \"property\": \"size_path_test.assertion.1\",\n        \"sourceLocation\": {\n          \"file\": \"harness/Assurance/Tests/size_contract.c\",\n          \"function\": \"size_path_test\",\n          \"line\": \"101\",\n          \"workingDirectory\": \"/home/runner/work/MCEL/MCEL\"\n        },\n        \"status\": \"SUCCESS\"\n      },\n      {\n        \"description\": \"SIZE-04 anchor length\",\n        \"property\": \"size_anchor_test.assertion.1\",\n        \"sourceLocation\": {\n          \"file\": \"harness/Assurance/Tests/size_contract.c\",\n          \"function\": \"size_anchor_test\",\n          \"line\": \"114\",\n          \"workingDirectory\": \"/home/runner/work/MCEL/MCEL\"\n        },\n        \"status\": \"SUCCESS\"\n      }\n    ]\n  },\n  {\n    \"messageText\": \"VERIFICATION SUCCESSFUL\",\n    \"messageType\": \"STATUS-MESSAGE\"\n  },\n  {\n    \"cProverStatus\": \"success\"\n  }\n]\n"
+    }
+  }
+}

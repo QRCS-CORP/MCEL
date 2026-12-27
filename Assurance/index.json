@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "campaign_id": "MCEL-PA",
+  "standard": "QRCS-PSAAS-1.1",
+  "stage": "PA-05",
+  "baseline": {
+    "repository": "QRCS-CORP/MCEL",
+    "source": "25d58490e01eea27dbe380d96f9de356f773fb08",
+    "qsc": "9f152147ba5cec62b443753dad9df3e1886da880",
+    "profiles": [
+      "DILITHIUM",
+      "SPHINCSPLUS"
+    ],
+    "specification": "QRCS-MCEL-TS 1.2"
+  },
+  "acceptance": {
+    "disposition": "scoped_accepted",
+    "authority": "QRCS campaign owner",
+    "date": "2026-12-26",
+    "scope": "MCEL public C reference implementation at the stated baseline, limited to the documented results and assumptions.",
+    "full_acceptance": "blocked",
+    "closed": false
+  },
+  "assessment": {
+    "property_counts": {
+      "scoped_accepted": 24,
+      "blocked": 31,
+      "not_applicable": 15
+    },
+    "discipline_counts": {
+      "scoped_accepted": 8,
+      "blocked": 6,
+      "not_applicable": 2
+    },
+    "selected_jobs": 16,
+    "runtime_groups_per_profile": 59,
+    "sanitized_groups_per_profile": 59,
+    "appendix_outputs": 9,
+    "model_lemmas": 4,
+    "size_assertions": 4,
+    "platform_records_separate": 6,
+    "confirmed_findings_requiring_repair": [],
+    "codeql": {
+      "run": 51436235565,
+      "uploads": 6,
+      "alert_count": null
+    }
+  },
+  "records": {
+    "report": "README.md",
+    "results": "Results/README.md",
+    "jobs": "Results/jobs.json",
+    "platforms": "Results/platforms.json",
+    "coverage": "Results/coverage.json",
+    "model": "Formal/MCEL.spthy",
+    "dispositions": "dispositions.json",
+    "dependencies": "dependencies.json",
+    "integrity": "SHA256SUMS"
+  }
+}

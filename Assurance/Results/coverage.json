@@ -1,0 +1,133 @@
+{
+  "profiles": {
+    "DILITHIUM": 17952983315,
+    "SPHINCSPLUS": 17953625582
+  },
+  "per_profile": {
+    "lines": [
+      2449,
+      2613
+    ],
+    "branches": [
+      823,
+      1270
+    ],
+    "functions": [
+      75,
+      75
+    ]
+  },
+  "per_file": {
+    "anchor.c": {
+      "lines": [
+        150,
+        150
+      ],
+      "branches": [
+        41,
+        70
+      ],
+      "functions": [
+        4,
+        4
+      ]
+    },
+    "domain.c": {
+      "lines": [
+        21,
+        25
+      ],
+      "branches": [
+        6,
+        10
+      ],
+      "functions": [
+        2,
+        2
+      ]
+    },
+    "index.c": {
+      "lines": [
+        367,
+        376
+      ],
+      "branches": [
+        114,
+        160
+      ],
+      "functions": [
+        11,
+        11
+      ]
+    },
+    "mcel.c": {
+      "lines": [
+        998,
+        1072
+      ],
+      "branches": [
+        351,
+        590
+      ],
+      "functions": [
+        35,
+        35
+      ]
+    },
+    "merkle.c": {
+      "lines": [
+        257,
+        285
+      ],
+      "branches": [
+        70,
+        114
+      ],
+      "functions": [
+        7,
+        7
+      ]
+    },
+    "proof.c": {
+      "lines": [
+        351,
+        385
+      ],
+      "branches": [
+        117,
+        172
+      ],
+      "functions": [
+        8,
+        8
+      ]
+    },
+    "query.c": {
+      "lines": [
+        305,
+        320
+      ],
+      "branches": [
+        124,
+        154
+      ],
+      "functions": [
+        8,
+        8
+      ]
+    }
+  },
+  "targets": {
+    "lines": 95,
+    "branches": 90
+  },
+  "approved_exclusions": [],
+  "minimum": {
+    "lines": 2483,
+    "branches": 1143
+  },
+  "shortfall": {
+    "lines": 34,
+    "branches": 320
+  }
+}

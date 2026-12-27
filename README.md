@@ -55,6 +55,7 @@ For commercial SDK access, technical evaluation and licensing, contact [licensin
 
 | Publication | Description |
 |---|---|
+| [MCEL Public Assurance](Assurance/README.md) | Qualification results, tested configurations, formal properties and evidence integrity |
 | [MCEL Executive Summary](docs/pdf/mcel_summary.pdf) | Architecture, application opportunities and engineering assurance |
 | [MCEL Technical Specification](docs/pdf/mcel_specification.pdf) | Revision 1.2: canonical encodings, commitment domains, verification and interoperability |
 | [MCEL Formal Analysis](docs/pdf/mcel_formal.pdf) | Conditional cryptographic security reductions and reproducible commitment vectors |
@@ -93,6 +94,7 @@ A verified opening binds the bytes, position and history actually committed. Aut
 ## Repository layout
 
 ```text
+Assurance/         Public qualification report, evidence and checksums
 Source/MCEL/       Public C library and headers
 Source/MCELTest/   Native regression suite
 Source/MCEL.sln   Visual Studio solution
@@ -128,7 +130,7 @@ cmake --build build-local --config Release --parallel
 ctest --test-dir build-local -C Release --no-tests=error --output-on-failure --verbose
 ```
 
-`QSC_ROOT` is the directory containing `qsccommon.h`, not necessarily the repository root. For an exact qualification reproduction, use the authorized source snapshot matching `cmake/QSC-SNAPSHOT-SHA256.txt` and add `-DMCEL_VERIFY_QSC_SNAPSHOT=ON`. The manifest covers the original 345 immediate files including the recorded project metadata. Preserve the original file bytes and names. A different QSC checkout must be qualified separately.
+`QSC_ROOT` is the directory containing `qsccommon.h`, not necessarily the repository root. To reproduce the separate snapshot build, use the authorized source snapshot matching `cmake/QSC-SNAPSHOT-SHA256.txt` and add `-DMCEL_VERIFY_QSC_SNAPSHOT=ON`. The manifest covers the original 345 immediate files including the recorded project metadata. Preserve the original file bytes and names. A different QSC checkout must be qualified separately.
 
 For the alternate profile, set `-DMCEL_PROFILE=SPHINCSPLUS` and use a fresh build directory. All participating native objects must use compatible signature parameters and ISA compiler flags. These configurations are compile-time variants, not runtime CPU dispatch. Use `-DMCEL_BUILD_TESTS=OFF` for a library-only build; tests default to enabled in a standalone configuration and disabled when embedded as a subproject. MCEL compiler warnings are errors by default; `MCEL_STRICT_WARNINGS` may be set to `OFF` for compatibility diagnostics without disabling warning reporting.
 
@@ -142,11 +144,11 @@ CTest invokes the native regression application noninteractively. It prints a de
 
 ## Platforms and qualification
 
-The public reference implementation has passed Linux x64 native regression testing using the identified QSC snapshot and both supplied signature profiles. Historical qualification also covers GCC compile-time accelerated builds, Clang scalar builds and the documented sanitizer and parser tests. See the technical specification and formal analysis for scope and reproducibility.
+The [public assurance report](Assurance/README.md) records 59 functional groups for each signature profile. AddressSanitizer and UndefinedBehaviorSanitizer covered all 59 groups in each profile with leak detection enabled. The assessment also includes nine commitment vectors, four checkpoint model lemmas and four bounded size assertions.
 
-The integrated engineering revision `d29c002951746a686266bb6d1880950293537139` and the subsequent documentation revision `27adee8e37a7cd9f6f045eda0beed4522f26f42f` each passed all 33 distinct native regression groups on Linux x64 and Windows/MSVC x64 in both signature profiles. Linux and Windows CodeQL completed successfully for both profiles. The [native build](https://github.com/QRCS-CORP/MCEL/actions/runs/51434873282) and [CodeQL](https://github.com/QRCS-CORP/MCEL/actions/runs/51434873187) runs identify the latter revision. The [baseline native campaign](https://github.com/QRCS-CORP/MCEL/actions/runs/48244124722) and [baseline CodeQL campaign](https://github.com/QRCS-CORP/MCEL/actions/runs/50572895487) each passed all six platform/profile configurations, including macOS, at revision `13d5fa9c307ea89924f4f7ec1edec655da97048a`.
+The [native platform records](Assurance/Results/platforms.json) cover Linux x64 and Windows x64 at MCEL `25d5849` and macOS at `27adee8`. Each configuration passed all 33 native groups in both profiles. These groups form part of the 59 reported above.
 
-The QPA-MCEL engineering review closed on 23 December 2026 following owner acceptance of baseline platform evidence and current regression results. The source comparison confirmed unchanged public production implementation and build configuration, with five redundant test invocations removed and the test banner corrected. All distinct regression cases remain. The fresh macOS hosted jobs were queued at closure and are tracked separately from the executed baseline results. Public [API documentation](https://qrcs-corp.github.io/MCEL/) is generated and published through GitHub Pages ([deployment record](https://github.com/QRCS-CORP/MCEL/actions/runs/51433300033)). Commercial SDK release qualification is maintained separately.
+QRCS accepted the [documented public results](Assurance/index.json) on 26 December 2026 under QRCS-PSAAS-1.1. The report identifies the [requirements for full acceptance](Assurance/dispositions.json). Commercial SDK qualification is separate.
 
 ## License and commercial integration
 

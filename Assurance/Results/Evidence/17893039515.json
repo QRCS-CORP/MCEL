@@ -1,0 +1,21 @@
+{
+  "id": "MCEL-SAN-DILITHIUM",
+  "members": {
+    "identity.txt": {
+      "sha256": "fd2d74c49f77aa4b36d22e199d383e21e549642fd019e1e55d59ceb87d37b72a",
+      "text": "ca37ca3473ea478dd797ed389cba9285511584f6\n25d58490e01eea27dbe380d96f9de356f773fb08\n9f152147ba5cec62b443753dad9df3e1886da880\nDILITHIUM\n51902329813\n1\nX64\n"
+    },
+    "run.txt": {
+      "sha256": "805be250342a466bfe0e55c6772bd42da1d91ab3ac4ad2493808a73f346e23ee",
+      "text": "51902329813\n1\nDILITHIUM\n"
+    },
+    "native.log": {
+      "sha256": "16a9721435ff7ef3c60f7cf62249687ae3ea8f43f57bd7594a98204d6deed26c",
+      "text": "Internal ctest changing into directory: /home/runner/work/MCEL/MCEL/build\nUpdateCTestConfiguration  from :/home/runner/work/MCEL/MCEL/build/DartConfiguration.tcl\nParse Config file:/home/runner/work/MCEL/MCEL/build/DartConfiguration.tcl\nUpdateCTestConfiguration  from :/home/runner/work/MCEL/MCEL/build/DartConfiguration.tcl\nParse Config file:/home/runner/work/MCEL/MCEL/build/DartConfiguration.tcl\nTest project /home/runner/work/MCEL/MCEL/build\nConstructing a list of tests\nDone constructing a list of tests\nUpdating test list for fixtures\nAdded 0 tests to meet fixture requirements\nChecking test dependency graph...\nChecking test dependency graph end\ntest 1\n    Start 1: MCEL.NativeRegression\n\n1: Test command: /home/runner/work/MCEL/MCEL/build/bin/mcel_test\n1: Working Directory: /home/runner/work/MCEL/MCEL/build\n1: Test timeout computed to be: 900\n1: ***************************************************\n1: * MCEL: Merkle-Chained Evidence Ledger Test       *\n1: *                                                 *\n1: * Release:   v1.0.0.0 (A1)                        *\n1: * License:   QRCS-PREL                            *\n1: * Date:      January 30, 2026                     *\n1: * Contact:   contact@qrcscorp.ca                  *\n1: ***************************************************\n1: \n1: MCEL native cryptographic and ledger regression tests.\n1: \n1: MCEL core, extensions and regression qualification\n1: \n1: MCEL index, query and proof qualification\n1: [PASS] Index search test.\n1: [PASS] Query search test.\n1: [PASS] Proof test.\n1: [PASS] Index query integration test.\n1: [PASS] Proof end-to-end test.\n1: [PASS] Extension suite summary.\n1: [PASS] Hash function self test.\n1: [PASS] Merkle function self test.\n1: [PASS] Record commit test.\n1: [PASS] Block seal test.\n1: [PASS] Checkpoint seal test.\n1: [PASS] Checkpoint output-capacity and publication test.\n1: [PASS] Anchor regression test.\n1: [PASS] Policy regression test.\n1: [PASS] Size regression test.\n1: [PASS] Proof regression test.\n1: [PASS] Encryption regression test.\n1: [PASS] Ledger recovery regression test.\n1: [PASS] Consistency proof regression test.\n1: [PASS] Checkpoint audit regression test.\n1: [PASS] Commitment vector test.\n1: [PASS] Domain separation regression test.\n1: [PASS] Storage callback regression test.\n1: [PASS] Index verification across two resize boundaries and source alteration rejection.\n1: [PASS] Incremental index positions, empty and skipped batches, and exhaustion.\n1: [PASS] Query/index regression test.\n1: [PASS] Key-rotation round-trip test.\n1: [PASS] Block encoding regression test.\n1: [PASS] Ledger end-to-end test.\n1: [PASS] Checkpoint signature lengths and original linkage semantics.\n1: [PASS] Authenticated payload round trip and rejection.\n1: [PASS] Structured proof lifecycle and invalid direction rejection.\n1: [PASS] Allocation and serialization size boundaries.\n1: [PASS] Record length and known-head integrity checks.\n1: [PASS] MCEL native regression summary.\n1: \n1/1 Test #1: MCEL.NativeRegression ............   Passed    0.28 sec\n\n100% tests passed, 0 tests failed out of 1\n\nTotal Test time (real) =   0.28 sec\n"
+    },
+    "supplement.log": {
+      "sha256": "be8815ea483abb5e22a80c427fd321b5ab99556d5dddaa179451982c79d14c73",
+      "text": "QRCS MCEL supplemental regression\n[PASS] Generated signing pair\n[PASS] Checkpoint head snapshot\n[PASS] Checkpoint policy\n[PASS] Time and key query\nSummary: four checks passed.\n"
+    }
+  }
+}

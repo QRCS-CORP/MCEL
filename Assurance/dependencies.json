@@ -1,0 +1,124 @@
+{
+  "build": "9f152147ba5cec62b443753dad9df3e1886da880",
+  "catalogue": "afa3f060f58397181ecb115b35e7ce38d414e0d4",
+  "components": {
+    "ML-DSA": {
+      "origin": "20bf169bd9d64af6b904e633bc97cb7674ca31fa",
+      "record": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/ML-DSA/Results/results.json",
+      "disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "matching_files": [
+        "dilithium.c",
+        "dilithiumbase.h",
+        "dilithiumbase_avx2.c",
+        "dilithiumbase_avx2.h",
+        "qsccommon.h"
+      ],
+      "changed_files": [
+        "dilithium.h",
+        "dilithiumbase.c"
+      ]
+    },
+    "SLH-DSA": {
+      "origin": "0b0971465700d73aa1bc27854e97826b07871cbf",
+      "record": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/SLH-DSA/Results/results.json",
+      "disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "matching_files": [
+        "sphincsplusbase.c",
+        "sphincsplusbase.h",
+        "sphincsplusbase_avx2.c",
+        "sphincsplusbase_avx2.h",
+        "qsccommon.h"
+      ],
+      "changed_files": [
+        "sphincsplus.c",
+        "sphincsplus.h"
+      ]
+    },
+    "RCS": {
+      "origin": "6b9f223b84b0614557d4051892786a0fcdbaa914",
+      "record": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/RCS/Results/results.json",
+      "disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "matching_files": [
+        "rcs.c",
+        "rcs.h",
+        "qsccommon.h"
+      ],
+      "changed_files": []
+    },
+    "SHA3": {
+      "origin": "9f152147ba5cec62b443753dad9df3e1886da880",
+      "record": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/SHA3/Results/results.json",
+      "disposition": "accepted_within_qualified_scope",
+      "matching_files": [
+        "sha3.c",
+        "sha3.h",
+        "qsccommon.h"
+      ],
+      "changed_files": []
+    },
+    "CSHAKE": {
+      "origin": "9f152147ba5cec62b443753dad9df3e1886da880",
+      "record": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/CSHAKE/Results/results.json",
+      "disposition": "accepted_within_qualified_scope",
+      "matching_files": [
+        "sha3.c",
+        "sha3.h",
+        "qsccommon.h"
+      ],
+      "changed_files": []
+    },
+    "Entropy": {
+      "origin": "4889ff080750cbbe490b18253040201a38863736",
+      "record": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/Entropy/Results/results.json",
+      "disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "matching_files": [
+        "acp.c",
+        "acp.h",
+        "csp.c",
+        "csp.h",
+        "rdp.c",
+        "rdp.h",
+        "qsccommon.h"
+      ],
+      "changed_files": []
+    },
+    "Utilities": {
+      "origin": "4889ff080750cbbe490b18253040201a38863736",
+      "record": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/Utilities/Results/results.json",
+      "disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "matching_files": [
+        "memutils.c",
+        "memutils.h",
+        "intutils.c",
+        "intutils.h",
+        "qsccommon.h"
+      ],
+      "changed_files": []
+    },
+    "SystemUtilities": {
+      "origin": "4889ff080750cbbe490b18253040201a38863736",
+      "record": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/SystemUtilities/Results/results.json",
+      "disposition": "scoped_evidence_integrated_broader_technical_acceptance_held",
+      "matching_files": [
+        "fileutils.c",
+        "fileutils.h",
+        "folderutils.c",
+        "folderutils.h",
+        "timestamp.c",
+        "timestamp.h",
+        "sysutils.c",
+        "sysutils.h",
+        "cpuidex.c",
+        "cpuidex.h",
+        "stringutils.c",
+        "stringutils.h",
+        "consoleutils.c",
+        "consoleutils.h",
+        "async.c",
+        "async.h",
+        "qsccommon.h"
+      ],
+      "changed_files": []
+    }
+  }
+}

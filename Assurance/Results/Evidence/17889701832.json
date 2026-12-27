@@ -1,0 +1,17 @@
+{
+  "id": "MCEL-SUP-DILITHIUM",
+  "members": {
+    "identity.txt": {
+      "sha256": "a87e1461ec67ae680c76c97b1e9f32193863d9728985fcdb94a7f6fdb0747742",
+      "text": "bfeb72bea92fe5abeafab24a5b8ac9c4197f99e9\n25d58490e01eea27dbe380d96f9de356f773fb08\n9f152147ba5cec62b443753dad9df3e1886da880\nDILITHIUM\n51890763574\n1\nX64\n"
+    },
+    "run.txt": {
+      "sha256": "546ada04dbf16bbff9b5b4b3bbbbd8e8cae4b82f400022c56543cbed2e978274",
+      "text": "51890763574\n1\nDILITHIUM\n"
+    },
+    "supplement.log": {
+      "sha256": "be8815ea483abb5e22a80c427fd321b5ab99556d5dddaa179451982c79d14c73",
+      "text": "QRCS MCEL supplemental regression\n[PASS] Generated signing pair\n[PASS] Checkpoint head snapshot\n[PASS] Checkpoint policy\n[PASS] Time and key query\nSummary: four checks passed.\n"
+    }
+  }
+}
