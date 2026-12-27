@@ -1,0 +1,1011 @@
+{
+  "API-01": {
+    "function": "mceltest_anchor_commit_test",
+    "expected": "anchor commitment input requirements",
+    "targets": {
+      "anchor.c": [
+        "87:6F",
+        "87:24F",
+        "87:45F",
+        "87:64F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-06"
+    ]
+  },
+  "API-02": {
+    "function": "mceltest_anchor_reference_encode_test",
+    "expected": "anchor fields and encoding arguments",
+    "targets": {
+      "anchor.c": [
+        "132:6F",
+        "132:24F",
+        "132:40F",
+        "132:58F",
+        "132:86F",
+        "133:6F",
+        "133:36F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01"
+    ]
+  },
+  "API-03": {
+    "function": "mceltest_anchor_reference_verify_test",
+    "expected": "absent anchor input and empty encoding",
+    "targets": {
+      "anchor.c": [
+        "223:6F",
+        "223:23F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01"
+    ]
+  },
+  "API-04": {
+    "function": "mceltest_domain_hash_message_test",
+    "expected": "required domain digest destination",
+    "targets": {
+      "domain.c": [
+        "113:6F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-06"
+    ]
+  },
+  "API-05": {
+    "function": "mceltest_index_create_test",
+    "expected": "required index destination",
+    "targets": {
+      "index.c": [
+        "219:6F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01"
+    ]
+  },
+  "API-06": {
+    "function": "mceltest_index_insert_test",
+    "expected": "index key and bucket prerequisites",
+    "targets": {
+      "index.c": [
+        "271:6F",
+        "271:23F",
+        "271:38F",
+        "277:7F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01"
+    ]
+  },
+  "API-07": {
+    "function": "mceltest_index_lookup_test",
+    "expected": "lookup key and result storage requirements",
+    "targets": {
+      "index.c": [
+        "363:6F",
+        "363:23F",
+        "363:38F",
+        "363:53F",
+        "363:77F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01"
+    ]
+  },
+  "API-08": {
+    "function": "mceltest_index_rebuild_test",
+    "expected": "index rebuild source and extractor requirements",
+    "targets": {
+      "index.c": [
+        "453:6F",
+        "453:23F",
+        "453:45F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01"
+    ]
+  },
+  "API-09": {
+    "function": "mceltest_index_update_test",
+    "expected": "index update source and extractor requirements",
+    "targets": {
+      "index.c": [
+        "493:6F",
+        "493:23F",
+        "493:45F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01"
+    ]
+  },
+  "API-10": {
+    "function": "mceltest_index_verify_test",
+    "expected": "index verify source and extractor requirements",
+    "targets": {
+      "index.c": [
+        "631:6F",
+        "631:23F",
+        "631:45F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01"
+    ]
+  },
+  "API-11": {
+    "function": "mceltest_index_compute_hash_test",
+    "expected": "required index and digest arguments",
+    "targets": {
+      "index.c": [
+        "571:6F",
+        "571:23F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01"
+    ]
+  },
+  "API-12": {
+    "function": "mceltest_block_commit_test",
+    "expected": "block commitment inputs",
+    "targets": {
+      "mcel.c": [
+        "106:6F",
+        "106:24F",
+        "106:42F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-06"
+    ]
+  },
+  "API-13": {
+    "function": "mceltest_block_encode_test",
+    "expected": "block encoding buffers and count",
+    "targets": {
+      "mcel.c": [
+        "153:6F",
+        "153:24F",
+        "153:40F",
+        "153:58F",
+        "153:77F",
+        "153:98F",
+        "153:120F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01"
+    ]
+  },
+  "API-14": {
+    "function": "mceltest_block_encoded_size_test",
+    "expected": "zero record count sizing",
+    "targets": {
+      "mcel.c": [
+        "200:6F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-02"
+    ]
+  },
+  "API-15": {
+    "function": "mceltest_block_encode_header_test",
+    "expected": "block header arguments",
+    "targets": {
+      "mcel.c": [
+        "227:6F",
+        "227:24F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01"
+    ]
+  },
+  "API-16": {
+    "function": "mceltest_block_seal_test",
+    "expected": "block outputs and missing leaf storage",
+    "targets": {
+      "mcel.c": [
+        "275:6F",
+        "275:25F",
+        "275:46F",
+        "280:7F"
+      ],
+      "merkle.c": [
+        "304:8F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-06"
+    ]
+  },
+  "API-17": {
+    "function": "mceltest_checkpoint_audit_path_verify_test",
+    "expected": "audit prerequisites and early stop on absent bundle",
+    "targets": {
+      "mcel.c": [
+        "311:6F",
+        "311:31F",
+        "311:48F",
+        "311:66F",
+        "322:39F",
+        "330:8T"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-08",
+      "SR-06"
+    ]
+  },
+  "API-18": {
+    "function": "mceltest_checkpoint_bundle_encoded_size_test",
+    "expected": "empty signature sizing",
+    "targets": {
+      "mcel.c": [
+        "383:6F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-02",
+      "SR-06"
+    ]
+  },
+  "API-19": {
+    "function": "mceltest_checkpoint_bundle_encode_test",
+    "expected": "bundle buffers and signature length",
+    "targets": {
+      "mcel.c": [
+        "419:6F",
+        "419:24F",
+        "419:40F",
+        "419:58F",
+        "419:77F",
+        "419:99F",
+        "419:120F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-06"
+    ]
+  },
+  "API-20": {
+    "function": "mceltest_checkpoint_bundle_verify_test",
+    "expected": "bundle result and verification inputs",
+    "targets": {
+      "mcel.c": [
+        "481:6F",
+        "481:27F",
+        "481:45F",
+        "481:64F",
+        "481:86F",
+        "481:104F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-06"
+    ]
+  },
+  "API-21": {
+    "function": "mceltest_checkpoint_chain_link_verify_test",
+    "expected": "required checkpoint link inputs",
+    "targets": {
+      "mcel.c": [
+        "562:6F",
+        "562:28F",
+        "562:53F",
+        "562:72F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-06"
+    ]
+  },
+  "API-22": {
+    "function": "mceltest_checkpoint_commit_test",
+    "expected": "required checkpoint commitment inputs",
+    "targets": {
+      "mcel.c": [
+        "610:6F",
+        "610:24F",
+        "610:42F",
+        "610:61F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-06"
+    ]
+  },
+  "API-23": {
+    "function": "mceltest_checkpoint_consistency_verify_test",
+    "expected": "consistency witness count ordering and presence",
+    "targets": {
+      "mcel.c": [
+        "655:6F",
+        "655:27F",
+        "655:49F",
+        "655:63F",
+        "655:78F",
+        "657:26F",
+        "661:12F",
+        "661:29F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-02",
+      "SR-06"
+    ]
+  },
+  "API-24": {
+    "function": "mceltest_checkpoint_decode_header_test",
+    "expected": "checkpoint decode arguments",
+    "targets": {
+      "mcel.c": [
+        "707:6F",
+        "707:24F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-06"
+    ]
+  },
+  "API-25": {
+    "function": "mceltest_checkpoint_encode_header_test",
+    "expected": "checkpoint encode arguments",
+    "targets": {
+      "mcel.c": [
+        "750:6F",
+        "750:24F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-06"
+    ]
+  },
+  "API-26": {
+    "function": "mceltest_checkpoint_prove_consistency_test",
+    "expected": "consistency proof output and count bounds",
+    "targets": {
+      "mcel.c": [
+        "800:6F",
+        "800:23F",
+        "800:41F",
+        "800:59F",
+        "800:76F",
+        "800:93F",
+        "801:6F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-02",
+      "SR-06"
+    ]
+  },
+  "API-27": {
+    "function": "mceltest_checkpoint_seal_test",
+    "expected": "checkpoint sealing argument requirements",
+    "targets": {
+      "mcel.c": [
+        "845:6F",
+        "845:27F",
+        "845:48F",
+        "845:66F",
+        "845:84F",
+        "845:103F",
+        "845:125F",
+        "845:147F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-06"
+    ]
+  },
+  "API-28": {
+    "function": "mceltest_checkpoint_sign_test",
+    "expected": "signing interface parameter checks",
+    "targets": {
+      "mcel.c": [
+        "883:6F",
+        "883:27F",
+        "883:45F",
+        "883:66F",
+        "883:88F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-06"
+    ]
+  },
+  "API-29": {
+    "function": "mceltest_checkpoint_verify_test",
+    "expected": "verification interface parameter checks",
+    "targets": {
+      "mcel.c": [
+        "918:6F",
+        "918:27F",
+        "918:48F",
+        "918:69F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-06"
+    ]
+  },
+  "API-30": {
+    "function": "mceltest_keyrotate_payload_size_test",
+    "expected": "empty rotation key sizing",
+    "targets": {
+      "mcel.c": [
+        "963:6F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-02",
+      "SR-06"
+    ]
+  },
+  "API-31": {
+    "function": "mceltest_keyrotate_record_create_test",
+    "expected": "key rotation header and output requirements",
+    "targets": {
+      "mcel.c": [
+        "999:6F",
+        "999:24F",
+        "999:43F",
+        "999:63F",
+        "999:83F",
+        "1000:6F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01"
+    ]
+  },
+  "API-32": {
+    "function": "mceltest_ledger_append_record_test",
+    "expected": "record append prerequisites and absent callback",
+    "targets": {
+      "mcel.c": [
+        "1060:6F",
+        "1060:23F",
+        "1060:44F",
+        "1060:62F",
+        "1060:81F",
+        "1068:7F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-08"
+    ]
+  },
+  "API-33": {
+    "function": "mceltest_ledger_initialize_test",
+    "expected": "ledger namespace and head buffer requirements",
+    "targets": {
+      "mcel.c": [
+        "1170:6F",
+        "1170:23F",
+        "1170:40F",
+        "1170:56F",
+        "1170:73F",
+        "1171:6F",
+        "1171:27F",
+        "1171:46F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-08"
+    ]
+  },
+  "API-34": {
+    "function": "mceltest_ledger_get_checkpoint_head_test",
+    "expected": "ledger head output requirements",
+    "targets": {
+      "mcel.c": [
+        "1240:6F",
+        "1240:23F",
+        "1240:45F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-08",
+      "SR-06"
+    ]
+  },
+  "API-35": {
+    "function": "mceltest_ledger_seal_block_test",
+    "expected": "ledger block requirements and absent append callback",
+    "targets": {
+      "mcel.c": [
+        "1284:6F",
+        "1284:23F",
+        "1284:42F",
+        "1284:63F",
+        "1284:81F",
+        "1284:103F",
+        "1284:120F",
+        "1284:140F",
+        "1290:7F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-08",
+      "SR-06"
+    ]
+  },
+  "API-36": {
+    "function": "mceltest_ledger_seal_checkpoint_test",
+    "expected": "ledger checkpoint requirements and absent append callback",
+    "targets": {
+      "mcel.c": [
+        "1356:6F",
+        "1356:23F",
+        "1356:44F",
+        "1356:62F",
+        "1356:81F",
+        "1356:99F",
+        "1356:120F",
+        "1368:7F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-08",
+      "SR-06"
+    ]
+  },
+  "API-37": {
+    "function": "mceltest_payload_commit_test",
+    "expected": "payload destination and length bounds",
+    "targets": {
+      "mcel.c": [
+        "1586:6F",
+        "1586:24F",
+        "1586:43F",
+        "1591:7F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-02",
+      "SR-06"
+    ]
+  },
+  "API-38": {
+    "function": "mceltest_record_decrypt_payload_test",
+    "expected": "record decryption buffer requirements",
+    "targets": {
+      "mcel.c": [
+        "1734:6F",
+        "1734:24F",
+        "1735:6F",
+        "1735:21F",
+        "1735:77F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-02",
+      "SR-06"
+    ]
+  },
+  "API-39": {
+    "function": "mceltest_record_encode_header_test",
+    "expected": "record header arguments",
+    "targets": {
+      "mcel.c": [
+        "1772:6F",
+        "1772:24F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01"
+    ]
+  },
+  "API-40": {
+    "function": "mceltest_record_encrypt_payload_test",
+    "expected": "record encryption parameter and size checks",
+    "targets": {
+      "mcel.c": [
+        "1823:6F",
+        "1823:24F",
+        "1823:45F",
+        "1823:60F",
+        "1824:6F",
+        "1824:21F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-02",
+      "SR-06"
+    ]
+  },
+  "API-41": {
+    "function": "mceltest_record_commit_test",
+    "expected": "required record commitment inputs",
+    "targets": {
+      "mcel.c": [
+        "1862:6F",
+        "1862:24F",
+        "1862:42F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-06"
+    ]
+  },
+  "API-42": {
+    "function": "mceltest_store_callbacks_initialize_test",
+    "expected": "storage callback requirements",
+    "targets": {
+      "mcel.c": [
+        "1900:6F",
+        "1900:24F",
+        "1908:7F",
+        "1908:31F",
+        "1908:54F",
+        "1908:79F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-08"
+    ]
+  },
+  "API-43": {
+    "function": "mceltest_policy_apply_test",
+    "expected": "policy context and operation header requirements",
+    "targets": {
+      "mcel.c": [
+        "1624:6F",
+        "1628:7F",
+        "1628:25F",
+        "1634:9T",
+        "1639:9F",
+        "1670:9T",
+        "1675:9F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-08"
+    ]
+  },
+  "API-44": {
+    "function": "mceltest_ledger_verify_integrity_test",
+    "expected": "integrity prerequisites and empty store audit selection",
+    "targets": {
+      "mcel.c": [
+        "1471:6F",
+        "1471:23F",
+        "1471:42F",
+        "1478:7F",
+        "1478:36F",
+        "1478:65F",
+        "1490:36F",
+        "1490:53T",
+        "1490:53F",
+        "1494:14T",
+        "1494:31T",
+        "1494:31F",
+        "1550:39F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-08"
+    ]
+  },
+  "API-45": {
+    "function": "mceltest_merkle_consistency_proof_size_test",
+    "expected": "zero and descending consistency counts",
+    "targets": {
+      "merkle.c": [
+        "79:6F",
+        "79:24F",
+        "79:42F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-02"
+    ]
+  },
+  "API-46": {
+    "function": "mceltest_merkle_proof_size_test",
+    "expected": "empty tree proof size",
+    "targets": {
+      "merkle.c": [
+        "126:6F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-02"
+    ]
+  },
+  "API-47": {
+    "function": "mceltest_merkle_prove_member_test",
+    "expected": "membership output and index bounds",
+    "targets": {
+      "merkle.c": [
+        "172:6F",
+        "172:23F",
+        "172:41F",
+        "172:59F",
+        "172:73F",
+        "173:6F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-02"
+    ]
+  },
+  "API-48": {
+    "function": "mceltest_merkle_root_test",
+    "expected": "root destination and count bounds",
+    "targets": {
+      "merkle.c": [
+        "295:6F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-02"
+    ]
+  },
+  "API-49": {
+    "function": "mceltest_merkle_root_hash_test",
+    "expected": "required root hash output",
+    "targets": {
+      "merkle.c": [
+        "404:6F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-02"
+    ]
+  },
+  "API-50": {
+    "function": "mceltest_merkle_member_verify_test",
+    "expected": "membership verification input requirements",
+    "targets": {
+      "merkle.c": [
+        "441:6F",
+        "441:22F",
+        "441:38F",
+        "441:55F",
+        "441:73F",
+        "441:87F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-02"
+    ]
+  },
+  "API-51": {
+    "function": "mceltest_proof_generate_test",
+    "expected": "proof construction arguments and position bounds",
+    "targets": {
+      "proof.c": [
+        "134:6F",
+        "134:23F",
+        "134:45F",
+        "134:62F",
+        "135:6F",
+        "137:7F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-02"
+    ]
+  },
+  "API-52": {
+    "function": "mceltest_proof_verify_test",
+    "expected": "proof metadata and borrowed path requirements",
+    "targets": {
+      "proof.c": [
+        "322:6F",
+        "322:23F",
+        "329:7F",
+        "330:7F",
+        "331:7F",
+        "332:7F",
+        "334:36F",
+        "334:65F",
+        "349:9T"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-02"
+    ]
+  },
+  "API-53": {
+    "function": "mceltest_proof_serialize_test",
+    "expected": "proof serialization arguments and bounded length",
+    "targets": {
+      "proof.c": [
+        "429:6F",
+        "429:24F",
+        "429:39F",
+        "429:56F",
+        "436:7F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-02"
+    ]
+  },
+  "API-54": {
+    "function": "mceltest_proof_deserialize_test",
+    "expected": "proof input pointers",
+    "targets": {
+      "proof.c": [
+        "503:6F",
+        "503:23F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-02"
+    ]
+  },
+  "API-55": {
+    "function": "mceltest_query_execute_test",
+    "expected": "query inputs and position capacity",
+    "targets": {
+      "query.c": [
+        "429:6F",
+        "429:24F",
+        "429:46F",
+        "289:64F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01"
+    ]
+  },
+  "API-56": {
+    "function": "mceltest_query_count_test",
+    "expected": "count destination and filter requirements",
+    "targets": {
+      "query.c": [
+        "498:6F",
+        "498:26F",
+        "498:48F"
+      ]
+    },
+    "properties": [
+      "SR-09",
+      "AT-01",
+      "SR-01",
+      "SR-02"
+    ]
+  }
+}
