@@ -47,7 +47,8 @@
       "Allocation and serialization size boundaries.",
       "Record length and known-head integrity checks."
     ],
-    "evidence": "Results/Evidence/17872556207.json"
+    "evidence": "Results/Evidence/17872556207.json",
+    "role": "product"
   },
   {
     "id": "MCEL-SPHINCSPLUS",
@@ -97,7 +98,8 @@
       "Allocation and serialization size boundaries.",
       "Record length and known-head integrity checks."
     ],
-    "evidence": "Results/Evidence/17873020824.json"
+    "evidence": "Results/Evidence/17873020824.json",
+    "role": "product"
   },
   {
     "id": "MCEL-CHECKPOINT",
@@ -119,7 +121,8 @@
       "single_consumption"
     ],
     "model_sha256": "c83b0c1d5730126a898f72a1c5a8f322bf5667af789ccc65488113874ae1df13",
-    "evidence": "Results/Evidence/17872706069.json"
+    "evidence": "Results/Evidence/17872706069.json",
+    "role": "product"
   },
   {
     "id": "MCEL-SUP-DILITHIUM",
@@ -140,7 +143,8 @@
       "Checkpoint policy",
       "Time and key query"
     ],
-    "evidence": "Results/Evidence/17889701832.json"
+    "evidence": "Results/Evidence/17889701832.json",
+    "role": "product"
   },
   {
     "id": "MCEL-SUP-SPHINCSPLUS",
@@ -161,7 +165,8 @@
       "Checkpoint policy",
       "Time and key query"
     ],
-    "evidence": "Results/Evidence/17889403710.json"
+    "evidence": "Results/Evidence/17889403710.json",
+    "role": "product"
   },
   {
     "id": "MCEL-SAN-DILITHIUM",
@@ -215,7 +220,8 @@
       "Checkpoint policy",
       "Time and key query"
     ],
-    "evidence": "Results/Evidence/17893039515.json"
+    "evidence": "Results/Evidence/17893039515.json",
+    "role": "product"
   },
   {
     "id": "MCEL-SAN-SPHINCSPLUS",
@@ -269,7 +275,8 @@
       "Checkpoint policy",
       "Time and key query"
     ],
-    "evidence": "Results/Evidence/17893009658.json"
+    "evidence": "Results/Evidence/17893009658.json",
+    "role": "product"
   },
   {
     "id": "MCEL-WIRE-SPHINCSPLUS",
@@ -293,7 +300,8 @@
       "CTX-02"
     ],
     "fixture_sha256": "79c3b7c90f6396a663265b72b673f7b34a250983450d0304a055ddd7a494ba91",
-    "evidence": "Results/Evidence/17936662222.json"
+    "evidence": "Results/Evidence/17936662222.json",
+    "role": "product"
   },
   {
     "id": "MCEL-WIRE-DILITHIUM",
@@ -317,7 +325,8 @@
       "CTX-02"
     ],
     "fixture_sha256": "79c3b7c90f6396a663265b72b673f7b34a250983450d0304a055ddd7a494ba91",
-    "evidence": "Results/Evidence/17936973400.json"
+    "evidence": "Results/Evidence/17936973400.json",
+    "role": "product"
   },
   {
     "id": "MCEL-CONTRACT-SPHINCSPLUS",
@@ -342,7 +351,8 @@
       "PAGE-03",
       "PROOF-01"
     ],
-    "evidence": "Results/Evidence/17942284408.json"
+    "evidence": "Results/Evidence/17942284408.json",
+    "role": "product"
   },
   {
     "id": "MCEL-CONTRACT-DILITHIUM",
@@ -367,7 +377,8 @@
       "PAGE-03",
       "PROOF-01"
     ],
-    "evidence": "Results/Evidence/17943135149.json"
+    "evidence": "Results/Evidence/17943135149.json",
+    "role": "product"
   },
   {
     "id": "MCEL-SAN-DELTA-DILITHIUM",
@@ -399,7 +410,8 @@
       "PROOF-01"
     ],
     "fixture_sha256": "79c3b7c90f6396a663265b72b673f7b34a250983450d0304a055ddd7a494ba91",
-    "evidence": "Results/Evidence/17943022431.json"
+    "evidence": "Results/Evidence/17943022431.json",
+    "role": "product"
   },
   {
     "id": "MCEL-SAN-DELTA-SPHINCSPLUS",
@@ -431,7 +443,8 @@
       "PROOF-01"
     ],
     "fixture_sha256": "79c3b7c90f6396a663265b72b673f7b34a250983450d0304a055ddd7a494ba91",
-    "evidence": "Results/Evidence/17942503706.json"
+    "evidence": "Results/Evidence/17942503706.json",
+    "role": "product"
   },
   {
     "id": "MCEL-RESIDUAL-DILITHIUM",
@@ -456,7 +469,8 @@
       "POLICY-01",
       "KEY-01"
     ],
-    "evidence": "Results/Evidence/17952983315.json"
+    "evidence": "Results/Evidence/17952983315.json",
+    "role": "product"
   },
   {
     "id": "MCEL-RESIDUAL-SPHINCSPLUS",
@@ -481,7 +495,8 @@
       "POLICY-01",
       "KEY-01"
     ],
-    "evidence": "Results/Evidence/17953625582.json"
+    "evidence": "Results/Evidence/17953625582.json",
+    "role": "product"
   },
   {
     "id": "MCEL-SIZE-COMMON64",
@@ -502,6 +517,229 @@
       "SIZE-03",
       "SIZE-04"
     ],
-    "evidence": "Results/Evidence/17952669947.json"
+    "evidence": "Results/Evidence/17952669947.json",
+    "role": "product"
+  },
+  {
+    "id": "MCEL-EXCHANGE-DILITHIUM",
+    "profile": "DILITHIUM",
+    "role": "product",
+    "runner": "ubuntu-24.04 x64",
+    "workflow": "https://github.com/QRCS-CORP/MCEL/blob/355b56e549990439fda6c1f315f0cdc8a7c98041/.github/workflows/mcel-public-qualification.yml",
+    "workflow_commit": "355b56e549990439fda6c1f315f0cdc8a7c98041",
+    "run": 52060700804,
+    "job": 160972808737,
+    "artifact": 17955409300,
+    "archive_sha256": "761e354086a50bb3e488db211d8468b5de58a2171a57d438de9c9eb560e1789c",
+    "url": "https://github.com/QRCS-CORP/MCEL/actions/runs/52060700804/job/160972808737",
+    "execution": "pass",
+    "disposition": "scoped_accepted",
+    "checks": [
+      "EX-01",
+      "EX-02",
+      "EX-03",
+      "EX-04",
+      "KEY-02",
+      "LABEL-01",
+      "PAGE-04"
+    ],
+    "evidence": "Results/Evidence/17955409300.json",
+    "prior_coverage_artifact": 17952983315
+  },
+  {
+    "id": "MCEL-EXCHANGE-SPHINCSPLUS",
+    "profile": "SPHINCSPLUS",
+    "role": "product",
+    "runner": "ubuntu-24.04 x64",
+    "workflow": "https://github.com/QRCS-CORP/MCEL/blob/355b56e549990439fda6c1f315f0cdc8a7c98041/.github/workflows/mcel-public-qualification.yml",
+    "workflow_commit": "355b56e549990439fda6c1f315f0cdc8a7c98041",
+    "run": 52060700804,
+    "job": 160972808839,
+    "artifact": 17956805396,
+    "archive_sha256": "df73f7f5fe7b163465af92cc6a692b87bdc63fae05a6a2cced73ded28176bfe8",
+    "url": "https://github.com/QRCS-CORP/MCEL/actions/runs/52060700804/job/160972808839",
+    "execution": "pass",
+    "disposition": "scoped_accepted",
+    "checks": [
+      "EX-01",
+      "EX-02",
+      "EX-03",
+      "EX-04",
+      "KEY-02",
+      "LABEL-01",
+      "PAGE-04"
+    ],
+    "evidence": "Results/Evidence/17956805396.json",
+    "prior_coverage_artifact": 17953625582
+  },
+  {
+    "id": "MCEL-LEDGER-COMMON64",
+    "profile": null,
+    "role": "product",
+    "runner": "ubuntu-24.04 x64",
+    "workflow": "https://github.com/QRCS-CORP/MCEL/blob/355b56e549990439fda6c1f315f0cdc8a7c98041/.github/workflows/mcel-public-qualification.yml",
+    "workflow_commit": "355b56e549990439fda6c1f315f0cdc8a7c98041",
+    "run": 52060700804,
+    "job": 160972808840,
+    "artifact": 17956815243,
+    "archive_sha256": "4ac1de3e4cf50aa2c6d3816f1bae30fc80a76916f8dd02b12d6f29b2a2238e50",
+    "url": "https://github.com/QRCS-CORP/MCEL/actions/runs/52060700804/job/160972808840",
+    "execution": "pass",
+    "disposition": "scoped_accepted",
+    "checks": [
+      "ORDER-01",
+      "COUNT-01",
+      "OWN-01"
+    ],
+    "evidence": "Results/Evidence/17956815243.json"
+  },
+  {
+    "id": "MCEL-INDEX-CLANG",
+    "profile": null,
+    "role": "product",
+    "runner": "ubuntu-24.04 x64",
+    "workflow": "https://github.com/QRCS-CORP/MCEL/blob/355b56e549990439fda6c1f315f0cdc8a7c98041/.github/workflows/mcel-public-qualification.yml",
+    "workflow_commit": "355b56e549990439fda6c1f315f0cdc8a7c98041",
+    "run": 52060700804,
+    "job": 160972808705,
+    "artifact": 17956740678,
+    "archive_sha256": "b20c10b3cb9d81ae0a1fe7af5535401c0447d25f3ca490cf18ac1e3e1548ebec",
+    "url": "https://github.com/QRCS-CORP/MCEL/actions/runs/52060700804/job/160972808705",
+    "execution": "pass",
+    "disposition": "scoped_accepted",
+    "checks": [
+      "INDEX-01"
+    ],
+    "evidence": "Results/Evidence/17956740678.json"
+  },
+  {
+    "id": "MCEL-H04-QUALITY",
+    "profile": null,
+    "role": "synthetic_control",
+    "runner": "ubuntu-24.04 x64",
+    "workflow": "https://github.com/QRCS-CORP/MCEL/blob/355b56e549990439fda6c1f315f0cdc8a7c98041/.github/workflows/mcel-public-qualification.yml",
+    "workflow_commit": "355b56e549990439fda6c1f315f0cdc8a7c98041",
+    "run": 52060700804,
+    "job": 160972808742,
+    "artifact": 17955389385,
+    "archive_sha256": "8128a3ea49025467b032b1d40b502e6724e5bcdaccce20e2b2650f1bb33cf136",
+    "url": "https://github.com/QRCS-CORP/MCEL/actions/runs/52060700804/job/160972808742",
+    "execution": "pass",
+    "disposition": "scoped_accepted",
+    "checks": [
+      "H04-QUALITY"
+    ],
+    "evidence": "Results/Evidence/17955389385.json"
+  },
+  {
+    "id": "MCEL-ANALYSIS-RECORDS",
+    "profile": null,
+    "role": "evidence_recovery",
+    "runner": "ubuntu-24.04 x64",
+    "workflow": "https://github.com/QRCS-CORP/MCEL/blob/355b56e549990439fda6c1f315f0cdc8a7c98041/.github/workflows/mcel-public-qualification.yml",
+    "workflow_commit": "355b56e549990439fda6c1f315f0cdc8a7c98041",
+    "run": 52060700804,
+    "job": 160972808504,
+    "artifact": 17956291380,
+    "archive_sha256": "24ec11aefa649b46e3e7869d107b6a809f335be5421070d3055c3ba63a27eebd",
+    "url": "https://github.com/QRCS-CORP/MCEL/actions/runs/52060700804/job/160972808504",
+    "execution": "pass",
+    "disposition": "scoped_accepted",
+    "checks": [
+      "INVENTORY-01"
+    ],
+    "evidence": "Results/Evidence/17956291380.json"
+  },
+  {
+    "id": "MCEL-COV-DELTA-DILITHIUM",
+    "profile": "DILITHIUM",
+    "role": "product",
+    "runner": "ubuntu-24.04 x64",
+    "workflow": "https://github.com/QRCS-CORP/MCEL/blob/1f385c52ed01d4078fabfc8eef84e24747005b0d/.github/workflows/mcel-coverage-delta.yml",
+    "workflow_commit": "1f385c52ed01d4078fabfc8eef84e24747005b0d",
+    "run": 52157113689,
+    "job": 161281236445,
+    "artifact": 17994268812,
+    "archive_sha256": "50dc297a7556b2de49c7d5b15c3d3596502d0da2d0743b1f420afc40276f05ca",
+    "url": "https://github.com/QRCS-CORP/MCEL/actions/runs/52157113689/job/161281236445",
+    "execution": "pass",
+    "disposition": "scoped_accepted",
+    "checks": [
+      "COV-01",
+      "COV-02",
+      "COV-03",
+      "COV-04",
+      "COV-05",
+      "COV-06",
+      "COV-07",
+      "COV-08",
+      "COV-09",
+      "COV-10",
+      "COV-11",
+      "COV-12",
+      "COV-13",
+      "COV-14",
+      "COV-15",
+      "COV-16",
+      "COV-17",
+      "COV-18",
+      "COV-19",
+      "COV-20",
+      "COV-21",
+      "COV-22",
+      "COV-23",
+      "COV-24",
+      "COV-25",
+      "COV-26",
+      "COV-27"
+    ],
+    "evidence": "Results/Evidence/17994268812.json",
+    "prior_coverage_artifact": 17955409300
+  },
+  {
+    "id": "MCEL-COV-DELTA-SPHINCSPLUS",
+    "profile": "SPHINCSPLUS",
+    "role": "product",
+    "runner": "ubuntu-24.04 x64",
+    "workflow": "https://github.com/QRCS-CORP/MCEL/blob/1f385c52ed01d4078fabfc8eef84e24747005b0d/.github/workflows/mcel-coverage-delta.yml",
+    "workflow_commit": "1f385c52ed01d4078fabfc8eef84e24747005b0d",
+    "run": 52157113689,
+    "job": 161281235978,
+    "artifact": 17994741975,
+    "archive_sha256": "4e2f7509ed407972328100846861ae434c04f70a2e3a448ee831477a00c12694",
+    "url": "https://github.com/QRCS-CORP/MCEL/actions/runs/52157113689/job/161281235978",
+    "execution": "pass",
+    "disposition": "scoped_accepted",
+    "checks": [
+      "COV-01",
+      "COV-02",
+      "COV-03",
+      "COV-04",
+      "COV-05",
+      "COV-06",
+      "COV-07",
+      "COV-08",
+      "COV-09",
+      "COV-10",
+      "COV-11",
+      "COV-12",
+      "COV-13",
+      "COV-14",
+      "COV-15",
+      "COV-16",
+      "COV-17",
+      "COV-18",
+      "COV-19",
+      "COV-20",
+      "COV-21",
+      "COV-22",
+      "COV-23",
+      "COV-24",
+      "COV-25",
+      "COV-26",
+      "COV-27"
+    ],
+    "evidence": "Results/Evidence/17994741975.json",
+    "prior_coverage_artifact": 17956805396
   }
 ]

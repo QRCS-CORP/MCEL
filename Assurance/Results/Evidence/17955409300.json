@@ -1,0 +1,53 @@
+{
+  "id": "MCEL-EXCHANGE-DILITHIUM",
+  "members": {
+    "identity.txt": {
+      "sha256": "1fe92134f56209a12f89238548ee0a8fde2e8be0afdf43447eaca97107c8686c",
+      "text": "355b56e549990439fda6c1f315f0cdc8a7c98041\n25d58490e01eea27dbe380d96f9de356f773fb08\n9f152147ba5cec62b443753dad9df3e1886da880\nDILITHIUM\n52060700804\n1\nX64\n"
+    },
+    "run.txt": {
+      "sha256": "eb35e472ef7c61cad5935dd111467897b117f65fa8c27988e9b70a3d3bd16abf",
+      "text": "52060700804\n1\nDILITHIUM\n"
+    },
+    "provenance.txt": {
+      "sha256": "dbf140aef6681f0aaaf35aec68cde8a72cd47ab16673866a5acafbdf25739dd6",
+      "text": "QRCS-CORP/MCEL\nrefs/heads/assurance/mcel-public-qualify\n355b56e549990439fda6c1f315f0cdc8a7c98041\nledger\nLinux\nX64\n"
+    },
+    "groups.txt": {
+      "sha256": "85b509e533c4fb2767513eadd9dcf2f57b4c64b52fbff20e8f4ee752f41f6186",
+      "text": "EX-01\nEX-02\nEX-03\nEX-04\nKEY-02\nLABEL-01\nPAGE-04\n"
+    },
+    "options.txt": {
+      "sha256": "115b9dc39655aca6acbc378150470abfe9aa2975d3b34d8259890de3a7aa7356",
+      "text": "detect_leaks=1:halt_on_error=1\nhalt_on_error=1:print_stacktrace=1\n"
+    },
+    "clang.txt": {
+      "sha256": "3635b8631d4ebcd8ed7586f4e01e7a6b44407de9d38db6e01daca9c242ed7a53",
+      "text": "Ubuntu clang version 18.1.3 (1ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/bin\n"
+    },
+    "coverage.txt": {
+      "sha256": "0ea06bd64beb48927250994ee6302fbebd606baf77985017d7cd446dccf61810",
+      "text": "Filename                      Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover\n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\nanchor.c                           96                 0   100.00%           4                 0   100.00%         150                 0   100.00%          70                29    58.57%\ndomain.c                           20                 0   100.00%           2                 0   100.00%          25                 0   100.00%          10                 3    70.00%\nindex.c                           224                 3    98.66%          11                 0   100.00%         376                 9    97.61%         160                46    71.25%\nmcel.c                            926                 8    99.14%          35                 0   100.00%        1072                21    98.04%         590               220    62.71%\nmerkle.c                          188                 8    95.74%           7                 0   100.00%         285                28    90.18%         114                44    61.40%\nproof.c                           267                 9    96.63%           8                 0   100.00%         385                34    91.17%         172                55    68.02%\nquery.c                           193                 3    98.45%           8                 0   100.00%         320                11    96.56%         154                27    82.47%\n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\nTOTAL                            1914                31    98.38%          75                 0   100.00%        2613               103    96.06%        1270               424    66.61%\n"
+    },
+    "totals.json": {
+      "sha256": "1d0a39c7bc479a5eae2ed202a4fc41891116597aa6f6260aef50fe59e97007f0",
+      "text": "{\n  \"branches\": {\n    \"count\": 1270,\n    \"covered\": 846,\n    \"notcovered\": 424,\n    \"percent\": 66.61417322834644\n  },\n  \"functions\": {\n    \"count\": 75,\n    \"covered\": 75,\n    \"percent\": 100\n  },\n  \"instantiations\": {\n    \"count\": 75,\n    \"covered\": 75,\n    \"percent\": 100\n  },\n  \"lines\": {\n    \"count\": 2613,\n    \"covered\": 2510,\n    \"percent\": 96.05817068503636\n  },\n  \"mcdc\": {\n    \"count\": 0,\n    \"covered\": 0,\n    \"notcovered\": 0,\n    \"percent\": 0\n  },\n  \"regions\": {\n    \"count\": 1914,\n    \"covered\": 1883,\n    \"notcovered\": 31,\n    \"percent\": 98.38035527690701\n  }\n}"
+    },
+    "baseline.txt": {
+      "sha256": "24b74eceb502af52867f57f5200ed606455beceb05580e067dac96fcc35d4cfc",
+      "text": "17952983315 769159d62eaec6941c485adb88580cd4a7bcf670e0b1d3ec51ccfe849f79ab55\n"
+    },
+    "producer.log": {
+      "sha256": "e4016e79abff08c80dd49c522294de30300c50b54be68880998280324de57591",
+      "text": "MCEL public checkpoint exchange\n[PASS] EX-01 signed checkpoint pair published\n"
+    },
+    "consumer.log": {
+      "sha256": "ab9885d8300844206adfae72e652321304d15a5c878fe70324b223e28f9ef4ad",
+      "text": "MCEL public checkpoint exchange\n[PASS] EX-02 empty ledger adopted and audited the supplied head\n[PASS] EX-03 reopened head and audit endpoint agreement\n[PASS] EX-04 incomplete reads and same-state recovery\n[PASS] KEY-02 configured adapter reported acquisition refusal\n[PASS] LABEL-01 borrowed NONE domain name\n[PASS] PAGE-04 exhausted reverse scan and result disposal\n6 of 6 consumer checks passed\n"
+    },
+    "transfer.sha256": {
+      "sha256": "0102c7543406e37948950b6ab75fb337469736083ba61adf29d128dda51cf28f",
+      "text": "af419bbe046ba16b862252b352013ed619e3fb558e566dffe3832f75dfc9c31a  wire/first\ndb446ca39a70dd113846e53f35e41dccf987cc50c2e00707de6fee4635a31ed4  wire/last\n4628347b8287f96d79ff652f61e351a289ecc4c0ed555d6c34a2ab6b3a474ffd  trust/head\n4090ec6dd7f31132b0992def45b35f0add86ee43bc5db361bd74d7823f07023d  trust/key\n"
+    }
+  }
+}

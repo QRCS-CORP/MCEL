@@ -1,15 +1,15 @@
 {
   "profiles": {
-    "DILITHIUM": 17952983315,
-    "SPHINCSPLUS": 17953625582
+    "DILITHIUM": 17994268812,
+    "SPHINCSPLUS": 17994741975
   },
   "per_profile": {
     "lines": [
-      2449,
+      2549,
       2613
     ],
     "branches": [
-      823,
+      927,
       1270
     ],
     "functions": [
@@ -24,7 +24,7 @@
         150
       ],
       "branches": [
-        41,
+        55,
         70
       ],
       "functions": [
@@ -34,11 +34,11 @@
     },
     "domain.c": {
       "lines": [
-        21,
+        25,
         25
       ],
       "branches": [
-        6,
+        9,
         10
       ],
       "functions": [
@@ -48,11 +48,11 @@
     },
     "index.c": {
       "lines": [
-        367,
+        372,
         376
       ],
       "branches": [
-        114,
+        121,
         160
       ],
       "functions": [
@@ -62,11 +62,11 @@
     },
     "mcel.c": {
       "lines": [
-        998,
+        1055,
         1072
       ],
       "branches": [
-        351,
+        385,
         590
       ],
       "functions": [
@@ -76,11 +76,11 @@
     },
     "merkle.c": {
       "lines": [
-        257,
+        272,
         285
       ],
       "branches": [
-        70,
+        83,
         114
       ],
       "functions": [
@@ -90,11 +90,11 @@
     },
     "proof.c": {
       "lines": [
-        351,
+        366,
         385
       ],
       "branches": [
-        117,
+        142,
         172
       ],
       "functions": [
@@ -104,11 +104,11 @@
     },
     "query.c": {
       "lines": [
-        305,
+        309,
         320
       ],
       "branches": [
-        124,
+        132,
         154
       ],
       "functions": [
@@ -127,7 +127,7 @@
     "branches": 1143
   },
   "shortfall": {
-    "lines": 34,
-    "branches": 320
+    "lines": 0,
+    "branches": 216
   }
 }

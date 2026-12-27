@@ -120,5 +120,18 @@
       ],
       "changed_files": []
     }
+  },
+  "correspondence": {
+    "decision": "scoped_accepted",
+    "platforms": "Results/platforms.json",
+    "profiles": [
+      "DILITHIUM",
+      "SPHINCSPLUS"
+    ],
+    "scope": "Six native jobs recorded this QSC pin on Linux x64, Windows x64 and macOS ARM64. The preprocessed signature adapter comparison applies to Linux x64 with GCC 14.2. Each component retains its recorded parameters and evidence limits.",
+    "adapter_jobs": [
+      "MCEL-EXCHANGE-DILITHIUM",
+      "MCEL-EXCHANGE-SPHINCSPLUS"
+    ]
   }
 }

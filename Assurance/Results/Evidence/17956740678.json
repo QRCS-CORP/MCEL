@@ -1,0 +1,37 @@
+{
+  "id": "MCEL-INDEX-CLANG",
+  "members": {
+    "identity.txt": {
+      "sha256": "f03924bba61d877fbf589f4a50b5cdbcb3362df3c4cff707d551131c2bfbb0e1",
+      "text": "355b56e549990439fda6c1f315f0cdc8a7c98041\n25d58490e01eea27dbe380d96f9de356f773fb08\n9f152147ba5cec62b443753dad9df3e1886da880\nX64\n"
+    },
+    "run.txt": {
+      "sha256": "92a5aa8d4dcfa8d59cf45cff0b8aaaf0b20f56b0c29d96cdf04431572cfaf221",
+      "text": "52060700804\n1\nINDEX\n"
+    },
+    "provenance.txt": {
+      "sha256": "711174dd40ff64c2a0bb66f6fb3ae041e314378d874a41ee625b5ebda4ed8106",
+      "text": "QRCS-CORP/MCEL\nrefs/heads/assurance/mcel-public-qualify\n355b56e549990439fda6c1f315f0cdc8a7c98041\nindex_review\nLinux\nX64\n"
+    },
+    "clang.txt": {
+      "sha256": "3635b8631d4ebcd8ed7586f4e01e7a6b44407de9d38db6e01daca9c242ed7a53",
+      "text": "Ubuntu clang version 18.1.3 (1ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/bin\n"
+    },
+    "DILITHIUM.json": {
+      "sha256": "52e69557685103ba5ec5301e6377deb2d0334a299155ed1ae762eb3ed61ad066",
+      "text": "{\"diagnostics\": 0, \"review_required\": false}"
+    },
+    "DILITHIUM.plist": {
+      "sha256": "8e13bae6c7df6d580babf6755a82c4500be996c011053d038f05ebf4d87d0e91",
+      "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple Computer//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n <key>clang_version</key>\n<string>Ubuntu clang version 18.1.3 (1ubuntu1)</string>\n <key>diagnostics</key>\n <array>\n </array>\n <key>files</key>\n <array>\n </array>\n</dict>\n</plist>\n"
+    },
+    "units.sha256": {
+      "sha256": "c573412a316ae221d73894a4e31cebdfeda193aa1f26902c0c193942e8ffea39",
+      "text": "ed360d977e5ba1eb4b398ccb035a409cde0bfa1ad3317df346954be2253098d9  DILITHIUM.i\ned360d977e5ba1eb4b398ccb035a409cde0bfa1ad3317df346954be2253098d9  SPHINCSPLUS.i\n"
+    },
+    "SPHINCSPLUS.txt": {
+      "sha256": "e30b7653ad857b95b99dba70d64f17c3acca4228104fb8f2bbac62e6748065e4",
+      "text": "Identical index translation units. Inherit DILITHIUM.\n"
+    }
+  }
+}

@@ -16,25 +16,25 @@
   "acceptance": {
     "disposition": "scoped_accepted",
     "authority": "QRCS campaign owner",
-    "date": "2026-12-26",
-    "scope": "MCEL public C reference implementation at the stated baseline, limited to the documented results and assumptions.",
+    "date": "2026-12-27",
+    "scope": "MCEL public C reference implementation at the listed revisions, limited to DILITHIUM and SPHINCSPLUS and the documented evidence and host responsibilities.",
     "full_acceptance": "blocked",
     "closed": false
   },
   "assessment": {
     "property_counts": {
-      "scoped_accepted": 24,
-      "blocked": 31,
+      "scoped_accepted": 48,
+      "blocked": 7,
       "not_applicable": 15
     },
     "discipline_counts": {
-      "scoped_accepted": 8,
-      "blocked": 6,
+      "scoped_accepted": 10,
+      "blocked": 4,
       "not_applicable": 2
     },
-    "selected_jobs": 16,
-    "runtime_groups_per_profile": 59,
-    "sanitized_groups_per_profile": 59,
+    "selected_jobs": 24,
+    "runtime_groups_per_profile": 93,
+    "sanitized_groups_per_profile": 93,
     "appendix_outputs": 9,
     "model_lemmas": 4,
     "size_assertions": 4,
@@ -43,8 +43,25 @@
     "codeql": {
       "run": 51436235565,
       "uploads": 6,
-      "alert_count": null
-    }
+      "rules_per_analysis": 58,
+      "results_per_analysis": 0,
+      "inventory_artifact": 17956291380
+    },
+    "job_roles": {
+      "product": 22,
+      "synthetic_control": 1,
+      "evidence_recovery": 1
+    },
+    "profile_occurrences": 186,
+    "ledger_assertions": 3,
+    "common_bounded_assertions": 7,
+    "open_requirements": [
+      "coverage",
+      "measurement",
+      "analytical"
+    ],
+    "scoped_requirements": 8,
+    "documentation_observation": "query.h describes 10,000 as a maximum. The implementation accepts a caller-selected limit and treats zero as unlimited."
   },
   "records": {
     "report": "README.md",

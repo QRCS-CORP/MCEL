@@ -1,8 +1,8 @@
 # MCEL public assurance
 
-The Merkle-Chained Evidence Ledger passed **59 functional groups in each of two signature profiles**. All 59 groups in each profile ran under AddressSanitizer and UndefinedBehaviorSanitizer with leak detection enabled. The retained logs contain no sanitizer diagnostics. The assessment also verified nine reference commitments, four symbolic model lemmas and four bounded size assertions.
+The Merkle-Chained Evidence Ledger passed **93 functional groups in each of two signature profiles**. AddressSanitizer and UndefinedBehaviorSanitizer covered all 93 groups in each profile with leak detection enabled. The logs contain no sanitizer diagnostics. The assessment also verified nine reference outputs, four symbolic lemmas and seven bounded assertions.
 
-On 26 December 2026 the QRCS campaign owner accepted these results within the scope below under **QRCS-PSAAS-1.1**. Full campaign acceptance remains open. The [decision record](index.json) identifies the assessed build and the [property register](dispositions.json) records each acceptance decision.
+On 27 December 2026 the QRCS campaign owner [accepted these results](index.json) for the public C reference implementation under **QRCS-PSAAS-1.1**. Eight of eleven requirements are satisfied within this scope. [Three requirements](#requirements-for-full-qualification) remain open for full qualification.
 
 [Evidence and reproduction guide](Results/README.md) · [Job register](Results/jobs.json) · [Dependency records](dependencies.json) · [SHA-256 manifest](SHA256SUMS)
 
@@ -22,14 +22,14 @@ The application controls key provisioning, signing authority, clock policy and w
 | [QSC compatibility build](https://github.com/QRCS-CORP/QSC/tree/9f152147ba5cec62b443753dad9df3e1886da880) | `9f152147ba5cec62b443753dad9df3e1886da880` |
 | DILITHIUM | Profile 3, `QSC_DILITHIUM_S5P87` |
 | SPHINCSPLUS | Profile 4, `QSC_SPHINCSPLUS_S1S128SHAKERS` |
-| Native platform evidence | Linux x64 and Windows x64 at the assessed revision. macOS at [27adee8](https://github.com/QRCS-CORP/MCEL/tree/27adee8e37a7cd9f6f045eda0beed4522f26f42f), with matching implementation, native suite and build files. |
-| Production coverage and sanitizers | Ubuntu 24.04 x64, Clang and LLVM 18, seven MCEL production translation units |
+| Native platform evidence | Linux x64 and Windows x64 at the assessed revision. macOS ARM64 at [27adee8](https://github.com/QRCS-CORP/MCEL/tree/27adee8e37a7cd9f6f045eda0beed4522f26f42f), with matching implementation, native suite and build files. |
+| Production coverage and sanitizers | Ubuntu 24.04 x64, Clang and LLVM 18.1.3, seven MCEL production translation units |
 
-The [platform records](Results/platforms.json) preserve 33 native groups per profile on each platform. The wider runtime assessment adds 26 groups per profile. Commercial SDK, ABI and language bindings have separate qualification requirements.
+The [platform records](Results/platforms.json) preserve 33 native groups per profile on each platform. The wider runtime assessment adds 60 groups per profile. Commercial SDK, ABI and language bindings have separate qualification requirements.
 
 ## Evidence and results
 
-The assessment reconciled 16 GitHub-hosted jobs. Seven jobs per profile supplied the runtime observations. Two common jobs supplied the symbolic and bounded results. Platform observations, inherited component results and tool controls add no jobs to this count.
+The [job register](Results/jobs.json) identifies 24 hosted jobs. Eighteen supplied runtime evidence across the two profiles. Four examined the checkpoint model, size formulas, ledger contracts and index implementation. Two supporting jobs checked the analysis tool and retrieved the original CodeQL results. Platform records and QSC results are counted separately.
 
 | Question | Evidence | Result |
 |---|---|---|
@@ -37,7 +37,9 @@ The assessment reconciled 16 GitHub-hosted jobs. Seven jobs per profile supplied
 | Do the encoded artifacts match independent fixtures? | [DILITHIUM](Results/Evidence/17936973400.json) and [SPHINCSPLUS](Results/Evidence/17936662222.json) | Record, block, checkpoint and anchor encodings matched in both profiles. |
 | How does the ledger respond to storage refusal and boundary conditions? | [DILITHIUM](Results/Evidence/17943135149.json) and [SPHINCSPLUS](Results/Evidence/17942284408.json) | Four storage outcomes, three pagination cases and one proof-buffer case passed per profile. |
 | How does the implementation handle resource and policy limits? | [DILITHIUM](Results/Evidence/17952983315.json) and [SPHINCSPLUS](Results/Evidence/17953625582.json) | Six allocation cases, the sequence limit and key-buffer cleanup on provider refusal passed per profile. |
-| What did instrumentation cover? | [Runtime logs and counting method](Results/README.md) | 59 distinct groups per profile, including all 33 native groups. |
+| Can a separate process adopt and verify an offline ledger? | [DILITHIUM](Results/Evidence/17955409300.json) and [SPHINCSPLUS](Results/Evidence/17956805396.json) | A verifier adopted a two-checkpoint history, reopened it, rejected an earlier audit endpoint and recovered after incomplete reads. Both processes used the same implementation. |
+| Which boundary conditions did the API checks exercise? | [DILITHIUM](Results/Evidence/17994268812.json) and [SPHINCSPLUS](Results/Evidence/17994741975.json) | 27 checks per profile covered encoding, capacity, indexing, policy, allocation, disposal and storage. |
+| What did instrumentation cover? | [Runtime logs and counting method](Results/README.md) | 93 distinct groups per profile, including all 33 native groups. |
 
 ### Production coverage
 
@@ -46,12 +48,12 @@ Both profiles produced the same [per-file measurements](Results/coverage.json). 
 | Measure | Covered | Coverage | Target | Additional coverage at the measured denominator |
 |---|---:|---:|---:|---:|
 | Functions | 75 / 75 | 100% | No separate target | — |
-| Lines | 2,449 / 2,613 | 93.72% | 95% | 34 lines |
-| Branch outcomes | 823 / 1,270 | 64.80% | 90% | 320 outcomes |
+| Lines | 2,549 / 2,613 | 97.55% | 95% | Target met |
+| Branch outcomes | 927 / 1,270 | 72.99% | 90% | 216 outcomes |
 
-The bounded size checks establish the four formulas below. They do not establish that every unobserved caller path is infeasible. The raw counters therefore determine the coverage decision.
+Each of the seven production units reached the line target. At the measured denominator, the branch target requires 1,143 covered outcomes per profile.
 
-### Checkpoint and size properties
+### Checkpoint and ledger properties
 
 The [Tamarin model](Formal/MCEL.spthy) starts with a provisioned head and models two ordered successors under a fixed signature profile. It represents canonical commitments by a free constructor, signatures by the built-in signing theory and verifier state by linear facts. The [proof log](Results/Evidence/17872706069.json) verifies one reachable trace and three universal statements.
 
@@ -64,7 +66,13 @@ The [Tamarin model](Formal/MCEL.spthy) starts with a provisioned head and models
 
 The witness establishes reachability under the model assumptions. Linear state represents consumption within one history. Restart recovery, key rotation and durable storage require separate evidence.
 
-[CBMC verified four assertions](Results/Evidence/17952669947.json) for the common 64-bit release expansion covering block length, key rotation payload length, proof path length and anchor reference length. Each assertion counts once.
+CBMC verified [four size assertions](Results/Evidence/17952669947.json) for block length, key rotation payload length, proof path length and anchor reference length. It also verified [three ledger assertions](Results/Evidence/17956815243.json) for immediate checkpoint ordering, conversion of witness counts to byte lengths and query disposal calls. The seven assertions apply to the common x64 expansions under the documented model assumptions.
+
+### Implementation review
+
+The review covered 15 production files, 75 function definitions and 65 declarations. Six [CodeQL inventories](Results/Evidence/17956291380.json) for the assessed source each recorded 58 rules and zero results. [Clang](Results/Evidence/17956740678.json) reported zero diagnostics for the index implementation. Both profiles produced identical index translation units.
+
+The reviewed evidence identified no confirmed critical, high or medium finding requiring repair. One documentation clarification affects query limits. [query.h](../Source/MCEL/query.h) describes 10,000 as a maximum. [query.c](../Source/MCEL/query.c) applies the caller’s limit and treats zero as unlimited. Applications that require a ceiling should supply a nonzero limit.
 
 ## QSC evidence
 
@@ -72,20 +80,19 @@ MCEL uses cSHAKE256 for domain separation, SHA3-256 for digest operations, the s
 
 The selected signature entry point declarations matched. The two changed implementation units also produced matching preprocessed output using the pinned headers under Linux x64 with GCC 14.2. This supports source compatibility for those settings. Binary and ARM equivalence require separate evidence. The hosted build uses the QSC revision above. The [snapshot inventory](../cmake/QSC-SNAPSHOT-SHA256.txt) identifies a separate source distribution.
 
-## Findings and acceptance limits
+## Requirements for full qualification
 
-The reviewed results identified no confirmed product finding requiring repair. The assessment accepted 24 properties within scope, recorded 31 as blocked and classified 15 as inapplicable to the public interface. These decisions cover 70 properties. A blocked property identifies a requirement for additional evidence or a scope decision.
+The [property register](dispositions.json) records 48 properties accepted within scope, seven blocked and 15 inapplicable. Of 16 assurance disciplines, ten are accepted within scope, four are blocked and two are inapplicable.
 
-| Area | Requirements for full acceptance |
+| Requirement | Evidence still needed |
 |---|---|
-| Coverage | Meet the line and branch targets or approve justified feasibility dispositions for individual paths. |
-| Diagnostics and measurement | Reconcile the [CodeQL analysis](https://github.com/QRCS-CORP/MCEL/actions/runs/51436235565) and applicable Clang diagnostics. Six uploads completed, but the alert count remains unknown. Complete the H-04 and H-06 controls and reconcile fuzzing evidence with its predeclared budget. |
-| Implementation and dependencies | Complete source conformity, state, ownership and cleanup review. Verify actual provider failure propagation and configuration-specific QSC correspondence. |
-| Analytical assurance | Resolve the remaining bounded state and conversion properties and applicable product timing and binary leakage requirements. |
-| Formal scope and deployment | Resolve the outstanding model objectives, head custody, revocation, witness trust, capacity limits, restart recovery and nonce management. |
-| Interoperability | Determine whether the fixture evidence meets the independent endpoint criterion for the offline ledger or supply independent endpoint evidence. |
+| Branch coverage | Reach 90% in each profile. The current shortfall is 216 outcomes per profile. Any change to the denominator requires individual justification and approval. |
+| Fuzzing | Document the assessed builds, corpus, execution logs, completed predeclared budgets, coverage and reviewed outcomes for public parser and applicable stateful workloads. |
+| Timing and binary analysis | Establish integrated empirical timing and optimized binary results for the assessed builds, or record an authorized equivalent decision with its technical basis. |
 
-The [property register](dispositions.json) maps these six areas to eleven requirements. Scoped acceptance covers the identified public results. Full qualification remains blocked until the applicable requirements are satisfied.
+Fuzzing affects six properties. Timing and binary analysis share the seventh, SR-12. Branch coverage applies across production code independently of the property count.
+
+The host maintains the trusted checkpoint, manages key replacement and revocation, sets capacity limits and reconciles storage after interruption. The accepted results cover the public reference implementation under these conditions.
 
 ## Reproduction and integrity
 

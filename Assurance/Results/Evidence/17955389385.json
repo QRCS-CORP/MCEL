@@ -1,0 +1,25 @@
+{
+  "id": "MCEL-H04-QUALITY",
+  "members": {
+    "identity.txt": {
+      "sha256": "3a8710cf3a22c567452894009a3cf255e9dc906fbe6feaf533e31c621044f18f",
+      "text": "355b56e549990439fda6c1f315f0cdc8a7c98041\n"
+    },
+    "run.txt": {
+      "sha256": "925d54199d4f03daa9d9bee7cd8685fd28d89012a2ca0cc1f184a0e8d08dbf6e",
+      "text": "52060700804\n1\nH04\n"
+    },
+    "provenance.txt": {
+      "sha256": "7d1b6dd3dafe30b1e9058846db042b27b3c575e0d8227c59fd1eb9922898d184",
+      "text": "QRCS-CORP/MCEL\nrefs/heads/assurance/mcel-public-qualify\n355b56e549990439fda6c1f315f0cdc8a7c98041\ncontrol\nLinux\nX64\n"
+    },
+    "control.json": {
+      "sha256": "6d49b035b5af543dc5a8e85e753c478c185dd2670d69e62b23c8997eb641c81c",
+      "text": "{\"line\": 61, \"hits\": [\"cpp/unused-local-variable\"]}"
+    },
+    "version.json": {
+      "sha256": "95e790cf55095cb638bcaef4d28b716f4bffefe2e64cfef69b9421e733847141",
+      "text": "{\n  \"productName\" : \"CodeQL\",\n  \"vendor\" : \"GitHub\",\n  \"version\" : \"2.27.7\",\n  \"sha\" : \"f04a867048320276218e1eb3f1d5c376540de039\",\n  \"branches\" : [\n    \"codeql-cli-2.27.7\"\n  ],\n  \"copyright\" : \"Copyright (C) 2019-2026 GitHub, Inc.\",\n  \"unpackedLocation\" : \"/opt/hostedtoolcache/CodeQL/2.27.7/x64/codeql\",\n  \"configFileLocation\" : \"/home/runner/.config/codeql/config\",\n  \"configFileFound\" : false,\n  \"overlayVersion\" : 4,\n  \"features\" : {\n    \"analysisSummaryV2Default\" : true,\n    \"buildModeOption\" : true,\n    \"bundleSupportsIncludeDiagnostics\" : true,\n    \"bundleSupportsIncludeLogs\" : true,\n    \"bundleSupportsOverlay\" : true,\n    \"databaseInterpretResultsSupportsSarifRunProperty\" : true,\n    \"featuresInVersionResult\" : true,\n    \"indirectTracingSupportsStaticBinaries\" : false,\n    \"informsAboutUnsupportedPathFilters\" : true,\n    \"supportsPython312\" : true,\n    \"mrvaPackCreate\" : true,\n    \"threatModelOption\" : true,\n    \"traceCommandUseBuildMode\" : true,\n    \"v2ramSizing\" : true,\n    \"mrvaPackCreateMultipleQueries\" : true,\n    \"setsCodeqlRunnerEnvVar\" : true,\n    \"sarifMergeRunsFromEqualCategory\" : true,\n    \"forceOverwrite\" : true,\n    \"generateSummarySymbolMap\" : true,\n    \"pythonDefaultIsToNotExtractStdlib\" : true,\n    \"queryServerRunQueries\" : true,\n    \"queryServerTrimCacheWithMode\" : true,\n    \"builtinExtractorsSpecifyDefaultQueries\" : true,\n    \"bqrsDiffResultSets\" : true,\n    \"bundleSupportsIncludeOption\" : true,\n    \"suppressesMissingFileBaselineWarning\" : true,\n    \"jsonDataExtensions\" : true\n  }\n}\n"
+    }
+  }
+}

@@ -6,7 +6,8 @@
       "decision": "scoped_accepted",
       "gates": [],
       "related_jobs": [],
-      "scope": "Record openings, signing keys, payload keys, trusted heads and rotation state."
+      "scope": "Record openings, signing keys, payload keys, trusted heads and rotation state.",
+      "open_gates": []
     },
     {
       "id": "TM-02",
@@ -14,7 +15,8 @@
       "decision": "scoped_accepted",
       "gates": [],
       "related_jobs": [],
-      "scope": "Application owns policy and witness trust. Storage delivers bytes. Verifier owns external key and expected head."
+      "scope": "Application owns policy and witness trust. Storage delivers bytes. Verifier owns external key and expected head.",
+      "open_gates": []
     },
     {
       "id": "TM-03",
@@ -22,7 +24,8 @@
       "decision": "scoped_accepted",
       "gates": [],
       "related_jobs": [],
-      "scope": "Artifact delivery and ordering apply without a live transport handshake."
+      "scope": "Artifact delivery and ordering apply without a live transport handshake.",
+      "open_gates": []
     },
     {
       "id": "TM-04",
@@ -30,7 +33,8 @@
       "decision": "scoped_accepted",
       "gates": [],
       "related_jobs": [],
-      "scope": "The writer, storage provider and verifier have separate roles. The caller serializes access to shared ledger state."
+      "scope": "Public writer, store and verifier roles with serialized access. No commercial concurrency claim.",
+      "open_gates": []
     },
     {
       "id": "TM-05",
@@ -38,7 +42,8 @@
       "decision": "scoped_accepted",
       "gates": [],
       "related_jobs": [],
-      "scope": "Origin is conditional on signer custody. No retroactive freshness from a newly supplied head."
+      "scope": "Origin is conditional on signer custody. No retroactive freshness from a newly supplied head.",
+      "open_gates": []
     },
     {
       "id": "TM-06",
@@ -46,7 +51,8 @@
       "decision": "scoped_accepted",
       "gates": [],
       "related_jobs": [],
-      "scope": "Assume independently provisioned keys and entropy provider success. Track callback errors separately."
+      "scope": "Assume independently provisioned keys and entropy provider success. Track callback errors separately.",
+      "open_gates": []
     },
     {
       "id": "TM-07",
@@ -56,16 +62,22 @@
         "deployment",
         "measurement"
       ],
-      "related_jobs": []
+      "related_jobs": [],
+      "scope": "Bounds and interruption results remain limited to the observed cases. Public workload and input measurement evidence remains incomplete.",
+      "open_gates": [
+        "measurement"
+      ]
     },
     {
       "id": "TM-08",
       "requirement": "Recovery, rollback, restart, state divergence, credential revocation and persistence where applicable",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "deployment"
       ],
-      "related_jobs": []
+      "related_jobs": [],
+      "scope": "EX-01 through EX-04 establish local adoption and recovery against supplied references. Freshness requires a trusted external reference.",
+      "open_gates": []
     },
     {
       "id": "TM-09",
@@ -73,16 +85,19 @@
       "decision": "scoped_accepted",
       "gates": [],
       "related_jobs": [],
-      "scope": "Limit claims to binding, inclusion, continuity and signer-relative origin. No availability or global consensus claim."
+      "scope": "Limit claims to binding, inclusion, continuity and signer-relative origin. No availability or global consensus claim.",
+      "open_gates": []
     },
     {
       "id": "DR-01",
       "requirement": "Primitive and parameter suitability; profile identifiers and algorithm agility",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "dependency"
       ],
-      "related_jobs": []
+      "related_jobs": [],
+      "scope": "Configured profile IDs 3 and 4, their size correspondence and the eight recorded component origins. No extension to another QSC build.",
+      "open_gates": []
     },
     {
       "id": "DR-02",
@@ -90,7 +105,8 @@
       "decision": "scoped_accepted",
       "gates": [],
       "related_jobs": [],
-      "scope": "Provisioning supplies signer identity. No key establishment."
+      "scope": "Provisioning supplies signer identity. No key establishment.",
+      "open_gates": []
     },
     {
       "id": "DR-03",
@@ -100,7 +116,8 @@
       "related_jobs": [
         "MCEL-DILITHIUM"
       ],
-      "scope": "Customization labels separate commitment domains. No directional KDF."
+      "scope": "Customization labels separate commitment domains. No directional KDF.",
+      "open_gates": []
     },
     {
       "id": "DR-04",
@@ -112,12 +129,13 @@
         "MCEL-WIRE-DILITHIUM",
         "MCEL-WIRE-SPHINCSPLUS"
       ],
-      "scope": "Header encoding and ordered roots feed checkpoint and anchor commitments. Appendix A covers nine objects."
+      "scope": "Header encoding and ordered roots feed checkpoint and anchor commitments. Appendix A covers nine objects.",
+      "open_gates": []
     },
     {
       "id": "DR-05",
       "requirement": "Nonce/counter uniqueness, initialization, exhaustion and restart behavior",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "deployment",
         "formal"
@@ -125,16 +143,20 @@
       "related_jobs": [
         "MCEL-RESIDUAL-DILITHIUM",
         "MCEL-RESIDUAL-SPHINCSPLUS"
-      ]
+      ],
+      "scope": "Separate ledger succession from caller-supplied per-key nonce uniqueness. The latter remains a deployment assumption.",
+      "open_gates": []
     },
     {
       "id": "DR-06",
       "requirement": "Credential validation, trust anchors, authorization boundaries and revocation",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "deployment"
       ],
-      "related_jobs": []
+      "related_jobs": [],
+      "scope": "The public verifier uses a supplied trust key. Provisioning, replacement authority and revocation remain host responsibilities.",
+      "open_gates": []
     },
     {
       "id": "DR-07",
@@ -142,36 +164,43 @@
       "decision": "not_applicable",
       "gates": [],
       "related_jobs": [],
-      "reason": "Signing authority succession is not a session ratchet."
+      "reason": "Signing authority succession is not a session ratchet.",
+      "open_gates": []
     },
     {
       "id": "DR-08",
       "requirement": "Freshness, replay protection, downgrade and cross-profile/session confusion",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "deployment",
         "formal"
       ],
-      "related_jobs": []
+      "related_jobs": [],
+      "scope": "Retained-head and sequence claims are relative to local state and a fixed profile. No negotiation or global rollback detection claim.",
+      "open_gates": []
     },
     {
       "id": "DR-09",
       "requirement": "Authentication-before-release, failure atomicity, fail-closed behavior and error leakage",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "implementation",
         "provider"
       ],
-      "related_jobs": []
+      "related_jobs": [],
+      "scope": "Status determines use of outputs. History append, head publication and optional audit are distinct. No atomic storage or rollback guarantee.",
+      "open_gates": []
     },
     {
       "id": "DR-10",
       "requirement": "Composition assumptions, security reductions and correspondence with current specification",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "formal"
       ],
-      "related_jobs": []
+      "related_jobs": [],
+      "scope": "The four original symbolic statements cover the fixed-signer linear model and recorded disclosure exception only.",
+      "open_gates": []
     },
     {
       "id": "DR-11",
@@ -181,7 +210,11 @@
         "deployment",
         "measurement"
       ],
-      "related_jobs": []
+      "related_jobs": [],
+      "scope": "Proof size and selected capacity limits are documented. Exhaustive resource bounds and qualifying workload evidence remain open.",
+      "open_gates": [
+        "measurement"
+      ]
     },
     {
       "id": "SR-01",
@@ -195,13 +228,21 @@
         "MCEL-DILITHIUM",
         "MCEL-SPHINCSPLUS",
         "MCEL-WIRE-DILITHIUM",
-        "MCEL-WIRE-SPHINCSPLUS"
+        "MCEL-WIRE-SPHINCSPLUS",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS",
+        "MCEL-COV-DELTA-DILITHIUM",
+        "MCEL-COV-DELTA-SPHINCSPLUS"
+      ],
+      "scope": "Wire and COV cases support the exercised framing and canonical length contracts. Broader measurement is pending.",
+      "open_gates": [
+        "measurement"
       ]
     },
     {
       "id": "SR-02",
       "requirement": "Integer overflow, conversions, shifts and size arithmetic",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "bounded",
         "implementation"
@@ -213,13 +254,18 @@
         "MCEL-SAN-SPHINCSPLUS",
         "MCEL-SAN-DELTA-DILITHIUM",
         "MCEL-SAN-DELTA-SPHINCSPLUS",
-        "MCEL-SIZE-COMMON64"
-      ]
+        "MCEL-SIZE-COMMON64",
+        "MCEL-LEDGER-COMMON64",
+        "MCEL-COV-DELTA-DILITHIUM",
+        "MCEL-COV-DELTA-SPHINCSPLUS"
+      ],
+      "scope": "SIZE-01 through SIZE-04, ORDER-01 and COUNT-01 support the selected common x64 contracts. Other conversions retain inspection scope.",
+      "open_gates": []
     },
     {
       "id": "SR-03",
       "requirement": "Allocation, ownership, aliasing and lifetime",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "bounded",
         "implementation"
@@ -230,38 +276,54 @@
         "MCEL-SAN-DELTA-DILITHIUM",
         "MCEL-SAN-DELTA-SPHINCSPLUS",
         "MCEL-RESIDUAL-DILITHIUM",
-        "MCEL-RESIDUAL-SPHINCSPLUS"
-      ]
+        "MCEL-RESIDUAL-SPHINCSPLUS",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS",
+        "MCEL-LEDGER-COMMON64",
+        "MCEL-INDEX-CLANG",
+        "MCEL-COV-DELTA-DILITHIUM",
+        "MCEL-COV-DELTA-SPHINCSPLUS"
+      ],
+      "scope": "OWN-01, ALLOC and COV cases support the observed transfer, partial allocation cleanup and disposal paths. The caller respects borrowed lifetimes.",
+      "open_gates": []
     },
     {
       "id": "SR-04",
       "requirement": "Secret initialization, copying, erasure and logging",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "implementation",
         "deployment"
       ],
       "related_jobs": [
         "MCEL-RESIDUAL-DILITHIUM",
-        "MCEL-RESIDUAL-SPHINCSPLUS"
-      ]
+        "MCEL-RESIDUAL-SPHINCSPLUS",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS"
+      ],
+      "scope": "KEY-01 supports failed output cleanup and KEY-02 supports adapter status. Compiled handling is reserved to SR-12.",
+      "open_gates": []
     },
     {
       "id": "SR-05",
       "requirement": "Entropy acquisition and failure propagation",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "provider"
       ],
       "related_jobs": [
         "MCEL-RESIDUAL-DILITHIUM",
-        "MCEL-RESIDUAL-SPHINCSPLUS"
-      ]
+        "MCEL-RESIDUAL-SPHINCSPLUS",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS"
+      ],
+      "scope": "Distinguish the void caller cleanup path from status on the configured adapter. No system entropy availability claim.",
+      "open_gates": []
     },
     {
       "id": "SR-06",
       "requirement": "Cryptographic API parameters, return values and domain separation",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "dependency"
       ],
@@ -270,22 +332,31 @@
         "MCEL-SPHINCSPLUS",
         "MCEL-SUP-DILITHIUM",
         "MCEL-SUP-SPHINCSPLUS"
-      ]
+      ],
+      "scope": "Use the pinned QSC parameter, domain and API contracts within the recorded component correspondence.",
+      "open_gates": []
     },
     {
       "id": "SR-07",
       "requirement": "Authentication ordering and plaintext/state publication",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "implementation",
         "provider"
       ],
-      "related_jobs": []
+      "related_jobs": [
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS",
+        "MCEL-COV-DELTA-DILITHIUM",
+        "MCEL-COV-DELTA-SPHINCSPLUS"
+      ],
+      "scope": "Accept verified output only on success. A verified head may refresh before a separate optional audit finishes.",
+      "open_gates": []
     },
     {
       "id": "SR-08",
       "requirement": "State transitions, counters, replay and failure atomicity",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "deployment"
       ],
@@ -297,13 +368,20 @@
         "MCEL-CONTRACT-SPHINCSPLUS",
         "MCEL-CONTRACT-DILITHIUM",
         "MCEL-RESIDUAL-DILITHIUM",
-        "MCEL-RESIDUAL-SPHINCSPLUS"
-      ]
+        "MCEL-RESIDUAL-SPHINCSPLUS",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS",
+        "MCEL-LEDGER-COMMON64",
+        "MCEL-COV-DELTA-DILITHIUM",
+        "MCEL-COV-DELTA-SPHINCSPLUS"
+      ],
+      "scope": "Caller-maintained policy and local cursor transitions only. Reconcile uncertain persistence before retry.",
+      "open_gates": []
     },
     {
       "id": "SR-09",
       "requirement": "Cleanup, error propagation and cancellation",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "implementation"
       ],
@@ -313,8 +391,15 @@
         "MCEL-SAN-DELTA-DILITHIUM",
         "MCEL-SAN-DELTA-SPHINCSPLUS",
         "MCEL-RESIDUAL-DILITHIUM",
-        "MCEL-RESIDUAL-SPHINCSPLUS"
-      ]
+        "MCEL-RESIDUAL-SPHINCSPLUS",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS",
+        "MCEL-INDEX-CLANG",
+        "MCEL-COV-DELTA-DILITHIUM",
+        "MCEL-COV-DELTA-SPHINCSPLUS"
+      ],
+      "scope": "Public Boolean and sizing contracts, disposal and observed cleanup paths. The native interface has no worker cancellation contract.",
+      "open_gates": []
     },
     {
       "id": "SR-10",
@@ -322,7 +407,8 @@
       "decision": "not_applicable",
       "gates": [],
       "related_jobs": [],
-      "reason": "The public ledger API requires callers to serialize access to shared state."
+      "reason": "The public ledger API requires callers to serialize access to shared state.",
+      "open_gates": []
     },
     {
       "id": "SR-11",
@@ -331,9 +417,14 @@
       "gates": [],
       "related_jobs": [
         "MCEL-CONTRACT-SPHINCSPLUS",
-        "MCEL-CONTRACT-DILITHIUM"
+        "MCEL-CONTRACT-DILITHIUM",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS",
+        "MCEL-COV-DELTA-DILITHIUM",
+        "MCEL-COV-DELTA-SPHINCSPLUS"
       ],
-      "scope": "Public callback refusal and publication outcomes STORE-01 through STORE-04 only. Transport disconnect and socket timeout semantics do not apply."
+      "scope": "STORE, EX and COV-27 cover the named callback and short-read or capacity outcomes. No socket transport claim.",
+      "open_gates": []
     },
     {
       "id": "SR-12",
@@ -342,7 +433,11 @@
       "gates": [
         "analytical"
       ],
-      "related_jobs": []
+      "related_jobs": [],
+      "scope": "Historical screens and method controls supply no accepted integrated empirical or compiled-code decision.",
+      "open_gates": [
+        "analytical"
+      ]
     },
     {
       "id": "SR-13",
@@ -352,7 +447,14 @@
         "deployment",
         "measurement"
       ],
-      "related_jobs": []
+      "related_jobs": [
+        "MCEL-COV-DELTA-DILITHIUM",
+        "MCEL-COV-DELTA-SPHINCSPLUS"
+      ],
+      "scope": "Bounded observations of capacity, index and proof work do not close the outstanding public measurement obligation.",
+      "open_gates": [
+        "measurement"
+      ]
     },
     {
       "id": "SR-14",
@@ -365,16 +467,23 @@
         "MCEL-SAN-DILITHIUM",
         "MCEL-SAN-SPHINCSPLUS"
       ],
-      "scope": "Linux and Windows at the assessed source revision and macOS at the identified compatible revision."
+      "scope": "Public native Linux, Windows and macOS evidence only. The Linux x64 selection does not establish binary equivalence across platforms.",
+      "open_gates": []
     },
     {
       "id": "SR-15",
       "requirement": "Coding-standard conformity and authorized license notices",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "implementation"
       ],
-      "related_jobs": []
+      "related_jobs": [
+        "MCEL-INDEX-CLANG",
+        "MCEL-H04-QUALITY",
+        "MCEL-ANALYSIS-RECORDS"
+      ],
+      "scope": "The 15-file review covers 75 definitions and 65 declarations. Preserve the query limit documentation observation and exclude an enforced 10000-result cap.",
+      "open_gates": []
     },
     {
       "id": "AT-01",
@@ -394,9 +503,14 @@
         "MCEL-CONTRACT-DILITHIUM",
         "MCEL-SAN-DELTA-DILITHIUM",
         "MCEL-SAN-DELTA-SPHINCSPLUS",
-        "MCEL-SIZE-COMMON64"
+        "MCEL-SIZE-COMMON64",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS",
+        "MCEL-COV-DELTA-DILITHIUM",
+        "MCEL-COV-DELTA-SPHINCSPLUS"
       ],
-      "scope": "The executed lifecycle and boundary cases in both profiles and the four common 64-bit size assertions."
+      "scope": "Credited functional and boundary cases in both public profiles. No installed SDK consumer credit.",
+      "open_gates": []
     },
     {
       "id": "AT-02",
@@ -408,7 +522,13 @@
       ],
       "related_jobs": [
         "MCEL-DILITHIUM",
-        "MCEL-SPHINCSPLUS"
+        "MCEL-SPHINCSPLUS",
+        "MCEL-COV-DELTA-DILITHIUM",
+        "MCEL-COV-DELTA-SPHINCSPLUS"
+      ],
+      "scope": "Retain the exercised framing and capacity outcomes including COV-02, COV-03 and COV-19. Deterministic checks do not establish the fuzzing gate.",
+      "open_gates": [
+        "measurement"
       ]
     },
     {
@@ -420,7 +540,8 @@
         "MCEL-DILITHIUM",
         "MCEL-SPHINCSPLUS"
       ],
-      "scope": "Named checkpoint signature and authenticated payload rejection cases only. No universal credential or plaintext claim."
+      "scope": "Named checkpoint signature and authenticated payload rejection cases only. No universal credential or plaintext claim.",
+      "open_gates": []
     },
     {
       "id": "AT-04",
@@ -431,14 +552,17 @@
         "MCEL-DILITHIUM",
         "MCEL-SPHINCSPLUS",
         "MCEL-SUP-DILITHIUM",
-        "MCEL-SUP-SPHINCSPLUS"
+        "MCEL-SUP-SPHINCSPLUS",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS"
       ],
-      "scope": "The recorded audit, consistency and sequence-order cases. Broader claims require independent evidence."
+      "scope": "The recorded audit, consistency and sequence-order cases. Broader claims require independent evidence.",
+      "open_gates": []
     },
     {
       "id": "AT-05",
       "requirement": "Replay and duplicate records",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "deployment"
       ],
@@ -447,7 +571,9 @@
         "MCEL-SPHINCSPLUS",
         "MCEL-SUP-DILITHIUM",
         "MCEL-SUP-SPHINCSPLUS"
-      ]
+      ],
+      "scope": "Known-head and earlier audit endpoint decisions depend on retained trusted state.",
+      "open_gates": []
     },
     {
       "id": "AT-06",
@@ -458,7 +584,8 @@
         "MCEL-SUP-DILITHIUM",
         "MCEL-SUP-SPHINCSPLUS"
       ],
-      "scope": "Separate profile builds and canonical lengths. MCEL uses a fixed configuration."
+      "scope": "Separate profile builds and canonical lengths. MCEL uses a fixed configuration.",
+      "open_gates": []
     },
     {
       "id": "AT-07",
@@ -469,7 +596,8 @@
         "MCEL-WIRE-DILITHIUM",
         "MCEL-WIRE-SPHINCSPLUS"
       ],
-      "scope": "CTX-01 covers interleaved policy contexts and local decision isolation. No concurrent lifecycle or session protocol claim."
+      "scope": "CTX-01 covers interleaved policy contexts and local decision isolation. No concurrent lifecycle or session protocol claim.",
+      "open_gates": []
     },
     {
       "id": "AT-08",
@@ -477,7 +605,8 @@
       "decision": "not_applicable",
       "gates": [],
       "related_jobs": [],
-      "reason": "No ratchet. Review interrupted rotation under persistence and recovery."
+      "reason": "No ratchet. Review interrupted rotation under persistence and recovery.",
+      "open_gates": []
     },
     {
       "id": "AT-09",
@@ -488,14 +617,19 @@
         "MCEL-CONTRACT-SPHINCSPLUS",
         "MCEL-CONTRACT-DILITHIUM",
         "MCEL-SAN-DELTA-DILITHIUM",
-        "MCEL-SAN-DELTA-SPHINCSPLUS"
+        "MCEL-SAN-DELTA-SPHINCSPLUS",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS",
+        "MCEL-COV-DELTA-DILITHIUM",
+        "MCEL-COV-DELTA-SPHINCSPLUS"
       ],
-      "scope": "Named callback I/O outcomes only. Backend publication durability remains provider-specific."
+      "scope": "STORE, EX and COV-25 through COV-27 cover selected provider and publication outcomes only.",
+      "open_gates": []
     },
     {
       "id": "AT-10",
       "requirement": "Allocation, entropy, thread and transport failures",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "provider"
       ],
@@ -505,8 +639,14 @@
         "MCEL-SAN-DELTA-DILITHIUM",
         "MCEL-SAN-DELTA-SPHINCSPLUS",
         "MCEL-RESIDUAL-DILITHIUM",
-        "MCEL-RESIDUAL-SPHINCSPLUS"
-      ]
+        "MCEL-RESIDUAL-SPHINCSPLUS",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS",
+        "MCEL-COV-DELTA-DILITHIUM",
+        "MCEL-COV-DELTA-SPHINCSPLUS"
+      ],
+      "scope": "Allocation refusal, callback failure and configured key adapter refusal are credited only for observed paths. The public core creates no workers.",
+      "open_gates": []
     },
     {
       "id": "AT-11",
@@ -514,7 +654,8 @@
       "decision": "not_applicable",
       "gates": [],
       "related_jobs": [],
-      "reason": "The public interface exposes no worker creation or cancellation."
+      "reason": "The public interface exposes no worker creation or cancellation.",
+      "open_gates": []
     },
     {
       "id": "AT-12",
@@ -533,21 +674,27 @@
         "MCEL-SAN-DELTA-SPHINCSPLUS",
         "MCEL-RESIDUAL-DILITHIUM",
         "MCEL-RESIDUAL-SPHINCSPLUS"
+      ],
+      "scope": "Historical endurance observations remain separate from public stateful measurement acceptance.",
+      "open_gates": [
+        "measurement"
       ]
     },
     {
       "id": "AT-13",
       "requirement": "Credential import/export, persistence and rollback",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "deployment"
       ],
-      "related_jobs": []
+      "related_jobs": [],
+      "scope": "Trust provisioning and persistence policy are external. Only the public interface and observed reopen behaviour are credited.",
+      "open_gates": []
     },
     {
       "id": "AT-14",
       "requirement": "Counter exhaustion and restart",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "deployment",
         "formal"
@@ -557,7 +704,9 @@
         "MCEL-SPHINCSPLUS",
         "MCEL-RESIDUAL-DILITHIUM",
         "MCEL-RESIDUAL-SPHINCSPLUS"
-      ]
+      ],
+      "scope": "Selected counter and sequence limits retain their bounded scope. Host nonce management and restart safety remain external.",
+      "open_gates": []
     },
     {
       "id": "AT-15",
@@ -569,9 +718,12 @@
       "related_jobs": [
         "MCEL-DILITHIUM",
         "MCEL-WIRE-DILITHIUM",
-        "MCEL-WIRE-SPHINCSPLUS"
+        "MCEL-WIRE-SPHINCSPLUS",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS"
       ],
-      "scope": "Nine Appendix A commitments and four independent wire encodings. Cross-implementation exchange remains outside the accepted scope."
+      "scope": "Nine reference outputs and separate offline producer and verifier processes support the fixed-profile contract. Both processes use the same implementation.",
+      "open_gates": []
     },
     {
       "id": "FP-01",
@@ -581,7 +733,8 @@
       "related_jobs": [
         "MCEL-CHECKPOINT"
       ],
-      "scope": "honest_chain requires both successor acceptances with no disclosure."
+      "scope": "honest_chain requires both successor acceptances with no disclosure.",
+      "open_gates": []
     },
     {
       "id": "FP-02",
@@ -591,7 +744,8 @@
       "related_jobs": [
         "MCEL-CHECKPOINT"
       ],
-      "scope": "Checkpoint origin is relative to a provisioned signing key."
+      "scope": "Checkpoint origin is relative to a provisioned signing key.",
+      "open_gates": []
     },
     {
       "id": "FP-03",
@@ -599,7 +753,8 @@
       "decision": "not_applicable",
       "gates": [],
       "related_jobs": [],
-      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07."
+      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07.",
+      "open_gates": []
     },
     {
       "id": "FP-04",
@@ -607,7 +762,8 @@
       "decision": "not_applicable",
       "gates": [],
       "related_jobs": [],
-      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07."
+      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07.",
+      "open_gates": []
     },
     {
       "id": "FP-05",
@@ -615,7 +771,8 @@
       "decision": "not_applicable",
       "gates": [],
       "related_jobs": [],
-      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07."
+      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07.",
+      "open_gates": []
     },
     {
       "id": "FP-06",
@@ -625,7 +782,8 @@
       "related_jobs": [
         "MCEL-CHECKPOINT"
       ],
-      "scope": "predecessor and single_consumption conditional on linear state."
+      "scope": "predecessor and single_consumption conditional on linear state.",
+      "open_gates": []
     },
     {
       "id": "FP-07",
@@ -635,7 +793,8 @@
       "related_jobs": [
         "MCEL-CHECKPOINT"
       ],
-      "scope": "origin under ideal signatures and disclosure exception."
+      "scope": "origin under ideal signatures and disclosure exception.",
+      "open_gates": []
     },
     {
       "id": "FP-08",
@@ -643,7 +802,8 @@
       "decision": "not_applicable",
       "gates": [],
       "related_jobs": [],
-      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07."
+      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07.",
+      "open_gates": []
     },
     {
       "id": "FP-09",
@@ -651,7 +811,8 @@
       "decision": "not_applicable",
       "gates": [],
       "related_jobs": [],
-      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07."
+      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07.",
+      "open_gates": []
     },
     {
       "id": "FP-10",
@@ -659,7 +820,8 @@
       "decision": "not_applicable",
       "gates": [],
       "related_jobs": [],
-      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07."
+      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07.",
+      "open_gates": []
     },
     {
       "id": "FP-11",
@@ -667,7 +829,8 @@
       "decision": "not_applicable",
       "gates": [],
       "related_jobs": [],
-      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07."
+      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07.",
+      "open_gates": []
     },
     {
       "id": "FP-12",
@@ -675,7 +838,8 @@
       "decision": "not_applicable",
       "gates": [],
       "related_jobs": [],
-      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07."
+      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07.",
+      "open_gates": []
     },
     {
       "id": "FP-13",
@@ -686,7 +850,8 @@
         "MCEL-DILITHIUM",
         "MCEL-CHECKPOINT"
       ],
-      "scope": "The model assumes commitment binding. Appendix A checks the nine encodings and the model verifies predecessor order."
+      "scope": "The model assumes commitment binding. Appendix A checks the nine encodings and the model verifies predecessor order.",
+      "open_gates": []
     },
     {
       "id": "FP-14",
@@ -694,7 +859,8 @@
       "decision": "not_applicable",
       "gates": [],
       "related_jobs": [],
-      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07."
+      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07.",
+      "open_gates": []
     },
     {
       "id": "FP-15",
@@ -702,27 +868,35 @@
       "decision": "not_applicable",
       "gates": [],
       "related_jobs": [],
-      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07."
+      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07.",
+      "open_gates": []
     },
     {
       "id": "FP-16",
       "requirement": "State synchronization and transition safety",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "formal"
       ],
       "related_jobs": [
-        "MCEL-CHECKPOINT"
-      ]
+        "MCEL-CHECKPOINT",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS",
+        "MCEL-LEDGER-COMMON64"
+      ],
+      "scope": "The modeled cursor consumes successive predecessors in one linear history only.",
+      "open_gates": []
     },
     {
       "id": "FP-17",
       "requirement": "Downgrade/profile confusion resistance",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "formal"
       ],
-      "related_jobs": []
+      "related_jobs": [],
+      "scope": "Profile choice is fixed at build time. Distinct configured lengths support separation. There is no negotiated downgrade theorem.",
+      "open_gates": []
     },
     {
       "id": "FP-18",
@@ -730,28 +904,33 @@
       "decision": "not_applicable",
       "gates": [],
       "related_jobs": [],
-      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07."
+      "reason": "No negotiated peer session, session key, directional ratchet or corresponding compromise-recovery claim. Ledger separation remains in AT-07.",
+      "open_gates": []
     },
     {
       "id": "FP-19",
       "requirement": "Credential compromise boundaries",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "formal"
       ],
       "related_jobs": [
         "MCEL-CHECKPOINT"
-      ]
+      ],
+      "scope": "Origin is conditional on the earlier disclosure exception. No post-compromise recovery result.",
+      "open_gates": []
     },
     {
       "id": "FP-20",
       "requirement": "Key/nonce reuse prevention",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "deployment",
         "formal"
       ],
-      "related_jobs": []
+      "related_jobs": [],
+      "scope": "The published contract requires caller-managed uniqueness. No theorem or runtime claim about a nonce allocator or restart persistence.",
+      "open_gates": []
     }
   ],
   "disciplines": [
@@ -761,45 +940,60 @@
       "gates": [
         "deployment",
         "formal"
-      ]
+      ],
+      "scope": "Conditional offline ledger claims only, with the stated host responsibilities.",
+      "open_gates": []
     },
     {
       "name": "Source security",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "implementation",
         "static"
-      ]
+      ],
+      "scope": "Completed public contract review at the recorded source scope. SR-12 retains its own analytical obligation.",
+      "open_gates": []
     },
     {
       "name": "Native/adversarial",
       "decision": "scoped_accepted",
       "gates": [
-        "measurement",
         "provider"
-      ]
+      ],
+      "scope": "93 functional groups per public profile. Fuzzing has its own acceptance decision.",
+      "open_gates": []
     },
     {
       "name": "Memory/UB/leaks",
       "decision": "scoped_accepted",
-      "gates": []
+      "gates": [],
+      "scope": "ASan and UBSan with leak detection in both instrumented profiles. No sanitizer diagnostics in the credited runs.",
+      "open_gates": []
     },
     {
       "name": "Concurrency",
       "decision": "not_applicable",
-      "gates": []
+      "gates": [],
+      "scope": "The caller serializes access to shared mutable ledger state.",
+      "open_gates": []
     },
     {
       "name": "Static analysis",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "static"
-      ]
+      ],
+      "scope": "Six original CodeQL inventories with 58 rules and zero results each, reviewed index report and scoped H-04 control. No new scan credited.",
+      "open_gates": []
     },
     {
       "name": "Coverage",
       "decision": "blocked",
       "gates": [
+        "coverage"
+      ],
+      "scope": "75/75 functions, 2549/2613 lines and 927/1270 branch outcomes per profile. The branch target remains unmet.",
+      "open_gates": [
         "coverage"
       ]
     },
@@ -808,6 +1002,10 @@
       "decision": "blocked",
       "gates": [
         "measurement"
+      ],
+      "scope": "Historical mixed-harness records and H-06 control only. No accepted predeclared public campaign record.",
+      "open_gates": [
+        "measurement"
       ]
     },
     {
@@ -815,19 +1013,27 @@
       "decision": "scoped_accepted",
       "gates": [
         "provider"
-      ]
+      ],
+      "scope": "Observed allocation, storage, key-adapter and cleanup contracts only.",
+      "open_gates": []
     },
     {
       "name": "Bounded verification",
       "decision": "scoped_accepted",
       "gates": [
         "bounded"
-      ]
+      ],
+      "scope": "Seven named common x64 product assertions. Model guards and generated conditions add no product claims.",
+      "open_gates": []
     },
     {
       "name": "Empirical timing",
       "decision": "blocked",
       "gates": [
+        "analytical"
+      ],
+      "scope": "The historical screen and H-08 retain their original scope. No current integrated verdict.",
+      "open_gates": [
         "analytical"
       ]
     },
@@ -835,6 +1041,10 @@
       "name": "Binary leakage",
       "decision": "blocked",
       "gates": [
+        "analytical"
+      ],
+      "scope": "Historical listings and H-09 retain their original scope. Integrated binary and optimized-code correspondence remains open.",
+      "open_gates": [
         "analytical"
       ]
     },
@@ -844,39 +1054,60 @@
       "gates": [
         "formal",
         "deployment"
-      ]
+      ],
+      "scope": "Four original Tamarin verdicts, including the reachable honest trace. Retain linear state and disclosure assumptions.",
+      "open_gates": []
     },
     {
       "name": "Platform and interoperability",
       "decision": "scoped_accepted",
       "gates": [
         "interoperability"
-      ]
+      ],
+      "scope": "Native platform evidence, independent byte fixtures and offline exchange under the same implementation.",
+      "open_gates": []
     },
     {
       "name": "SDK extension",
       "decision": "not_applicable",
-      "gates": []
+      "gates": [],
+      "scope": "Commercial interfaces have a separate qualification process.",
+      "open_gates": []
     },
     {
       "name": "QSC primitives",
       "decision": "scoped_accepted",
       "gates": [
         "dependency"
-      ]
+      ],
+      "scope": "Originating component and profile limits remain binding. No new primitive qualification.",
+      "open_gates": []
     }
   ],
   "full_acceptance_requirements": {
-    "coverage": "Meet 95% line and 90% branch coverage for each profile or approve evidence for individual infeasible paths. No exclusions applied.",
-    "static": "Reconcile the CodeQL alert inventory, the Clang analysis for the index source and the H-04 control. Six completed uploads establish no alert count.",
-    "measurement": "Complete H-06 reproducer evidence and reconcile retained fuzzing results with a budget specified before execution.",
-    "implementation": "Complete the remaining source review of coding conformance, inputs, state transitions, ownership and cleanup.",
-    "provider": "Verify failure propagation through the selected acquisition provider. KEY-01 establishes caller cleanup for a substituted refusal.",
-    "bounded": "Resolve state, ownership and conversion obligations beyond the four 64-bit size formulas.",
-    "analytical": "Resolve the applicable product timing and binary leakage requirements under H-08 and H-09. Tool controls carry no product verdict.",
-    "deployment": "Establish head custody, witness trust, revocation, capacity, restart recovery and per-key nonce responsibility for deployed systems.",
-    "formal": "Resolve the additional state, profile, compromise and nonce objectives or approve the limits of the checkpoint model.",
-    "dependency": "Establish source and build correspondence for any wider dependency claims, including ARM configurations.",
-    "interoperability": "Decide whether the offline fixtures meet the independent endpoint requirement or supply independent endpoint evidence."
+    "coverage": "Each profile meets the 95% line target. Cover 216 more branch outcomes per profile to reach 90% at the measured denominator, or document and approve individual exclusions and meet the target on the revised denominator. No exclusions apply.",
+    "static": "Six CodeQL analyses reported zero results under 58 rules each. Clang reported zero index diagnostics. The two index expansions matched. The H-04 control detected the intended rule.",
+    "measurement": "Supply public parser and applicable stateful fuzzing records for the assessed builds, including the corpus, execution logs, completion of the predeclared budgets, coverage and reviewed outcomes.",
+    "implementation": "The public review covers 15 source and header files, 75 definitions and 65 declarations. Query limits follow the caller setting. Zero permits unlimited results.",
+    "provider": "KEY-01 demonstrates caller cleanup. KEY-02 demonstrates the selected adapter reporting acquisition refusal to its caller.",
+    "bounded": "Four size checks and three ledger contracts hold for the common x64 expansions under the stated model assumptions.",
+    "analytical": "Establish integrated empirical timing and binary results for the assessed builds with optimized-code review, or obtain a justified equivalent disposition from the appropriate authority. Both decisions remain open.",
+    "deployment": "The host provisions keys, manages revocation, maintains trusted heads and witnesses, enforces capacity limits, serializes access, recovers durable state and maintains nonce uniqueness per key.",
+    "formal": "Four checkpoint lemmas apply to a linear history with a fixed signer and an explicit disclosure exception. Recovery, rotation and nonce policy lie outside the model.",
+    "dependency": "The eight QSC component records retain their original scope. The native platform records identify the pinned build. Source comparisons apply to the stated Linux x64 configuration.",
+    "interoperability": "Independent byte fixtures and separate producer and verifier processes establish offline exchange in each fixed profile using the same implementation."
+  },
+  "requirement_decisions": {
+    "coverage": "blocked",
+    "static": "scoped_accepted",
+    "measurement": "blocked",
+    "implementation": "scoped_accepted",
+    "provider": "scoped_accepted",
+    "bounded": "scoped_accepted",
+    "analytical": "blocked",
+    "deployment": "scoped_accepted",
+    "formal": "scoped_accepted",
+    "dependency": "scoped_accepted",
+    "interoperability": "scoped_accepted"
   }
 }

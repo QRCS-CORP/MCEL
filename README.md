@@ -144,11 +144,11 @@ CTest invokes the native regression application noninteractively. It prints a de
 
 ## Platforms and qualification
 
-The [public assurance report](Assurance/README.md) records 59 functional groups for each signature profile. AddressSanitizer and UndefinedBehaviorSanitizer covered all 59 groups in each profile with leak detection enabled. The assessment also includes nine commitment vectors, four checkpoint model lemmas and four bounded size assertions.
+The [public assurance report](Assurance/README.md) documents **93 functional groups in each of two signature profiles**, DILITHIUM and SPHINCSPLUS. All 93 passed under AddressSanitizer and UndefinedBehaviorSanitizer with leak detection enabled in each profile. The evidence also covers nine reference outputs, four symbolic lemmas and seven bounded assertions.
 
-The [native platform records](Assurance/Results/platforms.json) cover Linux x64 and Windows x64 at MCEL `25d5849` and macOS at `27adee8`. Each configuration passed all 33 native groups in both profiles. These groups form part of the 59 reported above.
+The [platform records](Assurance/Results/platforms.json) cover all 33 native groups in both profiles on Linux x64 and Windows x64 at MCEL `25d5849` and macOS ARM64 at `27adee8`. These groups count once within the 93.
 
-QRCS accepted the [documented public results](Assurance/index.json) on 26 December 2026 under QRCS-PSAAS-1.1. The report identifies the [requirements for full acceptance](Assurance/dispositions.json). Commercial SDK qualification is separate.
+On 27 December 2026 the QRCS campaign owner [accepted the public reference results](Assurance/index.json) under QRCS-PSAAS-1.1. [Three requirements](Assurance/README.md#requirements-for-full-qualification) remain open for full qualification. Commercial SDK qualification is separate.
 
 ## License and commercial integration
 

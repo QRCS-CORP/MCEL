@@ -13,12 +13,16 @@ Each artifact number opens the original result text and its SHA-256 digest. The 
 | Instrumented native and supplemental groups | 37 | [17893039515](Evidence/17893039515.json) | [17893009658](Evidence/17893009658.json) | [Workflow](https://github.com/QRCS-CORP/MCEL/blob/ca37ca3473ea478dd797ed389cba9285511584f6/.github/workflows/mcel-runtime.yml) |
 | Instrumented wire and contract groups | 14 | [17943022431](Evidence/17943022431.json) | [17942503706](Evidence/17942503706.json) | [Workflow](https://github.com/QRCS-CORP/MCEL/blob/3948818f63532a4039d679551caf5875b2af40fe/.github/workflows/mcel-sanitizers.yml) |
 | Instrumented allocation, limit and provider checks | 8 | [17952983315](Evidence/17952983315.json) | [17953625582](Evidence/17953625582.json) | [Workflow](https://github.com/QRCS-CORP/MCEL/blob/084f7c7a672f1f3f594ba4fb3fdfacaa23d095d9/.github/workflows/mcel-residual.yml) |
+| Instrumented offline exchange and API checks | 7 | [17955409300](Evidence/17955409300.json) | [17956805396](Evidence/17956805396.json) | [Workflow](https://github.com/QRCS-CORP/MCEL/blob/355b56e549990439fda6c1f315f0cdc8a7c98041/.github/workflows/mcel-public-qualification.yml) |
+| Instrumented coverage checks | 27 | [17994268812](Evidence/17994268812.json) | [17994741975](Evidence/17994741975.json) | [Workflow](https://github.com/QRCS-CORP/MCEL/blob/1f385c52ed01d4078fabfc8eef84e24747005b0d/.github/workflows/mcel-coverage-delta.yml) |
 
-The first four rows cover 51 distinct groups. The two sanitizer rows cover those same groups in sets of 37 and 14. The last row adds eight groups executed directly under instrumentation. For each profile the union contains 59 groups. The two profiles account for 118 group executions under instrumentation.
+The first four rows identify 51 groups. The instrumented sets of 37 and 14 cover those same groups. The remaining sets add eight, seven and 27 distinct groups. That gives 93 groups per profile and 186 observations across both profiles. Each profile uses the same 93 group names.
 
 The native DILITHIUM record also contains the independent Appendix A comparison. Its nine outputs cover plaintext, ciphertext, one record, two Merkle roots, a block, two checkpoints and an anchor. The four wire checks compare record, block, checkpoint and anchor bytes. The two CTX checks cover independent policy histories and payload rules.
 
 The contract records separate callback outcomes, pagination and proof handling. ALLOC-01 through ALLOC-06 exercise recovery and ordering after allocation refusal. POLICY-01 checks the final successor and cursor exhaustion. KEY-01 checks native key-buffer cleanup when the substitute provider refuses a request.
+
+EX-01 through EX-04 cover the producer and verifier processes. KEY-02 checks the selected adapter’s refusal status. LABEL-01 checks the borrowed domain name and PAGE-04 checks reverse scanning and disposal. The COV-01 through COV-27 records include each case description and the observed result.
 
 ## Coverage by translation unit
 
@@ -26,25 +30,31 @@ The final LLVM exports agree for both profiles. Each fraction is covered over me
 
 | Source | Functions | Lines | Branch outcomes |
 |---|---:|---:|---:|
-| anchor.c | 4/4 | 150/150 | 41/70 |
-| domain.c | 2/2 | 21/25 | 6/10 |
-| index.c | 11/11 | 367/376 | 114/160 |
-| mcel.c | 35/35 | 998/1072 | 351/590 |
-| merkle.c | 7/7 | 257/285 | 70/114 |
-| proof.c | 8/8 | 351/385 | 117/172 |
-| query.c | 8/8 | 305/320 | 124/154 |
-| **Total** | **75/75** | **2,449/2,613** | **823/1,270** |
+| anchor.c | 4/4 | 150/150 | 55/70 |
+| domain.c | 2/2 | 25/25 | 9/10 |
+| index.c | 11/11 | 372/376 | 121/160 |
+| mcel.c | 35/35 | 1,055/1,072 | 385/590 |
+| merkle.c | 7/7 | 272/285 | 83/114 |
+| proof.c | 8/8 | 366/385 | 142/172 |
+| query.c | 8/8 | 309/320 | 132/154 |
+| **Total** | **75/75** | **2,549/2,613** | **927/1,270** |
 
-The final two records in the runtime table contain the cumulative reports for their respective profiles. Each profile merges its earlier counters with the eight additional checks. Use [coverage.json](coverage.json) for the target calculation. Adding counts from successive exports would count covered paths more than once.
+Each final record contains cumulative LLVM measurements for one profile. The exchange job merged its counters with the allocation and provider record. The coverage job then merged the exchange counters with the 27 API checks. Follow `prior_coverage_artifact` in [jobs.json](jobs.json) to trace each merge. Use the final totals in [coverage.json](coverage.json) for the target calculation. Adding successive reports would double count paths.
 
 ## Common evidence
 
 | Method | Result | Reproduction source |
 |---|---|---|
 | Tamarin 1.10.0 with Maude 3.1 | [Solver output](Evidence/17872706069.json) | [Checkpoint model](../Formal/MCEL.spthy) and [workflow](https://github.com/QRCS-CORP/MCEL/blob/591839a8ba4b7a4a939b303a30283789f2fe69a3/.github/workflows/mcel-assurance.yml) |
-| CBMC 6.6.0 | [Assertion verdicts](Evidence/17952669947.json) | [64-bit job](https://github.com/QRCS-CORP/MCEL/blob/084f7c7a672f1f3f594ba4fb3fdfacaa23d095d9/.github/workflows/mcel-residual.yml) |
+| CBMC 6.6.0 | [Size assertions](Evidence/17952669947.json) | [Size workflow](https://github.com/QRCS-CORP/MCEL/blob/084f7c7a672f1f3f594ba4fb3fdfacaa23d095d9/.github/workflows/mcel-residual.yml) |
+| CBMC 6.6.0 | [Ledger assertions](Evidence/17956815243.json) | [Ledger workflow](https://github.com/QRCS-CORP/MCEL/blob/355b56e549990439fda6c1f315f0cdc8a7c98041/.github/workflows/mcel-public-qualification.yml) |
+| Clang 18.1.3 | [Index diagnostics and translation unit hashes](Evidence/17956740678.json) | [Index workflow](https://github.com/QRCS-CORP/MCEL/blob/355b56e549990439fda6c1f315f0cdc8a7c98041/.github/workflows/mcel-public-qualification.yml) |
 
-CBMC used a 64-bit target, an unwind bound of two and unwinding assertions. SIZE-01 covers the block length, SIZE-02 the rotation payload, SIZE-03 the proof path and SIZE-04 the anchor reference. The common release formulas count once across the two profiles.
+Both CBMC jobs used a 64-bit target, an unwind bound of two and unwinding assertions. SIZE-01 through SIZE-04 cover block, rotation payload, proof path and anchor reference lengths. ORDER-01 checks immediate ordering, COUNT-01 checks the witness length conversion and OWN-01 checks query disposal. The three MODEL guards check the assumptions used by the ledger harness. Only the seven named product assertions count toward the result.
+
+## Supporting records
+
+The [CodeQL inventory](Evidence/17956291380.json) preserves the six analyses from the [original run](https://github.com/QRCS-CORP/MCEL/actions/runs/51436235565). The [H-04 control](Evidence/17955389385.json) detected the intended unused variable in a synthetic fixture. These [two supporting jobs](https://github.com/QRCS-CORP/MCEL/blob/355b56e549990439fda6c1f315f0cdc8a7c98041/.github/workflows/mcel-public-qualification.yml) contribute no functional groups or additional product scans.
 
 ## Platform provenance
 
