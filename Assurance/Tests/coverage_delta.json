@@ -1,0 +1,304 @@
+{
+  "COV-01": {
+    "function": "delta_anchor_views_test",
+    "expected": "selective anchor lengths and validation without borrowed outputs",
+    "targets": {
+      "anchor.c": [
+        "271:11F",
+        "276:11F",
+        "281:11F",
+        "286:11F",
+        "291:11F",
+        "296:11F"
+      ]
+    }
+  },
+  "COV-02": {
+    "function": "delta_anchor_capacity_test",
+    "expected": "anchor capacity and reserved field status",
+    "targets": {
+      "anchor.c": [
+        "140:20F",
+        "143:8F"
+      ]
+    }
+  },
+  "COV-03": {
+    "function": "delta_anchor_fields_test",
+    "expected": "anchor header length, version, reserved byte and nonempty field rules",
+    "targets": {
+      "anchor.c": [
+        "236:7F",
+        "254:8F",
+        "254:57F",
+        "254:72F",
+        "254:88F"
+      ]
+    }
+  },
+  "COV-04": {
+    "function": "delta_anchor_storage_test",
+    "expected": "anchor workspace refusal propagation",
+    "targets": {
+      "anchor.c": [
+        "97:7F"
+      ]
+    }
+  },
+  "COV-05": {
+    "function": "delta_domain_bounds_test",
+    "expected": "domain upper bound fallback and sentinel status",
+    "targets": {
+      "domain.c": [
+        "83:21F",
+        "113:24F"
+      ],
+      "merkle.c": [
+        "404:24F",
+        "404:53F"
+      ]
+    }
+  },
+  "COV-06": {
+    "function": "delta_index_lengths_test",
+    "expected": "distinct prefix keys in the same primary bucket and exact position ownership",
+    "targets": {
+      "index.c": [
+        "112:38F",
+        "299:10F",
+        "410:10F"
+      ]
+    }
+  },
+  "COV-07": {
+    "function": "delta_index_resize_test",
+    "expected": "preservation of the existing entry on resize refusal",
+    "targets": {
+      "index.c": [
+        "284:47T",
+        "141:7F"
+      ]
+    }
+  },
+  "COV-08": {
+    "function": "delta_filter_fallback_test",
+    "expected": "flag-only fallback and unlimited reverse scan with an optional index",
+    "targets": {
+      "query.c": [
+        "150:30F",
+        "150:60T",
+        "150:60F",
+        "326:12T"
+      ]
+    }
+  },
+  "COV-09": {
+    "function": "delta_query_window_test",
+    "expected": "indexed positions restricted to the supplied record window",
+    "targets": {
+      "query.c": [
+        "211:11F"
+      ]
+    }
+  },
+  "COV-10": {
+    "function": "delta_initial_policy_test",
+    "expected": "first record and checkpoint policy with unknown history",
+    "targets": {
+      "mcel.c": [
+        "1654:80F",
+        "1660:81F",
+        "1675:80F",
+        "1681:81F",
+        "1687:77F",
+        "1675:41F"
+      ]
+    }
+  },
+  "COV-11": {
+    "function": "delta_type_mask_test",
+    "expected": "record type outside the configured policy mask width",
+    "targets": {
+      "mcel.c": [
+        "79:6F"
+      ]
+    }
+  },
+  "COV-12": {
+    "function": "delta_encoder_capacity_test",
+    "expected": "block and checkpoint serialization capacity status",
+    "targets": {
+      "mcel.c": [
+        "157:20F",
+        "428:20F"
+      ]
+    }
+  },
+  "COV-13": {
+    "function": "delta_rotation_capacity_test",
+    "expected": "rotation record capacity before header publication",
+    "targets": {
+      "mcel.c": [
+        "1005:20F"
+      ]
+    }
+  },
+  "COV-14": {
+    "function": "delta_tree_sizes_test",
+    "expected": "unrepresentable byte count and over-depth size requests on x64",
+    "targets": {
+      "merkle.c": [
+        "80:6F",
+        "140:7F"
+      ],
+      "proof.c": [
+        "619:6F"
+      ]
+    }
+  },
+  "COV-15": {
+    "function": "delta_tree_capacity_test",
+    "expected": "membership and consistency buffer capacity status",
+    "targets": {
+      "merkle.c": [
+        "179:20F",
+        "447:20F"
+      ],
+      "mcel.c": [
+        "805:7F"
+      ]
+    }
+  },
+  "COV-16": {
+    "function": "delta_empty_tree_test",
+    "expected": "empty tree result under the documented node domain",
+    "targets": {
+      "merkle.c": [
+        "302:7F"
+      ]
+    }
+  },
+  "COV-17": {
+    "function": "delta_root_workspace_test",
+    "expected": "root workspace refusal at both allocation levels",
+    "targets": {
+      "merkle.c": [
+        "311:9F",
+        "322:11F",
+        "368:10F"
+      ]
+    }
+  },
+  "COV-18": {
+    "function": "delta_member_workspace_test",
+    "expected": "membership workspace refusal before and after leaf copy",
+    "targets": {
+      "merkle.c": [
+        "194:8F",
+        "225:10T",
+        "267:9F"
+      ]
+    }
+  },
+  "COV-19": {
+    "function": "delta_proof_framing_test",
+    "expected": "proof header extent, version, position and count consistency",
+    "targets": {
+      "proof.c": [
+        "503:40F",
+        "523:7F",
+        "523:47F",
+        "541:8F",
+        "542:8F",
+        "546:13F",
+        "547:13F"
+      ]
+    }
+  },
+  "COV-20": {
+    "function": "delta_proof_arrays_test",
+    "expected": "proof path table and direction allocation cleanup",
+    "targets": {
+      "proof.c": [
+        "153:28F",
+        "153:57F",
+        "294:8T",
+        "641:9F"
+      ]
+    }
+  },
+  "COV-21": {
+    "function": "delta_proof_levels_test",
+    "expected": "proof level table and level count allocation cleanup",
+    "targets": {
+      "proof.c": [
+        "160:10F",
+        "160:32F",
+        "282:10F",
+        "287:10F"
+      ]
+    }
+  },
+  "COV-22": {
+    "function": "delta_proof_nodes_test",
+    "expected": "proof leaf, parent and sibling allocation cleanup",
+    "targets": {
+      "proof.c": [
+        "169:11F",
+        "190:13T",
+        "206:13T",
+        "275:12F"
+      ]
+    }
+  },
+  "COV-23": {
+    "function": "delta_proof_read_test",
+    "expected": "deserialized path ownership at each allocation boundary",
+    "targets": {
+      "proof.c": [
+        "554:9F",
+        "554:38F",
+        "566:11T",
+        "576:10F"
+      ]
+    }
+  },
+  "COV-24": {
+    "function": "delta_index_rebuild_test",
+    "expected": "temporary verification storage versus in-place rebuild refusal",
+    "targets": {
+      "index.c": [
+        "634:7F",
+        "463:7F"
+      ]
+    }
+  },
+  "COV-25": {
+    "function": "delta_record_workspace_test",
+    "expected": "record workspace refusal before append",
+    "targets": {
+      "mcel.c": [
+        "1104:11F"
+      ]
+    }
+  },
+  "COV-26": {
+    "function": "delta_block_workspace_test",
+    "expected": "block capacity and workspace refusal before append",
+    "targets": {
+      "mcel.c": [
+        "1298:23F",
+        "1303:9F"
+      ]
+    }
+  },
+  "COV-27": {
+    "function": "delta_head_capacity_test",
+    "expected": "stored head size checked before any read",
+    "targets": {
+      "mcel.c": [
+        "1201:12F"
+      ]
+    }
+  }
+}
