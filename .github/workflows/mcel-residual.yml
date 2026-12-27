@@ -54,7 +54,7 @@ jobs:
           test "$(git -C dependency rev-parse HEAD)" = "$QSC_REF"
           test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
           printf '%s\n' "$GITHUB_SHA" "$MCEL_REF" "$QSC_REF" "$PROFILE" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RUNNER_ARCH" > evidence/identity.txt
-          sha256sum harness/Assurance/Tests/residual_test.c core/Source/MCEL/*.[ch] > evidence/inputs.sha256
+          sha256sum harness/Assurance/Tests/residual_test.c harness/Assurance/Tests/provider_status.c core/Source/MCEL/*.[ch] > evidence/inputs.sha256
           test "$RUNNER_ARCH" = X64
           printf '%s\n' "$ASAN_OPTIONS" "$UBSAN_OPTIONS" > evidence/options.txt
           clang-18 --version | tee evidence/clang.txt
@@ -98,19 +98,24 @@ jobs:
         run: |
           set -euo pipefail
           clang-18 -std=gnu11 -O3 -DNDEBUG -DMCEL_CONFIG_"$PROFILE" -Wall -Wextra -Wpedantic -Werror -Icore/Source/MCEL -Idependency/Source/QSC harness/Assurance/Tests/residual_test.c build/lib/libmcel.a build/lib/libqsc.a -fprofile-instr-generate -fcoverage-mapping -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -Wl,--wrap=qsc_memutils_malloc -pthread -lm -o build/bin/residual
+          clang-18 -std=gnu11 -O3 -DNDEBUG -DMCEL_CONFIG_"$PROFILE" -Wall -Wextra -Wpedantic -Werror -Icore/Source/MCEL -Idependency/Source/QSC harness/Assurance/Tests/provider_status.c build/lib/libmcel.a build/lib/libqsc.a -fprofile-instr-generate -fcoverage-mapping -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -Wl,--wrap=qsc_dilithium_generate_keypair -Wl,--wrap=qsc_sphincsplus_generate_keypair -pthread -lm -o build/bin/provider_status
           LLVM_PROFILE_FILE="$PWD/profiles/new.profraw" timeout 600 build/bin/residual 2>&1 | tee evidence/residual.log
+          LLVM_PROFILE_FILE="$PWD/profiles/provider.profraw" timeout 120 build/bin/provider_status 2>&1 | tee evidence/provider_status.log
+          grep -Fx '[PASS] KEY-01 native key buffer cleanup on provider refusal' evidence/provider_status.log
+          grep -Fx '1 of 1 provider checks passed' evidence/provider_status.log
           grep -Fx '7 of 7 residual checks passed' evidence/residual.log
           test "$(grep -Fc '[PASS] ' evidence/residual.log)" -eq 7
           grep '^\[PASS\] ' evidence/residual.log | cut -d' ' -f2 > evidence/groups.txt
-          test "$(paste -sd, evidence/groups.txt)" = ALLOC-01,ALLOC-02,ALLOC-03,ALLOC-04,ALLOC-05,ALLOC-06,POLICY-01
-          if grep -E 'Sanitizer|runtime error:|DEADLYSIGNAL|\[FAIL\]' evidence/residual.log; then exit 1; fi
+          grep '^\[PASS\] ' evidence/provider_status.log | cut -d' ' -f2 >> evidence/groups.txt
+          test "$(paste -sd, evidence/groups.txt)" = ALLOC-01,ALLOC-02,ALLOC-03,ALLOC-04,ALLOC-05,ALLOC-06,POLICY-01,KEY-01
+          if grep -E 'Sanitizer|runtime error:|DEADLYSIGNAL|\[FAIL\]' evidence/residual.log evidence/provider_status.log; then exit 1; fi
       - name: Confirm counter compatibility and export merged results
         shell: bash
         run: |
           set -euo pipefail
           files=("$PWD"/core/Source/MCEL/*.c)
           llvm-cov-18 export build/bin/mcel_test -instr-profile=base/merged.profdata "${files[@]}" > evidence/replay.json
-          llvm-profdata-18 merge -sparse profiles/new.profraw -o evidence/new.profdata
+          llvm-profdata-18 merge -sparse profiles/new.profraw profiles/provider.profraw -o evidence/new.profdata
           llvm-profdata-18 merge -sparse base/merged.profdata evidence/new.profdata -o evidence/merged.profdata
           llvm-cov-18 export build/bin/mcel_test -instr-profile=evidence/merged.profdata "${files[@]}" > evidence/coverage.json
           llvm-cov-18 report build/bin/mcel_test -instr-profile=evidence/merged.profdata "${files[@]}" | tee evidence/coverage.txt
