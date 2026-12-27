@@ -1,0 +1,545 @@
+name: MCEL public evidence completion
+on:
+  push:
+    branches: [assurance/mcel-public-qualify]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  ledger:
+    if: github.repository == 'QRCS-CORP/MCEL'
+    name: Offline exchange / ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [DILITHIUM, SPHINCSPLUS]
+    env:
+      ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+      PROFILE: ${{ matrix.profile }}
+      MCEL_REF: 25d58490e01eea27dbe380d96f9de356f773fb08
+      QSC_REF: 9f152147ba5cec62b443753dad9df3e1886da880
+    steps:
+      - name: Read campaign fixture
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          path: harness
+          sparse-checkout: Assurance/Tests
+      - name: Read pinned ledger
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ env.MCEL_REF }}
+          persist-credentials: false
+          path: core
+      - name: Read pinned public dependency
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: QRCS-CORP/QSC
+          ref: ${{ env.QSC_REF }}
+          persist-credentials: false
+          path: dependency
+          sparse-checkout: Source/QSC
+      - name: Build coverage mapping without running the native suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence profiles
+          exec > >(tee evidence/build.log) 2>&1
+          test "$(git -C core rev-parse HEAD)" = "$MCEL_REF"
+          test "$(git -C dependency rev-parse HEAD)" = "$QSC_REF"
+          test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
+          printf '%s\n' "$GITHUB_SHA" "$MCEL_REF" "$QSC_REF" "$PROFILE" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RUNNER_ARCH" > evidence/identity.txt
+          sha256sum harness/Assurance/Tests/head_exchange.c core/Source/MCEL/*.[ch] > evidence/inputs.sha256
+          test "$RUNNER_ARCH" = X64
+          printf '%s\n' "$ASAN_OPTIONS" "$UBSAN_OPTIONS" > evidence/options.txt
+          clang-18 --version | tee evidence/clang.txt
+          grep -F 'clang version 18.1.3' evidence/clang.txt
+          llvm-cov-18 --version
+          llvm-profdata-18 --version
+          cmake --version
+          ninja --version
+          lscpu
+          cmake -S core -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 \
+            -DCMAKE_BUILD_TYPE=Release -DMCEL_BUILD_TESTS=ON -DMCEL_PROFILE="$PROFILE" \
+            -DQSC_ROOT="$PWD/dependency/Source/QSC" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+            -DCMAKE_C_FLAGS="-fprofile-instr-generate -fcoverage-mapping -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
+          cp build/compile_commands.json evidence/
+          cmake --build build --parallel 2
+      - name: Retrieve verified cumulative counters
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "$PROFILE" in
+            DILITHIUM) id=17952983315; digest=769159d62eaec6941c485adb88580cd4a7bcf670e0b1d3ec51ccfe849f79ab55; counters=d74895402729bb4f6ed1abda49243058b530114cfc4fe6edf07c4f1dc10d8776 ;;
+            SPHINCSPLUS) id=17953625582; digest=70c1b129d39b590fa0dc35fde4a13b2ab204cb43f47c663b233bef4d83363ed0; counters=5b39f6c98e8d47f9110aadfe239d803eee76d73d2931371fc94d7e14c9c8170c ;;
+            *) exit 1 ;;
+          esac
+          gh api "repos/QRCS-CORP/MCEL/actions/artifacts/$id/zip" > base.zip
+          echo "$digest  base.zip" | sha256sum -c -
+          unzip -q base.zip -d base
+          (cd base && sha256sum -c SHA256SUMS)
+          test "$(sed -n '4p' base/identity.txt)" = "$PROFILE"
+          test "$(sed -n '2p' base/identity.txt)" = "$MCEL_REF"
+          test "$(sed -n '3p' base/identity.txt)" = "$QSC_REF"
+          echo "$counters  base/merged.profdata" | sha256sum -c -
+          grep '  core/' base/inputs.sha256 | sha256sum -c -
+          echo "$id $digest" > evidence/baseline.txt
+      - name: Transfer signed checkpoints to an independent process
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir wire trust
+          clang-18 -std=gnu11 -O3 -DNDEBUG -DMCEL_CONFIG_"$PROFILE" -Wall -Wextra -Wpedantic -Werror \
+            -Icore/Source/MCEL -Idependency/Source/QSC harness/Assurance/Tests/head_exchange.c \
+            build/lib/libmcel.a build/lib/libqsc.a -fprofile-instr-generate -fcoverage-mapping \
+            -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -pthread -lm -o build/bin/exchange
+          LLVM_PROFILE_FILE=profiles/producer.profraw build/bin/exchange p 2>&1 | tee evidence/producer.log
+          chmod 400 trust/* wire/*
+          sha256sum wire/* trust/* > evidence/transfer.sha256
+          LLVM_PROFILE_FILE=profiles/consumer.profraw build/bin/exchange v 2>&1 | tee evidence/consumer.log
+          sha256sum -c evidence/transfer.sha256
+          grep -Fx '6 of 6 consumer checks passed' evidence/consumer.log
+          awk '/^\[PASS\] /{print $2}' evidence/producer.log evidence/consumer.log > evidence/groups.txt
+          test "$(paste -sd, evidence/groups.txt)" = EX-01,EX-02,EX-03,EX-04,KEY-02,LABEL-01,PAGE-04
+          if grep -E 'Sanitizer|runtime error:|DEADLYSIGNAL|\[FAIL\]' evidence/producer.log evidence/consumer.log; then exit 1; fi
+      - name: Confirm counter compatibility and export merged results
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=("$PWD"/core/Source/MCEL/*.c)
+          llvm-cov-18 export build/bin/mcel_test -instr-profile=base/merged.profdata "${files[@]}" > evidence/replay.json
+          llvm-profdata-18 merge -sparse profiles/producer.profraw profiles/consumer.profraw -o evidence/new.profdata
+          llvm-profdata-18 merge -sparse base/merged.profdata evidence/new.profdata -o evidence/merged.profdata
+          llvm-cov-18 export build/bin/mcel_test -instr-profile=evidence/merged.profdata "${files[@]}" > evidence/coverage.json
+          llvm-cov-18 report build/bin/mcel_test -instr-profile=evidence/merged.profdata "${files[@]}" | tee evidence/coverage.txt
+          python3 - <<'PY'
+          import json, pathlib, sys
+          def units(path):
+              return {pathlib.Path(x['filename']).name:x for x in json.load(open(path))['data'][0]['files']}
+          old = units('base/coverage.json')
+          replay = units('evidence/replay.json')
+          new = units('evidence/coverage.json')
+          if len(old)!=7 or old.keys()!=new.keys() or old.keys()!=replay.keys():
+              sys.exit('Production scope mismatch')
+          for f in old:
+              for field in ['segments','branches','summary']:
+                  if old[f][field]!=replay[f][field]:
+                      sys.exit('Baseline counter mismatch '+f)
+              for kind in ['lines','branches','functions']:
+                  a,b=old[f]['summary'][kind],new[f]['summary'][kind]
+                  if a['count']!=b['count'] or a['covered']>b['covered']:
+                      sys.exit('Incompatible totals '+f)
+          totals=json.load(open('evidence/coverage.json'))['data'][0]['totals']
+          for metric,target in [('lines',2613),('branches',1270),('functions',75)]:
+              if totals[metric]['count']!=target:
+                  sys.exit('Unexpected denominator '+metric)
+          if totals['functions']['covered']!=75:
+              sys.exit('Expected all 75 production functions')
+          measured={m:totals[m]['covered'] for m in ('lines','branches')}
+          if measured['lines'] <= 2449 or measured['branches'] <= 823:
+              sys.exit("No incremental coverage")
+          gap={m:max(0,n-measured[m]) for m,n in (('lines',2483),('branches',1143))}
+          pathlib.Path('evidence/shortfall.json').write_text(json.dumps(gap,indent=2))
+          print("Remaining raw targets",gap)
+          pathlib.Path('evidence/totals.json').write_text(json.dumps(totals,indent=2))
+          PY
+      - name: Seal collected evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cd evidence
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > run.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Retain job evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: exchange-${{ matrix.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+
+  contracts:
+    if: github.repository == 'QRCS-CORP/MCEL'
+    name: Common order, count and ownership contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PROFILE: COMMON64
+      MCEL_REF: 25d58490e01eea27dbe380d96f9de356f773fb08
+      QSC_REF: 9f152147ba5cec62b443753dad9df3e1886da880
+    steps:
+      - name: Read campaign fixture
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          path: harness
+          sparse-checkout: Assurance/Tests
+      - name: Read pinned ledger
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ env.MCEL_REF }}
+          persist-credentials: false
+          path: core
+      - name: Read pinned public dependency
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: QRCS-CORP/QSC
+          ref: ${{ env.QSC_REF }}
+          persist-credentials: false
+          path: dependency
+          sparse-checkout: Source/QSC
+      - name: Check the common production definitions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          test "$RUNNER_ARCH" = X64
+          test "$(git -C core rev-parse HEAD)" = "$MCEL_REF"
+          test "$(git -C dependency rev-parse HEAD)" = "$QSC_REF"
+          test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
+          printf '%s\n' "$GITHUB_SHA" "$MCEL_REF" "$QSC_REF" "$PROFILE" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RUNNER_ARCH" > evidence/identity.txt
+          gcc --version > evidence/compiler.txt
+          sha256sum harness/Assurance/Tests/ledger_contract.c core/Source/MCEL/*.[ch] > evidence/inputs.sha256
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+          core = pathlib.Path("core/Source/MCEL")
+          profiles = {}
+          for profile in ("DILITHIUM", "SPHINCSPLUS"):
+              bodies = []
+              for unit, dtype, name in (("mcel","mcel_checkpoint_header","mcel_checkpoint_chain_link_verify"), ("query","mcel_query_result","mcel_query_result_dispose"), ("merkle",None,"mcel_merkle_consistency_proof_size")):
+                  out = subprocess.check_output(["gcc","-E","-P","-O3","-DNDEBUG","-DMCEL_CONFIG_"+profile,"-I"+str(core),"-Idependency/Source/QSC",str(core/(unit+".c"))],text=True)
+                  patterns = [r"^(?:_Bool|void|size_t) "+name+r"\([^;{}]*\)\s*\{.*?^\}"]
+                  if dtype:
+                      patterns.insert(0, r"^ *typedef struct "+dtype+r"\s*\{[^{}]+\} "+dtype+r";")
+                  for pattern in patterns:
+                      found = re.findall(pattern, out, re.M|re.S)
+                      if len(found) != 1:
+                          raise SystemExit("Missing or ambiguous production expansion "+name)
+                      bodies.extend(found)
+              profiles[profile] = "\n".join(bodies)+"\n"
+          if profiles["DILITHIUM"] != profiles["SPHINCSPLUS"]:
+              raise SystemExit("Release bodies differ across profiles")
+          pathlib.Path("evidence/ledger.inc").write_text(profiles["DILITHIUM"])
+          PY
+          gcc -std=c11 -Ievidence -Wall -Wextra -Wpedantic -Werror -fsyntax-only harness/Assurance/Tests/ledger_contract.c
+      - name: Verify the common contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 https://github.com/diffblue/cbmc/releases/download/cbmc-6.6.0/ubuntu-24.04-cbmc-6.6.0-Linux.deb -o cbmc.deb
+          echo '8add27e726425984852b1de8ef44c7624e19e6b736a65ee2b8113da27c55a204  cbmc.deb' > evidence/package.sha256
+          sha256sum -c evidence/package.sha256
+          sudo apt-get update -qq
+          sudo apt-get install -y ./cbmc.deb
+          cbmc --version | tee evidence/version.txt
+          grep -F '6.6.0' evidence/version.txt
+          sha256sum evidence/ledger.inc > evidence/expansion.sha256
+          timeout 600 cbmc -Ievidence harness/Assurance/Tests/ledger_contract.c --64 --unwind 2 --unwinding-assertions --bounds-check --pointer-check --json-ui > evidence/result.json 2> evidence/cbmc.log
+          python3 - <<'PY' | tee evidence/verdicts.txt
+          import json,sys
+          report=json.load(open("evidence/result.json"))
+          rows=[r for item in report for r in item.get("result",[])]
+          if not rows or any(r.get("status")!="SUCCESS" for r in rows):
+              sys.exit("Incomplete or failed verification")
+          for name in ("ORDER-01","COUNT-01","OWN-01","MODEL-01","MODEL-02","MODEL-03"):
+              found=[r for r in rows if name in r.get("description","")]
+              if len(found)!=1:
+                  sys.exit("Expected one verdict for "+name)
+              print(name,found[0]["property"],found[0]["status"])
+          PY
+      - name: Seal collected evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cd evidence
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > run.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Retain job evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: contracts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+
+  index_review:
+    if: github.repository == 'QRCS-CORP/MCEL'
+    name: Clang index diagnostic reconciliation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PROFILE: INDEX
+      MCEL_REF: 25d58490e01eea27dbe380d96f9de356f773fb08
+      QSC_REF: 9f152147ba5cec62b443753dad9df3e1886da880
+    steps:
+      - name: Read campaign fixture
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          path: harness
+          sparse-checkout: Assurance/Tests
+      - name: Read pinned ledger
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ env.MCEL_REF }}
+          persist-credentials: false
+          path: core
+      - name: Read pinned public dependency
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: QRCS-CORP/QSC
+          ref: ${{ env.QSC_REF }}
+          persist-credentials: false
+          path: dependency
+          sparse-checkout: Source/QSC
+      - name: Record the changed index translation unit only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          test "$(git -C core rev-parse HEAD)" = "$MCEL_REF"
+          test "$(git -C dependency rev-parse HEAD)" = "$QSC_REF"
+          printf '%s\n' "$GITHUB_SHA" "$MCEL_REF" "$QSC_REF" "$RUNNER_ARCH" > evidence/identity.txt
+          clang-18 --version | tee evidence/clang.txt
+          grep -F 'clang version 18.1.3' evidence/clang.txt
+          sha256sum core/Source/MCEL/index.[ch] > evidence/inputs.sha256
+          for p in DILITHIUM SPHINCSPLUS; do
+            clang-18 -std=gnu11 -O3 -DNDEBUG -DMCEL_CONFIG_"$p" -Icore/Source/MCEL -Idependency/Source/QSC \
+              -E -P core/Source/MCEL/index.c > "$p.i"
+          done
+          sha256sum *.i > evidence/units.sha256
+          for p in DILITHIUM SPHINCSPLUS; do
+            if [[ "$p" == SPHINCSPLUS ]] && cmp -s DILITHIUM.i SPHINCSPLUS.i; then
+              echo 'Identical index translation units. Inherit DILITHIUM.' > evidence/SPHINCSPLUS.txt
+              continue
+            fi
+            clang-18 --analyze -std=gnu11 -O3 -DNDEBUG -DMCEL_CONFIG_"$p" -Icore/Source/MCEL -Idependency/Source/QSC \
+              -Xanalyzer -analyzer-checker=deadcode.DeadStores -Xanalyzer -analyzer-output=plist \
+              core/Source/MCEL/index.c -o "evidence/$p.plist" 2>&1 | tee "evidence/$p.log"
+            python3 - "$p" <<'PY'
+          import json, pathlib, plistlib, sys
+          path=pathlib.Path('evidence',sys.argv[1]+'.plist')
+          items=plistlib.loads(path.read_bytes())['diagnostics']
+          path.with_suffix('.json').write_text(json.dumps({'diagnostics':len(items),'review_required':bool(items)}))
+          print(sys.argv[1],len(items),'diagnostics for review')
+          PY
+          done
+      - name: Seal collected evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cd evidence
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > run.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Retain job evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: index-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+
+  control:
+    name: H-04 isolated CodeQL quality control
+    if: github.repository == 'QRCS-CORP/MCEL'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+      security-events: read
+    env:
+      PROFILE: H04
+    steps:
+      - name: Check out only the synthetic quality control
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Assurance/Tests/unused_fixture.c
+      - name: Select CodeQL quality queries
+        id: init
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          languages: c-cpp
+          build-mode: manual
+          queries: security-and-quality
+          tools: https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.7/codeql-bundle-linux64.tar.gz
+      - name: Compile the standalone control only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          test ! -e Source
+          sha256sum Assurance/Tests/unused_fixture.c > evidence/inputs.sha256
+          echo "$GITHUB_SHA" > evidence/identity.txt
+          "${{ steps.init.outputs.codeql-path }}" version --format=json | tee evidence/version.json
+          grep -F '2.27.7' evidence/version.json
+          gcc -std=c11 -O0 -c Assurance/Tests/unused_fixture.c -o sample.o
+      - name: Retain local control SARIF without repository alerts
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          output: evidence/sarif
+          upload: never
+          upload-database: false
+          wait-for-processing: false
+      - name: Require the selected diagnostic at its declared source line
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, json
+          source=pathlib.Path("Assurance/Tests/unused_fixture.c")
+          line=next(n for n,s in enumerate(source.read_text().splitlines(),1) if "int unused_sample" in s)
+          hits=[]
+          for path in pathlib.Path("evidence/sarif").rglob("*.sarif"):
+              for r in json.loads(path.read_text())["runs"]:
+                  for result in r.get("results",[]):
+                      if result.get("ruleId")=="cpp/unused-local-variable":
+                          for location in result["locations"]:
+                              entry=location["physicalLocation"]
+                              if entry["artifactLocation"]["uri"].endswith(str(source)) and entry["region"]["startLine"]==line:
+                                  hits.append(result["ruleId"])
+          pathlib.Path("evidence/control.json").write_text(json.dumps(dict(line=line,hits=hits)))
+          if len(hits)!=1:
+              raise SystemExit("Missing or ambiguous H-04 diagnostic")
+          print("Matched H-04 fixture",hits[0],line)
+          PY
+      - name: Seal collected evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cd evidence
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > run.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Retain job evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: control-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+
+  inventory:
+    name: Read six existing analysis summaries
+    if: github.repository == 'QRCS-CORP/MCEL'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      security-events: read
+    env:
+      PROFILE: CODEQL
+      MCEL_REF: 25d58490e01eea27dbe380d96f9de356f773fb08
+    steps:
+      - name: Match original analysis metadata without a scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          printf '%s\n' "$GITHUB_SHA" "$MCEL_REF" 51436235565 > evidence/identity.txt
+          gh api --paginate --slurp 'repos/QRCS-CORP/MCEL/code-scanning/analyses?ref=refs%2Fheads%2Fmain&tool_name=CodeQL&per_page=100' > "$RUNNER_TEMP/analyses.json"
+          python3 - <<'PY'
+          import json, os, pathlib
+          wanted={
+              "/language:c-cpp/os:macos-latest/profile:SPHINCSPLUS": [
+                  158941635250,
+                  "2026-12-23T21:04:52Z",
+                  "2026-12-23T21:12:48Z",
+                  "2.27.7"
+              ],
+              "/language:c-cpp/os:ubuntu-latest/profile:SPHINCSPLUS": [
+                  158941635609,
+                  "2026-12-23T20:56:33Z",
+                  "2026-12-23T20:59:18Z",
+                  "2.27.7"
+              ],
+              "/language:c-cpp/os:ubuntu-latest/profile:DILITHIUM": [
+                  158941635612,
+                  "2026-12-23T20:56:33Z",
+                  "2026-12-23T20:59:12Z",
+                  "2.27.7"
+              ],
+              "/language:c-cpp/os:windows-latest/profile:DILITHIUM": [
+                  158941635656,
+                  "2026-12-23T20:56:29Z",
+                  "2026-12-23T21:00:15Z",
+                  "2.27.7"
+              ],
+              "/language:c-cpp/os:windows-latest/profile:SPHINCSPLUS": [
+                  158941635830,
+                  "2026-12-23T20:56:29Z",
+                  "2026-12-23T21:00:51Z",
+                  "2.27.7"
+              ],
+              "/language:c-cpp/os:macos-latest/profile:DILITHIUM": [
+                  158941635891,
+                  "2026-12-23T21:06:55Z",
+                  "2026-12-23T21:15:31Z",
+                  "2.27.7"
+              ]
+          }
+          records=[]
+          for page in json.loads(pathlib.Path(os.environ["RUNNER_TEMP"],"analyses.json").read_text()):
+              for item in page:
+                  category=item.get("category")
+                  if item["commit_sha"]!=os.environ["MCEL_REF"] or category not in wanted:
+                      continue
+                  job,start,end,version=wanted[category]
+                  if not start<=item["created_at"]<=end:
+                      continue
+                  if item["tool"]["version"] != version or item.get("error") or item["rules_count"]<=0 or item["results_count"]<0:
+                      raise SystemExit("Analysis identity or completion mismatch")
+                  record={k:item[k] for k in ("id","category","commit_sha","created_at","rules_count","results_count","tool","analysis_key")}
+                  record["job_id"]=job
+                  record["review_required"]=bool(item["results_count"])
+                  records.append(record)
+          pathlib.Path("evidence/analyses.json").write_text(json.dumps(records,indent=2))
+          if len(records)!=6 or {r["category"] for r in records}!=set(wanted):
+              raise SystemExit("Six unique matched analyses required. Leave inventory unresolved.")
+          print("Inventories requiring diagnostic review",sum(r["review_required"] for r in records))
+          PY
+      - name: Seal collected evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cd evidence
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > run.txt
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Retain job evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: inventory-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
