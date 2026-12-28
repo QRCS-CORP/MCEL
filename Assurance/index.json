@@ -28,13 +28,13 @@
       "not_applicable": 15
     },
     "discipline_counts": {
-      "scoped_accepted": 10,
-      "blocked": 4,
+      "scoped_accepted": 11,
+      "blocked": 3,
       "not_applicable": 2
     },
-    "selected_jobs": 24,
-    "runtime_groups_per_profile": 93,
-    "sanitized_groups_per_profile": 93,
+    "selected_jobs": 26,
+    "runtime_groups_per_profile": 149,
+    "sanitized_groups_per_profile": 149,
     "appendix_outputs": 9,
     "model_lemmas": 4,
     "size_assertions": 4,
@@ -48,19 +48,18 @@
       "inventory_artifact": 17956291380
     },
     "job_roles": {
-      "product": 22,
+      "product": 24,
       "synthetic_control": 1,
       "evidence_recovery": 1
     },
-    "profile_occurrences": 186,
+    "profile_occurrences": 298,
     "ledger_assertions": 3,
     "common_bounded_assertions": 7,
     "open_requirements": [
-      "coverage",
       "measurement",
       "analytical"
     ],
-    "scoped_requirements": 8,
+    "scoped_requirements": 9,
     "documentation_observation": "query.h describes 10,000 as a maximum. The implementation accepts a caller-selected limit and treats zero as unlimited."
   },
   "records": {
@@ -73,5 +72,17 @@
     "dispositions": "dispositions.json",
     "dependencies": "dependencies.json",
     "integrity": "SHA256SUMS"
+  },
+  "public_campaign": {
+    "status": "concluded_with_scoped_acceptance",
+    "date": "2026-12-27",
+    "authority": "QRCS campaign owner",
+    "mandatory_requirements": 11,
+    "open_requirements": [
+      "measurement",
+      "analytical"
+    ],
+    "coverage": "scoped_accepted",
+    "full_qualification": "blocked"
   }
 }

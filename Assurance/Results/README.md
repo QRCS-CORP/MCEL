@@ -15,8 +15,9 @@ Each artifact number opens the original result text and its SHA-256 digest. The 
 | Instrumented allocation, limit and provider checks | 8 | [17952983315](Evidence/17952983315.json) | [17953625582](Evidence/17953625582.json) | [Workflow](https://github.com/QRCS-CORP/MCEL/blob/084f7c7a672f1f3f594ba4fb3fdfacaa23d095d9/.github/workflows/mcel-residual.yml) |
 | Instrumented offline exchange and API checks | 7 | [17955409300](Evidence/17955409300.json) | [17956805396](Evidence/17956805396.json) | [Workflow](https://github.com/QRCS-CORP/MCEL/blob/355b56e549990439fda6c1f315f0cdc8a7c98041/.github/workflows/mcel-public-qualification.yml) |
 | Instrumented coverage checks | 27 | [17994268812](Evidence/17994268812.json) | [17994741975](Evidence/17994741975.json) | [Workflow](https://github.com/QRCS-CORP/MCEL/blob/1f385c52ed01d4078fabfc8eef84e24747005b0d/.github/workflows/mcel-coverage-delta.yml) |
+| Instrumented release API checks | 56 | [18001790304](Evidence/18001790304.json) | [18000214334](Evidence/18000214334.json) | [Workflow](https://github.com/QRCS-CORP/MCEL/blob/85985864e2f0defcc86381979e3bd42f50045c06/.github/workflows/mcel-final-01.yml) |
 
-The first four rows identify 51 groups. The instrumented sets of 37 and 14 cover those same groups. The remaining sets add eight, seven and 27 distinct groups. That gives 93 groups per profile and 186 observations across both profiles. Each profile uses the same 93 group names.
+The first four rows identify 51 groups. The instrumented sets of 37 and 14 cover exactly those groups. The four other instrumented sets add 8, 7, 27 and 56 groups respectively. Both profiles use the same 149 group names, for 298 observations across the two profiles.
 
 The native DILITHIUM record also contains the independent Appendix A comparison. Its nine outputs cover plaintext, ciphertext, one record, two Merkle roots, a block, two checkpoints and an anchor. The four wire checks compare record, block, checkpoint and anchor bytes. The two CTX checks cover independent policy histories and payload rules.
 
@@ -24,22 +25,26 @@ The contract records separate callback outcomes, pagination and proof handling. 
 
 EX-01 through EX-04 cover the producer and verifier processes. KEY-02 checks the selected adapter’s refusal status. LABEL-01 checks the borrowed domain name and PAGE-04 checks reverse scanning and disposal. The COV-01 through COV-27 records include each case description and the observed result.
 
+API-01 through API-56 check status returns and boundary conditions in optimized release builds. The checks cover all seven production units and retain the documented application preconditions. Each release API record includes the ordered results, case descriptions and a map of branch outcomes. The map measures the combined effect of the 56 groups in that profile.
+
 ## Coverage by translation unit
 
 The final LLVM exports agree for both profiles. Each fraction is covered over measured. The production boundary contains the seven MCEL translation units. Test fixtures and QSC sources are outside these totals.
 
 | Source | Functions | Lines | Branch outcomes |
 |---|---:|---:|---:|
-| anchor.c | 4/4 | 150/150 | 55/70 |
-| domain.c | 2/2 | 25/25 | 9/10 |
-| index.c | 11/11 | 372/376 | 121/160 |
-| mcel.c | 35/35 | 1,055/1,072 | 385/590 |
-| merkle.c | 7/7 | 272/285 | 83/114 |
-| proof.c | 8/8 | 366/385 | 142/172 |
-| query.c | 8/8 | 309/320 | 132/154 |
-| **Total** | **75/75** | **2,549/2,613** | **927/1,270** |
+| anchor.c | 4/4 | 150/150 | 68/70 |
+| domain.c | 2/2 | 25/25 | 10/10 |
+| index.c | 11/11 | 372/376 | 142/160 |
+| mcel.c | 35/35 | 1,072/1,072 | 553/590 |
+| merkle.c | 7/7 | 272/285 | 102/114 |
+| proof.c | 8/8 | 370/385 | 164/172 |
+| query.c | 8/8 | 309/320 | 139/154 |
+| **Total** | **75/75** | **2,570/2,613** | **1,178/1,270** |
 
-Each final record contains cumulative LLVM measurements for one profile. The exchange job merged its counters with the allocation and provider record. The coverage job then merged the exchange counters with the 27 API checks. Follow `prior_coverage_artifact` in [jobs.json](jobs.json) to trace each merge. Use the final totals in [coverage.json](coverage.json) for the target calculation. Adding successive reports would double count paths.
+The release API jobs used the retained profile counters to reproduce the prior LLVM measurements. The production build commands and source mappings matched in each profile. Merging each profile’s new counters once added 21 covered lines and 251 branch outcomes. All 251 mapped outcomes were reached.
+
+The 90% branch target applies to each profile across the seven units. The individual figures for `index.c` and `merkle.c` are 88.75% and 89.47% respectively. All outcomes remain in the totals. Follow `prior_coverage_artifact` in [jobs.json](jobs.json) to trace each merge and use [coverage.json](coverage.json) for the final measurements.
 
 ## Common evidence
 

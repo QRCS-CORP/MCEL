@@ -232,7 +232,9 @@
         "MCEL-EXCHANGE-DILITHIUM",
         "MCEL-EXCHANGE-SPHINCSPLUS",
         "MCEL-COV-DELTA-DILITHIUM",
-        "MCEL-COV-DELTA-SPHINCSPLUS"
+        "MCEL-COV-DELTA-SPHINCSPLUS",
+        "MCEL-RELEASE-API-DILITHIUM",
+        "MCEL-RELEASE-API-SPHINCSPLUS"
       ],
       "scope": "Wire and COV cases support the exercised framing and canonical length contracts. Broader measurement is pending.",
       "open_gates": [
@@ -257,7 +259,9 @@
         "MCEL-SIZE-COMMON64",
         "MCEL-LEDGER-COMMON64",
         "MCEL-COV-DELTA-DILITHIUM",
-        "MCEL-COV-DELTA-SPHINCSPLUS"
+        "MCEL-COV-DELTA-SPHINCSPLUS",
+        "MCEL-RELEASE-API-DILITHIUM",
+        "MCEL-RELEASE-API-SPHINCSPLUS"
       ],
       "scope": "SIZE-01 through SIZE-04, ORDER-01 and COUNT-01 support the selected common x64 contracts. Other conversions retain inspection scope.",
       "open_gates": []
@@ -331,7 +335,9 @@
         "MCEL-DILITHIUM",
         "MCEL-SPHINCSPLUS",
         "MCEL-SUP-DILITHIUM",
-        "MCEL-SUP-SPHINCSPLUS"
+        "MCEL-SUP-SPHINCSPLUS",
+        "MCEL-RELEASE-API-DILITHIUM",
+        "MCEL-RELEASE-API-SPHINCSPLUS"
       ],
       "scope": "Use the pinned QSC parameter, domain and API contracts within the recorded component correspondence.",
       "open_gates": []
@@ -373,7 +379,9 @@
         "MCEL-EXCHANGE-SPHINCSPLUS",
         "MCEL-LEDGER-COMMON64",
         "MCEL-COV-DELTA-DILITHIUM",
-        "MCEL-COV-DELTA-SPHINCSPLUS"
+        "MCEL-COV-DELTA-SPHINCSPLUS",
+        "MCEL-RELEASE-API-DILITHIUM",
+        "MCEL-RELEASE-API-SPHINCSPLUS"
       ],
       "scope": "Caller-maintained policy and local cursor transitions only. Reconcile uncertain persistence before retry.",
       "open_gates": []
@@ -396,7 +404,9 @@
         "MCEL-EXCHANGE-SPHINCSPLUS",
         "MCEL-INDEX-CLANG",
         "MCEL-COV-DELTA-DILITHIUM",
-        "MCEL-COV-DELTA-SPHINCSPLUS"
+        "MCEL-COV-DELTA-SPHINCSPLUS",
+        "MCEL-RELEASE-API-DILITHIUM",
+        "MCEL-RELEASE-API-SPHINCSPLUS"
       ],
       "scope": "Public Boolean and sizing contracts, disposal and observed cleanup paths. The native interface has no worker cancellation contract.",
       "open_gates": []
@@ -507,7 +517,9 @@
         "MCEL-EXCHANGE-DILITHIUM",
         "MCEL-EXCHANGE-SPHINCSPLUS",
         "MCEL-COV-DELTA-DILITHIUM",
-        "MCEL-COV-DELTA-SPHINCSPLUS"
+        "MCEL-COV-DELTA-SPHINCSPLUS",
+        "MCEL-RELEASE-API-DILITHIUM",
+        "MCEL-RELEASE-API-SPHINCSPLUS"
       ],
       "scope": "Credited functional and boundary cases in both public profiles. No installed SDK consumer credit.",
       "open_gates": []
@@ -960,7 +972,7 @@
       "gates": [
         "provider"
       ],
-      "scope": "93 functional groups per public profile. Fuzzing has its own acceptance decision.",
+      "scope": "149 functional groups per public profile. Fuzzing has its own acceptance decision.",
       "open_gates": []
     },
     {
@@ -988,14 +1000,12 @@
     },
     {
       "name": "Coverage",
-      "decision": "blocked",
+      "decision": "scoped_accepted",
       "gates": [
         "coverage"
       ],
-      "scope": "75/75 functions, 2549/2613 lines and 927/1270 branch outcomes per profile. The branch target remains unmet.",
-      "open_gates": [
-        "coverage"
-      ]
+      "scope": "Each profile reached 75/75 functions, 2570/2613 lines and 1178/1270 branch outcomes. The review accounted for the 92 unobserved outcomes without excluding any of them.",
+      "open_gates": []
     },
     {
       "name": "Fuzzing",
@@ -1085,7 +1095,7 @@
     }
   ],
   "full_acceptance_requirements": {
-    "coverage": "Each profile meets the 95% line target. Cover 216 more branch outcomes per profile to reach 90% at the measured denominator, or document and approve individual exclusions and meet the target on the revised denominator. No exclusions apply.",
+    "coverage": "Both profiles meet the 95% line and 90% branch targets across seven production units. The assessment retains all 1,270 branch outcomes in each denominator.",
     "static": "Six CodeQL analyses reported zero results under 58 rules each. Clang reported zero index diagnostics. The two index expansions matched. The H-04 control detected the intended rule.",
     "measurement": "Supply public parser and applicable stateful fuzzing records for the assessed builds, including the corpus, execution logs, completion of the predeclared budgets, coverage and reviewed outcomes.",
     "implementation": "The public review covers 15 source and header files, 75 definitions and 65 declarations. Query limits follow the caller setting. Zero permits unlimited results.",
@@ -1098,7 +1108,7 @@
     "interoperability": "Independent byte fixtures and separate producer and verifier processes establish offline exchange in each fixed profile using the same implementation."
   },
   "requirement_decisions": {
-    "coverage": "blocked",
+    "coverage": "scoped_accepted",
     "static": "scoped_accepted",
     "measurement": "blocked",
     "implementation": "scoped_accepted",

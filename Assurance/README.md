@@ -1,8 +1,8 @@
 # MCEL public assurance
 
-The Merkle-Chained Evidence Ledger passed **93 functional groups in each of two signature profiles**. AddressSanitizer and UndefinedBehaviorSanitizer covered all 93 groups in each profile with leak detection enabled. The logs contain no sanitizer diagnostics. The assessment also verified nine reference outputs, four symbolic lemmas and seven bounded assertions.
+The Merkle-Chained Evidence Ledger passed **149 functional groups in each of two signature profiles**. Both profiles met the production coverage targets with **98.35% line coverage and 92.76% branch coverage**. AddressSanitizer and UndefinedBehaviorSanitizer covered all 149 groups in each profile with leak detection enabled. The logs contain no sanitizer diagnostics. The assessment also verified nine reference outputs, four symbolic lemmas and seven bounded assertions.
 
-On 27 December 2026 the QRCS campaign owner [accepted these results](index.json) for the public C reference implementation under **QRCS-PSAAS-1.1**. Eight of eleven requirements are satisfied within this scope. [Three requirements](#requirements-for-full-qualification) remain open for full qualification.
+On 27 December 2026 the QRCS campaign owner concluded the public campaign with [scoped acceptance](index.json) of the C reference implementation under **QRCS-PSAAS-1.1**. Nine of eleven requirements are satisfied. [Two requirements](#requirements-for-full-qualification) remain open for full qualification.
 
 [Evidence and reproduction guide](Results/README.md) · [Job register](Results/jobs.json) · [Dependency records](dependencies.json) · [SHA-256 manifest](SHA256SUMS)
 
@@ -25,11 +25,11 @@ The application controls key provisioning, signing authority, clock policy and w
 | Native platform evidence | Linux x64 and Windows x64 at the assessed revision. macOS ARM64 at [27adee8](https://github.com/QRCS-CORP/MCEL/tree/27adee8e37a7cd9f6f045eda0beed4522f26f42f), with matching implementation, native suite and build files. |
 | Production coverage and sanitizers | Ubuntu 24.04 x64, Clang and LLVM 18.1.3, seven MCEL production translation units |
 
-The [platform records](Results/platforms.json) preserve 33 native groups per profile on each platform. The wider runtime assessment adds 60 groups per profile. Commercial SDK, ABI and language bindings have separate qualification requirements.
+The [platform records](Results/platforms.json) preserve 33 native groups per profile on each platform. The wider runtime assessment adds 116 groups per profile. Commercial SDK, ABI and language bindings have separate qualification requirements.
 
 ## Evidence and results
 
-The [job register](Results/jobs.json) identifies 24 hosted jobs. Eighteen supplied runtime evidence across the two profiles. Four examined the checkpoint model, size formulas, ledger contracts and index implementation. Two supporting jobs checked the analysis tool and retrieved the original CodeQL results. Platform records and QSC results are counted separately.
+The [job register](Results/jobs.json) identifies 26 hosted jobs. Twenty supplied runtime evidence across the two profiles. Four examined the checkpoint model, size formulas, ledger contracts and index implementation. Two supporting jobs checked the analysis tool and retrieved the original CodeQL results. Platform records and QSC results are counted separately.
 
 | Question | Evidence | Result |
 |---|---|---|
@@ -39,19 +39,20 @@ The [job register](Results/jobs.json) identifies 24 hosted jobs. Eighteen suppli
 | How does the implementation handle resource and policy limits? | [DILITHIUM](Results/Evidence/17952983315.json) and [SPHINCSPLUS](Results/Evidence/17953625582.json) | Six allocation cases, the sequence limit and key-buffer cleanup on provider refusal passed per profile. |
 | Can a separate process adopt and verify an offline ledger? | [DILITHIUM](Results/Evidence/17955409300.json) and [SPHINCSPLUS](Results/Evidence/17956805396.json) | A verifier adopted a two-checkpoint history, reopened it, rejected an earlier audit endpoint and recovered after incomplete reads. Both processes used the same implementation. |
 | Which boundary conditions did the API checks exercise? | [DILITHIUM](Results/Evidence/17994268812.json) and [SPHINCSPLUS](Results/Evidence/17994741975.json) | 27 checks per profile covered encoding, capacity, indexing, policy, allocation, disposal and storage. |
-| What did instrumentation cover? | [Runtime logs and counting method](Results/README.md) | 93 distinct groups per profile, including all 33 native groups. |
+| How does the optimized release build handle missing arguments and boundary values? | [DILITHIUM](Results/Evidence/18001790304.json) and [SPHINCSPLUS](Results/Evidence/18000214334.json) | All 56 release API groups passed in each profile. The checks cover return values for input, size, callback and state conditions. |
+| What did instrumentation cover? | [Runtime logs and counting method](Results/README.md) | 149 distinct groups per profile, including all 33 native groups. |
 
 ### Production coverage
 
 Both profiles produced the same [per-file measurements](Results/coverage.json). No paths were excluded. Counts below apply separately to each profile.
 
-| Measure | Covered | Coverage | Target | Additional coverage at the measured denominator |
-|---|---:|---:|---:|---:|
-| Functions | 75 / 75 | 100% | No separate target | — |
-| Lines | 2,549 / 2,613 | 97.55% | 95% | Target met |
-| Branch outcomes | 927 / 1,270 | 72.99% | 90% | 216 outcomes |
+| Measure | Covered | Coverage | Target | Result |
+|---|---:|---:|---:|---|
+| Functions | 75 / 75 | 100% | — | All functions reached |
+| Lines | 2,570 / 2,613 | 98.35% | 95% | Met |
+| Branch outcomes | 1,178 / 1,270 | 92.76% | 90% | Met |
 
-Each of the seven production units reached the line target. At the measured denominator, the branch target requires 1,143 covered outcomes per profile.
+The targets apply to the seven production units together in each profile. Every unit reached the line target. The review retained all 92 unobserved branch outcomes in each denominator. The [results guide](Results/README.md#coverage-by-translation-unit) shows how coverage varies by unit.
 
 ### Checkpoint and ledger properties
 
@@ -82,15 +83,14 @@ The selected signature entry point declarations matched. The two changed impleme
 
 ## Requirements for full qualification
 
-The [property register](dispositions.json) records 48 properties accepted within scope, seven blocked and 15 inapplicable. Of 16 assurance disciplines, ten are accepted within scope, four are blocked and two are inapplicable.
+The [property register](dispositions.json) records 48 properties accepted within scope, seven blocked and 15 inapplicable. Of 16 assurance disciplines, eleven are accepted within scope, three are blocked and two are inapplicable.
 
 | Requirement | Evidence still needed |
 |---|---|
-| Branch coverage | Reach 90% in each profile. The current shortfall is 216 outcomes per profile. Any change to the denominator requires individual justification and approval. |
 | Fuzzing | Document the assessed builds, corpus, execution logs, completed predeclared budgets, coverage and reviewed outcomes for public parser and applicable stateful workloads. |
 | Timing and binary analysis | Establish integrated empirical timing and optimized binary results for the assessed builds, or record an authorized equivalent decision with its technical basis. |
 
-Fuzzing affects six properties. Timing and binary analysis share the seventh, SR-12. Branch coverage applies across production code independently of the property count.
+Fuzzing affects TM-07, DR-11, SR-01, SR-13, AT-02 and AT-12. Empirical timing and binary analysis share SR-12. Both disciplines require evidence for the integrated public build.
 
 The host maintains the trusted checkpoint, manages key replacement and revocation, sets capacity limits and reconciles storage after interruption. The accepted results cover the public reference implementation under these conditions.
 

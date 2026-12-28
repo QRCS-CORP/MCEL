@@ -1,15 +1,15 @@
 {
   "profiles": {
-    "DILITHIUM": 17994268812,
-    "SPHINCSPLUS": 17994741975
+    "DILITHIUM": 18001790304,
+    "SPHINCSPLUS": 18000214334
   },
   "per_profile": {
     "lines": [
-      2549,
+      2570,
       2613
     ],
     "branches": [
-      927,
+      1178,
       1270
     ],
     "functions": [
@@ -24,7 +24,7 @@
         150
       ],
       "branches": [
-        55,
+        68,
         70
       ],
       "functions": [
@@ -38,7 +38,7 @@
         25
       ],
       "branches": [
-        9,
+        10,
         10
       ],
       "functions": [
@@ -52,7 +52,7 @@
         376
       ],
       "branches": [
-        121,
+        142,
         160
       ],
       "functions": [
@@ -62,11 +62,11 @@
     },
     "mcel.c": {
       "lines": [
-        1055,
+        1072,
         1072
       ],
       "branches": [
-        385,
+        553,
         590
       ],
       "functions": [
@@ -80,7 +80,7 @@
         285
       ],
       "branches": [
-        83,
+        102,
         114
       ],
       "functions": [
@@ -90,11 +90,11 @@
     },
     "proof.c": {
       "lines": [
-        366,
+        370,
         385
       ],
       "branches": [
-        142,
+        164,
         172
       ],
       "functions": [
@@ -108,7 +108,7 @@
         320
       ],
       "branches": [
-        132,
+        139,
         154
       ],
       "functions": [
@@ -128,6 +128,9 @@
   },
   "shortfall": {
     "lines": 0,
-    "branches": 216
-  }
+    "branches": 0
+  },
+  "decision": "scoped_accepted",
+  "scope": "Each public profile across the seven MCEL production units. The 95% line and 90% branch targets apply to each profile in aggregate.",
+  "uncovered_branch_outcomes_per_profile": 92
 }

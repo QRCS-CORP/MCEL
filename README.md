@@ -144,11 +144,11 @@ CTest invokes the native regression application noninteractively. It prints a de
 
 ## Platforms and qualification
 
-The [public assurance report](Assurance/README.md) documents **93 functional groups in each of two signature profiles**, DILITHIUM and SPHINCSPLUS. All 93 passed under AddressSanitizer and UndefinedBehaviorSanitizer with leak detection enabled in each profile. The evidence also covers nine reference outputs, four symbolic lemmas and seven bounded assertions.
+The MCEL public C reference implementation passed **149 functional groups in each signature profile**, DILITHIUM and SPHINCSPLUS. The [assurance report](Assurance/README.md) records 100% function coverage, 98.35% line coverage and 92.76% branch coverage in each profile. AddressSanitizer and UndefinedBehaviorSanitizer covered all 149 groups per profile with leak detection enabled. The logs contain no sanitizer diagnostics.
 
-The [platform records](Assurance/Results/platforms.json) cover all 33 native groups in both profiles on Linux x64 and Windows x64 at MCEL `25d5849` and macOS ARM64 at `27adee8`. These groups count once within the 93.
+The [platform records](Assurance/Results/platforms.json) cover the 33 native groups in both profiles on Linux x64 and Windows x64 at MCEL `25d5849` and macOS ARM64 at `27adee8`. These groups count once within the 149. The assessment also verified nine reference outputs, four symbolic lemmas and seven bounded assertions.
 
-On 27 December 2026 the QRCS campaign owner [accepted the public reference results](Assurance/index.json) under QRCS-PSAAS-1.1. [Three requirements](Assurance/README.md#requirements-for-full-qualification) remain open for full qualification. Commercial SDK qualification is separate.
+On 27 December 2026 the QRCS campaign owner [accepted the public reference results](Assurance/index.json) under QRCS-PSAAS-1.1. Nine of eleven requirements are satisfied within scope. [Fuzzing and integrated timing and binary analysis](Assurance/README.md#requirements-for-full-qualification) remain open. Commercial SDK qualification is separate.
 
 ## License and commercial integration
 
