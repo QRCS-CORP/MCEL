@@ -132,5 +132,137 @@
   },
   "decision": "scoped_accepted",
   "scope": "Each public profile across the seven MCEL production units. The 95% line and 90% branch targets apply to each profile in aggregate.",
-  "uncovered_branch_outcomes_per_profile": 92
+  "uncovered_branch_outcomes_per_profile": 92,
+  "history": {
+    "DILITHIUM": [
+      {
+        "artifact": 17872556207,
+        "coverage_sha256": "675c5485fbfc1933aa4a834fbf2eed1001b4334fa402d1003f9ba7fc9f3dbe56",
+        "lines": 2313,
+        "branches": 745,
+        "functions": 73
+      },
+      {
+        "artifact": 17889701832,
+        "coverage_sha256": "c1a0d8fd587fd79a4efb94db4e74c1e45200023e79090a7588ec35ea75af0e6c",
+        "replay_sha256": "675c5485fbfc1933aa4a834fbf2eed1001b4334fa402d1003f9ba7fc9f3dbe56",
+        "lines": 2358,
+        "branches": 774,
+        "functions": 75
+      },
+      {
+        "artifact": 17936973400,
+        "coverage_sha256": "685325ea954871b6bc5ded62d61f4ba4a7d000f619fcb602d224fed35cfd372d",
+        "replay_sha256": "c1a0d8fd587fd79a4efb94db4e74c1e45200023e79090a7588ec35ea75af0e6c",
+        "lines": 2364,
+        "branches": 784,
+        "functions": 75
+      },
+      {
+        "artifact": 17943135149,
+        "coverage_sha256": "48bb5927850f303eab4d2e0316ec68a42aa9e4e79d528937da1a256b3e596df2",
+        "replay_sha256": "685325ea954871b6bc5ded62d61f4ba4a7d000f619fcb602d224fed35cfd372d",
+        "lines": 2434,
+        "branches": 807,
+        "functions": 75
+      },
+      {
+        "artifact": 17952983315,
+        "coverage_sha256": "16599b18239f6bc515bcdc594e2bef2e8ade1486249720ce12eaffee0ec52a8c",
+        "replay_sha256": "48bb5927850f303eab4d2e0316ec68a42aa9e4e79d528937da1a256b3e596df2",
+        "lines": 2449,
+        "branches": 823,
+        "functions": 75
+      },
+      {
+        "artifact": 17955409300,
+        "coverage_sha256": "b8fc57c70d0b5e718ead735775875e14e62fcc7a8e2e370ab24024f537455951",
+        "replay_sha256": "16599b18239f6bc515bcdc594e2bef2e8ade1486249720ce12eaffee0ec52a8c",
+        "lines": 2510,
+        "branches": 846,
+        "functions": 75
+      },
+      {
+        "artifact": 17994268812,
+        "coverage_sha256": "082ed7bc051f5c0a18ddd0d0f5a9d220c84eb9a1ea812521455efa8028dece13",
+        "replay_sha256": "b8fc57c70d0b5e718ead735775875e14e62fcc7a8e2e370ab24024f537455951",
+        "lines": 2549,
+        "branches": 927,
+        "functions": 75
+      },
+      {
+        "artifact": 18001790304,
+        "coverage_sha256": "ad9a409d1a96ca082e474c205107ca441b2732d52aa4070649cdedfbec27e589",
+        "replay_sha256": "082ed7bc051f5c0a18ddd0d0f5a9d220c84eb9a1ea812521455efa8028dece13",
+        "lines": 2570,
+        "branches": 1178,
+        "functions": 75
+      }
+    ],
+    "SPHINCSPLUS": [
+      {
+        "artifact": 17873020824,
+        "coverage_sha256": "4e2e13b596fefad3276f8647440a6762a5b365bf4196e7b79bfad48fc4ed3307",
+        "lines": 2313,
+        "branches": 745,
+        "functions": 73
+      },
+      {
+        "artifact": 17889403710,
+        "coverage_sha256": "189c2ed3ed37b3923fbb1aa35339ac926624ef362cc8289dfb5f195bc52705e7",
+        "replay_sha256": "4e2e13b596fefad3276f8647440a6762a5b365bf4196e7b79bfad48fc4ed3307",
+        "lines": 2358,
+        "branches": 774,
+        "functions": 75
+      },
+      {
+        "artifact": 17936662222,
+        "coverage_sha256": "f3fdc2c4d4277300eacee350836d9fef7326f9f6ffa409e9ddc3a6cf7bbb24a8",
+        "replay_sha256": "189c2ed3ed37b3923fbb1aa35339ac926624ef362cc8289dfb5f195bc52705e7",
+        "lines": 2364,
+        "branches": 784,
+        "functions": 75
+      },
+      {
+        "artifact": 17942284408,
+        "coverage_sha256": "0df16e89d5e30715a19d23f0def0782c49af96b605d8886b43ccd0962ef4a040",
+        "replay_sha256": "f3fdc2c4d4277300eacee350836d9fef7326f9f6ffa409e9ddc3a6cf7bbb24a8",
+        "lines": 2434,
+        "branches": 807,
+        "functions": 75
+      },
+      {
+        "artifact": 17953625582,
+        "coverage_sha256": "b5986a4bc2ba812ffb2b7168194cbdaae91346e0879bf9845ab4621fe5ee9f6e",
+        "replay_sha256": "0df16e89d5e30715a19d23f0def0782c49af96b605d8886b43ccd0962ef4a040",
+        "lines": 2449,
+        "branches": 823,
+        "functions": 75
+      },
+      {
+        "artifact": 17956805396,
+        "coverage_sha256": "5d0d1a23ce88cd085bf1176f1305a53291957a31d561c459b93d0df88868612c",
+        "replay_sha256": "b5986a4bc2ba812ffb2b7168194cbdaae91346e0879bf9845ab4621fe5ee9f6e",
+        "lines": 2510,
+        "branches": 846,
+        "functions": 75
+      },
+      {
+        "artifact": 17994741975,
+        "coverage_sha256": "438485046fef4895cbf573d7887141501ded674e019ce0214cb50c8ac1c5de63",
+        "replay_sha256": "5d0d1a23ce88cd085bf1176f1305a53291957a31d561c459b93d0df88868612c",
+        "lines": 2549,
+        "branches": 927,
+        "functions": 75
+      },
+      {
+        "artifact": 18000214334,
+        "coverage_sha256": "24c25ae60ef53cc39f431799f271fa04dcfdbdb8c835f849c799942f9f773431",
+        "replay_sha256": "438485046fef4895cbf573d7887141501ded674e019ce0214cb50c8ac1c5de63",
+        "lines": 2570,
+        "branches": 1178,
+        "functions": 75
+      }
+    ]
+  }
 }

@@ -61,19 +61,19 @@
  * \file query.h
  * \brief MCEL query API for filtering and searching records
  * 
- * This module provides rich query capabilities over MCEL records with support
- * for filtering by time range, record type, flags, and indexed keys. Query
- * execution automatically selects the most efficient strategy based on available
- * indices and filter selectivity.
+ * Queries return zero-based positions in the supplied header array. These
+ * positions differ from the byte offsets returned by storage callbacks.
  *
- * Query strategies (selected automatically):
- * - Index lookup: O(1) for unique key queries with primary index
- * - Index scan: O(k) where k is number of index entries matching filter
- * - Ledger scan: O(n) where n is total number of records
+ * A nonempty search key and a matching index select keyed lookup. The
+ * caller supplies an index covering the same records in the same order.
+ * Lookup filters candidates by header fields and retains index traversal
+ * order. All other queries scan headers. The index scan strategy currently
+ * delegates to the ledger scan. Scans do not evaluate a search key.
  *
- * Pagination is supported through offset and limit parameters. Results are
- * returned as arrays of record positions that can be used to retrieve full
- * record data from storage.
+ * Both paths skip offset matches before applying the limit. A zero limit
+ * requests every remaining match. A limit bounds the number of returned
+ * positions. Temporary storage can still scale with the candidate count.
+ * Keep inputs stable for the call and serialize changes to a shared index.
  */
 
 /*!
@@ -90,7 +90,7 @@
 
 /*!
  * \def MCEL_QUERY_LIMIT_MAX
- * \brief The maximum number of results that can be returned in a single query.
+ * \brief Optional application limit. Set \c limit explicitly to apply this value.
  */
 #define MCEL_QUERY_LIMIT_MAX 10000U
 
@@ -100,13 +100,13 @@
  *
  * \details
  * This structure defines the filter criteria for a ledger query. Filters are
- * applied with AND logic (all specified conditions must match). Fields set to
- * zero or NULL are ignored.
+ * combined by logical AND for the selected strategy. Header criteria set to
+ * zero are inactive. The key identifier is active only when \c filterbykeyid is set.
  */
 MCEL_EXPORT_API typedef struct mcel_query_filter
 {
-	uint8_t keyid[MCEL_RECORD_KEYID_SIZE]; /*!< Record keyid must match (if filter_by_keyid set) */
-	uint8_t* searchkey; /*!< Index key to search (NULL = no key filter) */
+	uint8_t keyid[MCEL_RECORD_KEYID_SIZE]; /*!< Record keyid must match (if filterbykeyid is set) */
+	uint8_t* searchkey; /*!< Borrowed index key for keyed lookup (NULL disables lookup) */
 	uint64_t afterts; /*!< Include records after this timestamp (0 = no filter) */
 	uint64_t beforets; /*!< Include records before this timestamp (0 = no filter) */
 	uint64_t limit; /*!< Return at most this many results (0 = no limit) */
@@ -116,7 +116,7 @@ MCEL_EXPORT_API typedef struct mcel_query_filter
 	uint16_t requiredflags; /*!< Record flags must have these bits set (0 = no filter) */
 	uint16_t excludedflags; /*!< Record flags must NOT have these bits set (0 = no filter) */
 	uint8_t filterbykeyid; /*!< Non-zero to filter by keyid field */
-	uint8_t reverseorder; /*!< Non-zero for reverse chronological order */
+	uint8_t reverseorder; /*!< Nonzero scans headers from last to first. Keyed lookup retains index order. */
 } mcel_query_filter;
 
 /*!
@@ -132,7 +132,7 @@ MCEL_EXPORT_API typedef struct mcel_query_result
 {
 	uint64_t* recpositions; /*!< Array of matching record positions */
 	uint64_t querytimeus; /*!< Query execution time in microseconds */
-	uint64_t totalmatches; /*!< Total matching records (if counted) */
+	uint64_t totalmatches; /*!< All filtered candidates for lookup. A truncated scan counts only skipped and returned matches. */
 	size_t count; /*!< Number of results returned */
 	uint8_t hasmore; /*!< Non-zero if more results exist beyond limit */
 	uint8_t usedindex; /*!< Non-zero if query used an index */
@@ -145,17 +145,17 @@ MCEL_EXPORT_API typedef struct mcel_query_result
 typedef enum mcel_query_strategy
 {
 	mcel_query_strategy_index_lookup = 1U, /*!< Direct index lookup by key */
-	mcel_query_strategy_index_scan = 2U, /*!< Scan index entries */
+	mcel_query_strategy_index_scan = 2U, /*!< Reserved for index scans. Currently uses the ledger scan. */
 	mcel_query_strategy_ledger_scan = 3U /*!< Full ledger scan */
 } mcel_query_strategy;
 
 /*!
  * \brief Execute a query against ledger records.
  *
- * \param result A pointer to the result structure to populate.
+ * \param result Caller-owned output. Dispose any previous positions with \c mcel_query_result_dispose before reuse.
  * \param recheaders [const] Array of record header pointers.
- * \param recpayloads [const] Array of record payload pointers (may be NULL).
- * \param payloadlens [const] Array of payload lengths (may be NULL if payloads NULL).
+ * \param recpayloads Reserved for payloads. Currently unused and may be NULL.
+ * \param payloadlens Reserved for payload lengths. Currently unused and may be NULL.
  * \param reccount The total number of records in the ledger.
  * \param filter [const] A pointer to the query filter structure.
  * \param index [const] A pointer to an optional index (NULL for no index).
@@ -166,7 +166,7 @@ MCEL_EXPORT_API bool mcel_query_execute(mcel_query_result* result, const void** 
                                         size_t reccount, const mcel_query_filter* filter, const mcel_index* index);
 
 /*!
- * \brief Count matching records without retrieving positions.
+ * \brief Count header matches across all records, independent of index keys, offset and limit.
  *
  * \param countout A pointer to receive the count of matching records.
  * \param recheaders [const] Array of record header pointers.

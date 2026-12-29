@@ -108,8 +108,8 @@ MCEL_EXPORT_API typedef struct mcel_anchor_reference
  * The anchor commitment binds a checkpoint commitment to an opaque external anchor
  * reference that is canonically encoded by the caller.
  *
- * \param output A pointer to the output commitment array of size \c MCEL_BLOCK_HASH_SIZE.
- * \param chkcommit [const] A pointer to the checkpoint commitment array of size \c MCEL_BLOCK_HASH_SIZE.
+ * \param output A pointer to the output commitment array of size \c MCEL_ANCHOR_HASH_SIZE.
+ * \param chkcommit [const] A pointer to the checkpoint commitment array of size \c MCEL_ANCHOR_HASH_SIZE.
  * \param anchref [const] A pointer to the serialized anchor reference bytes.
  * \param reflen The length of the anchor reference in bytes.
  *
@@ -122,7 +122,7 @@ MCEL_EXPORT_API bool mcel_anchor_commit(uint8_t* output, const uint8_t* chkcommi
  *
  * \param output A pointer to the output buffer.
  * \param outlen The length of the output buffer in bytes.
- * \param anchor [const] A pointer to the anchor reference structure.
+ * \param anchor [const] Borrowed reference. Set version to \c MCEL_ANCHOR_REFERENCE_VERSION and reserved to zero before encoding.
  *
  * \return Returns true if the reference was encoded successfully, false on failure.
  */
@@ -131,8 +131,8 @@ MCEL_EXPORT_API bool mcel_anchor_reference_encode(uint8_t* output, size_t outlen
 /*!
  * \brief Get the required buffer size for an encoded MCEL anchor reference.
  *
- * \param cidlen The chain identifier length in bytes.
- * \param reflen The reference length in bytes.
+ * \param cidlen The chain identifier length in bytes (1 to 65535).
+ * \param reflen The reference length in bytes (1 to 65535).
  *
  * \return The required encoded size in bytes, or 0 on error.
  */

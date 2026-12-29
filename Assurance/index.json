@@ -60,7 +60,7 @@
       "analytical"
     ],
     "scoped_requirements": 9,
-    "documentation_observation": "query.h describes 10,000 as a maximum. The implementation accepts a caller-selected limit and treats zero as unlimited."
+    "documentation_observation": "The API reference now describes MCEL_QUERY_LIMIT_MAX as an optional application limit. The query uses the caller’s limit and zero requests all remaining matches."
   },
   "records": {
     "report": "README.md",
@@ -71,7 +71,8 @@
     "model": "Formal/MCEL.spthy",
     "dispositions": "dispositions.json",
     "dependencies": "dependencies.json",
-    "integrity": "SHA256SUMS"
+    "integrity": "SHA256SUMS",
+    "archives": "Results/Archives/"
   },
   "public_campaign": {
     "status": "concluded_with_scoped_acceptance",
@@ -84,5 +85,48 @@
     ],
     "coverage": "scoped_accepted",
     "full_qualification": "blocked"
+  },
+  "review": {
+    "date": "2026-12-28",
+    "scope": "Public source changes, functional API and specification correspondence, and verification of retained hosted records.",
+    "input_revision": "dec2b784365473bf13c8b94bc4683f7bf8305961",
+    "source_tree_before": "553b067f6ca6ab29d9137f21ee97231424dcd05d",
+    "source_tree_after": "2aa9b1afc35ecc349512f1de8deb49f9fc63afd9",
+    "product_change": "documentation_only",
+    "production_files": 15,
+    "translation_units": 7,
+    "function_definitions": 75,
+    "exported_functions": 65,
+    "reference_api": "QRCS-MCEL-TS 1.2 Annex B",
+    "local_comparison": {
+      "platform": "Linux x86_64",
+      "compiler": "GCC 14.2.0",
+      "flags": "-std=gnu11 -O3 -DNDEBUG -fPIC -Wall -Wextra -Wpedantic -Werror",
+      "profile_defines": [
+        "MCEL_CONFIG_DILITHIUM",
+        "MCEL_CONFIG_SPHINCSPLUS"
+      ],
+      "qsc": "9f152147ba5cec62b443753dad9df3e1886da880",
+      "matching_preprocessed_units": 14,
+      "matching_object_files": 14,
+      "scope": "For each profile and unit the assessed and revised builds produced identical preprocessed text and object bytes. This local comparison adds no hosted execution or timing result."
+    },
+    "hosted_evidence": {
+      "runs": 13,
+      "registered_jobs": 26,
+      "platform_jobs": 6,
+      "archive_digests_verified": 32,
+      "archive_members": 390,
+      "internal_manifests": 26,
+      "internal_member_digests_verified": 358,
+      "text_members_verified_against_archives": 177,
+      "workflow_coverage_links_verified": 14,
+      "coverage_links_restored": 8,
+      "baseline_members_restored": 6,
+      "property_job_references_verified": 186,
+      "qsc_component_records_verified": 8
+    },
+    "new_qualification_jobs": 0,
+    "acceptance_change": "none"
   }
 }

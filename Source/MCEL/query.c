@@ -400,10 +400,10 @@ static bool execute_ledger_scan(mcel_query_result* result, const void** recheade
 /*!
  * \brief Execute a query against ledger records.
  *
- * \param result A pointer to the result structure to populate.
+ * \param result Caller-owned output. Dispose any previous positions with \c mcel_query_result_dispose before reuse.
  * \param recheaders [const] Array of record header pointers.
- * \param recpayloads [const] Array of record payload pointers (may be NULL).
- * \param payloadlens [const] Array of payload lengths (may be NULL if payloads NULL).
+ * \param recpayloads Reserved for payloads. Currently unused and may be NULL.
+ * \param payloadlens Reserved for payload lengths. Currently unused and may be NULL.
  * \param reccount The total number of records in the ledger.
  * \param filter [const] A pointer to the query filter structure.
  * \param index [const] A pointer to an optional index (NULL for no index).
@@ -476,7 +476,7 @@ bool mcel_query_execute(mcel_query_result* result, const void** recheaders, uint
 }
 
 /*!
- * \brief Count matching records without retrieving positions.
+ * \brief Count header matches across all records, independent of index keys, offset and limit.
  *
  * \param countout A pointer to receive the count of matching records.
  * \param recheaders [const] Array of record header pointers.

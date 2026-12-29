@@ -95,7 +95,7 @@ const char* mcel_domain_to_name(mcel_domain_types domain)
 /*!
  * \brief Compute a 32-byte MCEL domain-separated digest using cSHAKE-256.
  *
- * \param output A pointer to the output hash array of size \c MCEL_BLOCK_HASH_SIZE.
+ * \param output A pointer to the output hash array of size \c MCEL_DOMAIN_HASH_SIZE.
  * \param domain The MCEL domain identifier.
  * \param msg [const] A pointer to the message bytes.
  * \param msglen The length of the message in bytes.

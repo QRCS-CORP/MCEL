@@ -12,6 +12,10 @@
     "supplement.log": {
       "sha256": "be8815ea483abb5e22a80c427fd321b5ab99556d5dddaa179451982c79d14c73",
       "text": "QRCS MCEL supplemental regression\n[PASS] Generated signing pair\n[PASS] Checkpoint head snapshot\n[PASS] Checkpoint policy\n[PASS] Time and key query\nSummary: four checks passed.\n"
+    },
+    "baseline.txt": {
+      "sha256": "beb21ae0ccef4c4bfa5e964d4f271efef340a5fc3d1098557d09639eeb8b5dfe",
+      "text": "17873020824 8dd2934846d3920a0e009ba3da4386d55a9c3b6bd9e09ed9182421a965d41b78\n"
     }
   }
 }

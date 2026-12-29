@@ -187,7 +187,7 @@ bool mcel_block_encode(uint8_t* output, size_t outlen, const mcel_block_header* 
  *
  * \param reccount The number of record commitments in the block.
  *
- * \return The required buffer size in bytes for \c mcel_encode_block or 0 on error.
+ * \return The required buffer size in bytes for \c mcel_block_encode or 0 on error.
  */
 size_t mcel_block_encoded_size(size_t reccount)
 {
@@ -293,7 +293,7 @@ bool mcel_block_seal(uint8_t* blkroot, uint8_t* blkcommit, const mcel_block_head
  * \param outheadcommit A pointer to the output last (head) checkpoint commitment array of size \c MCEL_BLOCK_HASH_SIZE.
  * \param items [const] A pointer to the ordered audit item array (oldest to newest).
  * \param itemcount The number of audit items in the array.
- * \param publickey [const] A pointer to the Dilithium public key array.
+ * \param publickey [const] Borrowed verification key of \c MCEL_ASYMMETRIC_VERIFY_KEY_SIZE bytes.
  *
  * \return Returns true if the audit path was verified successfully.
  */
@@ -370,7 +370,7 @@ bool mcel_checkpoint_audit_path_verify(uint8_t* outheadcommit, const mcel_checkp
  *
  * \param siglen The length of the signed commitment message in bytes.
  *
- * \return The required buffer size in bytes for \c mcel_encode_checkpoint_bundle or 0 on error.
+ * \return The required buffer size in bytes for \c mcel_checkpoint_bundle_encode or 0 on error.
  */
 size_t mcel_checkpoint_bundle_encoded_size(size_t siglen)
 {
@@ -460,7 +460,7 @@ bool mcel_checkpoint_bundle_encode(uint8_t* output, size_t outlen, const mcel_ch
  * \param prevcommit A pointer to the output previous checkpoint commitment array of size \c MCEL_BLOCK_HASH_SIZE.
  * \param bundle [const] A pointer to the serialized checkpoint bundle.
  * \param bundlelen The length of the serialized bundle in bytes.
- * \param publickey [const] A pointer to the Dilithium public key array.
+ * \param publickey [const] Borrowed verification key of \c MCEL_ASYMMETRIC_VERIFY_KEY_SIZE bytes.
  *
  * \return Returns true if the bundle was verified successfully.
  */
@@ -633,10 +633,10 @@ bool mcel_checkpoint_commit(uint8_t* output, const mcel_checkpoint_header* heade
  *
  * \param firstroot [const] The older tree root hash.
  * \param secondroot [const] The newer tree root hash.
- * \param first The older tree size (leaf count), must be > 0 and < second.
- * \param second The newer tree size (leaf count), must be > first.
- * \param proof [const] The consistency proof buffer (concatenated hashes).
- * \param prooflen The length of the proof buffer in bytes.
+ * \param first Positive leaf count of the older tree.
+ * \param second Leaf count of the newer tree, at least \c first.
+ * \param proof [const] Ordered leaf commitments of the newer tree. May be NULL for an empty witness.
+ * \param prooflen Exactly 32 times \c second bytes, or zero for equal counts and equal roots.
  *
  * \return Returns true if the consistency proof is valid.
  */
@@ -777,9 +777,9 @@ bool mcel_checkpoint_encode_header(uint8_t* output, const mcel_checkpoint_header
  * \brief Generate a MCEL Merkle consistency proof between two tree sizes.
  *
  * \param proof A pointer to the output proof buffer.
- * \param prooflen The length of the output proof buffer in bytes.
- * \param leaves [const] A pointer to the leaf hash array (new_count * MCEL_BLOCK_HASH_SIZE).
- * \param oldcount The leaf count of the older tree (must be <= new_count).
+ * \param prooflen Capacity of at least 32 times \c newcount bytes, including when the counts are equal.
+ * \param leaves [const] A pointer to the leaf hash array (newcount * MCEL_BLOCK_HASH_SIZE).
+ * \param oldcount Positive leaf count of the older tree, at most \c newcount.
  * \param newcount The leaf count of the newer tree.
  *
  * \return Returns true if the proof was generated successfully.
@@ -821,7 +821,7 @@ bool mcel_checkpoint_prove_consistency(uint8_t* proof, size_t prooflen, const ui
  * \param header [const] A pointer to the checkpoint header structure.
  * \param blkroot [const] A pointer to the sealed block Merkle root array of size \c MCEL_BLOCK_HASH_SIZE.
  * \param prevcommit [const] A pointer to the previous checkpoint commitment array of size \c MCEL_BLOCK_HASH_SIZE.
- * \param privatekey [const] A pointer to the Dilithium private key array.
+ * \param privatekey [const] Borrowed signing key of \c MCEL_ASYMMETRIC_SIGNING_KEY_SIZE bytes.
  * \param rng_generate A pointer to a secure RNG function.
  *
  * \return Returns true if the checkpoint was sealed successfully.
@@ -858,12 +858,12 @@ bool mcel_checkpoint_seal(uint8_t* chkcommit, uint8_t* sigcommit, size_t* siglen
 }
 
 /*!
- * \brief Sign a MCEL checkpoint commitment using Dilithium.
+ * \brief Sign a MCEL checkpoint commitment using the configured signature profile.
  *
  * \param sigcommit A pointer to the signed commitment output buffer of size \c MCEL_CHECKPOINT_SIGNED_COMMIT_SIZE.
  * \param siglen A pointer to the returned signed message length in bytes.
  * \param chkcommit [const] A pointer to the checkpoint commitment array of size \c MCEL_BLOCK_HASH_SIZE.
- * \param privatekey [const] A pointer to the Dilithium private key array.
+ * \param privatekey [const] Borrowed signing key of \c MCEL_ASYMMETRIC_SIGNING_KEY_SIZE bytes.
  * \param rng_generate A pointer to a secure RNG function.
  *
  * \return Returns true if the commitment was signed successfully.
@@ -894,13 +894,13 @@ bool mcel_checkpoint_sign(uint8_t* sigcommit, size_t* siglen, const uint8_t* chk
 }
 
 /*!
- * \brief Verify a MCEL signed checkpoint commitment using Dilithium.
+ * \brief Verify a MCEL signed checkpoint commitment using the configured signature profile.
  *
  * \param chkcommit A pointer to the output checkpoint commitment array of size \c MCEL_BLOCK_HASH_SIZE.
  * \param commitlen A pointer to the returned commitment length in bytes.
  * \param sigcommit [const] A pointer to the signed commitment message.
  * \param siglen The signed message length in bytes.
- * \param publickey [const] A pointer to the Dilithium public key array.
+ * \param publickey [const] Borrowed verification key of \c MCEL_ASYMMETRIC_VERIFY_KEY_SIZE bytes.
  *
  * \return Returns true if the signature was verified successfully.
  */

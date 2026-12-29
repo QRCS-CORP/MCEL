@@ -343,7 +343,7 @@ bool mcel_index_insert(mcel_index* index, const uint8_t* key, size_t keylen, uin
  * \param index [const] A pointer to the index structure.
  * \param key [const] A pointer to the key bytes to search for.
  * \param keylen The key length in bytes.
- * \param positionsout A pointer to receive the allocated array of positions.
+ * \param positionsout Caller receives NULL for no matches. Release a returned array with \c qsc_memutils_alloc_free.
  * \param countout A pointer to receive the number of matching positions.
  *
  * \return Returns true if the lookup succeeded (even if no matches found).

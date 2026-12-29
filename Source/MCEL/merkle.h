@@ -88,7 +88,7 @@
  * \param oldcount The leaf count of the older tree.
  * \param newcount The leaf count of the newer tree.
  *
- * \return The required proof size in bytes or 0 on error.
+ * \return The full vector size in bytes (32 times \c newcount), or zero on error.
  */
 MCEL_EXPORT_API size_t mcel_merkle_consistency_proof_size(size_t oldcount, size_t newcount);
 
@@ -97,7 +97,7 @@ MCEL_EXPORT_API size_t mcel_merkle_consistency_proof_size(size_t oldcount, size_
  *
  * \param count The number of leaves in the tree.
  *
- * \return The required proof size in bytes, or 0 on error.
+ * \return The raw path size in bytes (32 per level), or zero for a singleton or unsupported size.
  */
 MCEL_EXPORT_API size_t mcel_merkle_proof_size(size_t count);
 
@@ -105,8 +105,8 @@ MCEL_EXPORT_API size_t mcel_merkle_proof_size(size_t count);
  * \brief Generate a MCEL Merkle membership proof for a leaf index.
  *
  * \param proof A pointer to the output proof buffer.
- * \param prooflen The length of the output proof buffer in bytes.
- * \param leaves [const] A pointer to the leaf hash array (count * MCEL_BLOCK_HASH_SIZE).
+ * \param prooflen Output capacity in bytes, at least \c mcel_merkle_proof_size(count) for two or more leaves.
+ * \param leaves [const] A pointer to the leaf hash array (count * MCEL_MERKLE_HASH_SIZE).
  * \param count The number of leaves in the array.
  * \param index The leaf index to prove (0..count-1).
  *
@@ -117,10 +117,10 @@ MCEL_EXPORT_API bool mcel_merkle_prove_member(uint8_t* proof, size_t prooflen, c
 /*!
  * \brief Verify a MCEL Merkle membership proof for a leaf hash.
  *
- * \param root A pointer to the Merkle root array of size \c MCEL_BLOCK_HASH_SIZE.
- * \param leaf [const] A pointer to the leaf hash array of size \c MCEL_BLOCK_HASH_SIZE.
+ * \param root A pointer to the Merkle root array of size \c MCEL_MERKLE_HASH_SIZE.
+ * \param leaf [const] A pointer to the leaf hash array of size \c MCEL_MERKLE_HASH_SIZE.
  * \param proof [const] A pointer to the proof buffer containing sibling hashes.
- * \param prooflen The length of the proof buffer in bytes.
+ * \param prooflen Input capacity in bytes, at least \c mcel_merkle_proof_size(count) for two or more leaves.
  * \param count The number of leaves in the tree.
  * \param index The leaf index being proven (0..count-1).
  *
@@ -131,8 +131,8 @@ MCEL_EXPORT_API bool mcel_merkle_member_verify(const uint8_t* root, const uint8_
 /*!
  * \brief Compute the MCEL Merkle root from an ordered list of leaf hashes.
  *
- * \param root A pointer to the output root hash array of size \c MCEL_BLOCK_HASH_SIZE.
- * \param leaves [const] A pointer to an array of leaf hashes, each of size \c MCEL_BLOCK_HASH_SIZE.
+ * \param root A pointer to the output root hash array of size \c MCEL_MERKLE_HASH_SIZE.
+ * \param leaves [const] A pointer to an array of leaf hashes, each of size \c MCEL_MERKLE_HASH_SIZE.
  * \param count The number of leaves in the array.
  *
  * \return Returns true if the Merkle root was computed successfully.
@@ -142,7 +142,7 @@ MCEL_EXPORT_API bool mcel_merkle_root(uint8_t* root, const uint8_t* leaves, size
 /*!
  * \brief Compute the MCEL Merkle root hash.
  *
- * \param output A pointer to the output root hash array of size \c MCEL_BLOCK_HASH_SIZE.
+ * \param output A pointer to the output root hash array of size \c MCEL_MERKLE_HASH_SIZE.
  * \param domain The MCEL domain identifier.
  *
  * \return Returns true if the Merkle root was computed successfully.
@@ -152,9 +152,9 @@ MCEL_EXPORT_API bool mcel_merkle_root_hash(uint8_t* output, mcel_domain_types do
 /*!
  * \brief Compute the MCEL Merkle node hash.
  *
- * \param output A pointer to the output node hash array of size \c MCEL_BLOCK_HASH_SIZE.
- * \param left A pointer to left node hash \c MCEL_BLOCK_HASH_SIZE.
- * \param right A pointer to right node hash \c MCEL_BLOCK_HASH_SIZE.
+ * \param output A pointer to the output node hash array of size \c MCEL_MERKLE_HASH_SIZE.
+ * \param left A pointer to left node hash \c MCEL_MERKLE_HASH_SIZE.
+ * \param right A pointer to right node hash \c MCEL_MERKLE_HASH_SIZE.
  *
  * \return Returns true if the Merkle root was computed successfully.
  */

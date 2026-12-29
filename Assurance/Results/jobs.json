@@ -48,7 +48,8 @@
       "Record length and known-head integrity checks."
     ],
     "evidence": "Results/Evidence/17872556207.json",
-    "role": "product"
+    "role": "product",
+    "archive": "Results/Archives/17872556207.zip"
   },
   {
     "id": "MCEL-SPHINCSPLUS",
@@ -99,7 +100,8 @@
       "Record length and known-head integrity checks."
     ],
     "evidence": "Results/Evidence/17873020824.json",
-    "role": "product"
+    "role": "product",
+    "archive": "Results/Archives/17873020824.zip"
   },
   {
     "id": "MCEL-CHECKPOINT",
@@ -122,7 +124,8 @@
     ],
     "model_sha256": "c83b0c1d5730126a898f72a1c5a8f322bf5667af789ccc65488113874ae1df13",
     "evidence": "Results/Evidence/17872706069.json",
-    "role": "product"
+    "role": "product",
+    "archive": "Results/Archives/17872706069.zip"
   },
   {
     "id": "MCEL-SUP-DILITHIUM",
@@ -144,7 +147,9 @@
       "Time and key query"
     ],
     "evidence": "Results/Evidence/17889701832.json",
-    "role": "product"
+    "role": "product",
+    "prior_coverage_artifact": 17872556207,
+    "archive": "Results/Archives/17889701832.zip"
   },
   {
     "id": "MCEL-SUP-SPHINCSPLUS",
@@ -166,7 +171,9 @@
       "Time and key query"
     ],
     "evidence": "Results/Evidence/17889403710.json",
-    "role": "product"
+    "role": "product",
+    "prior_coverage_artifact": 17873020824,
+    "archive": "Results/Archives/17889403710.zip"
   },
   {
     "id": "MCEL-SAN-DILITHIUM",
@@ -221,7 +228,8 @@
       "Time and key query"
     ],
     "evidence": "Results/Evidence/17893039515.json",
-    "role": "product"
+    "role": "product",
+    "archive": "Results/Archives/17893039515.zip"
   },
   {
     "id": "MCEL-SAN-SPHINCSPLUS",
@@ -276,7 +284,8 @@
       "Time and key query"
     ],
     "evidence": "Results/Evidence/17893009658.json",
-    "role": "product"
+    "role": "product",
+    "archive": "Results/Archives/17893009658.zip"
   },
   {
     "id": "MCEL-WIRE-SPHINCSPLUS",
@@ -301,7 +310,9 @@
     ],
     "fixture_sha256": "79c3b7c90f6396a663265b72b673f7b34a250983450d0304a055ddd7a494ba91",
     "evidence": "Results/Evidence/17936662222.json",
-    "role": "product"
+    "role": "product",
+    "prior_coverage_artifact": 17889403710,
+    "archive": "Results/Archives/17936662222.zip"
   },
   {
     "id": "MCEL-WIRE-DILITHIUM",
@@ -326,7 +337,9 @@
     ],
     "fixture_sha256": "79c3b7c90f6396a663265b72b673f7b34a250983450d0304a055ddd7a494ba91",
     "evidence": "Results/Evidence/17936973400.json",
-    "role": "product"
+    "role": "product",
+    "prior_coverage_artifact": 17889701832,
+    "archive": "Results/Archives/17936973400.zip"
   },
   {
     "id": "MCEL-CONTRACT-SPHINCSPLUS",
@@ -352,7 +365,9 @@
       "PROOF-01"
     ],
     "evidence": "Results/Evidence/17942284408.json",
-    "role": "product"
+    "role": "product",
+    "prior_coverage_artifact": 17936662222,
+    "archive": "Results/Archives/17942284408.zip"
   },
   {
     "id": "MCEL-CONTRACT-DILITHIUM",
@@ -378,7 +393,9 @@
       "PROOF-01"
     ],
     "evidence": "Results/Evidence/17943135149.json",
-    "role": "product"
+    "role": "product",
+    "prior_coverage_artifact": 17936973400,
+    "archive": "Results/Archives/17943135149.zip"
   },
   {
     "id": "MCEL-SAN-DELTA-DILITHIUM",
@@ -411,7 +428,8 @@
     ],
     "fixture_sha256": "79c3b7c90f6396a663265b72b673f7b34a250983450d0304a055ddd7a494ba91",
     "evidence": "Results/Evidence/17943022431.json",
-    "role": "product"
+    "role": "product",
+    "archive": "Results/Archives/17943022431.zip"
   },
   {
     "id": "MCEL-SAN-DELTA-SPHINCSPLUS",
@@ -444,7 +462,8 @@
     ],
     "fixture_sha256": "79c3b7c90f6396a663265b72b673f7b34a250983450d0304a055ddd7a494ba91",
     "evidence": "Results/Evidence/17942503706.json",
-    "role": "product"
+    "role": "product",
+    "archive": "Results/Archives/17942503706.zip"
   },
   {
     "id": "MCEL-RESIDUAL-DILITHIUM",
@@ -470,7 +489,9 @@
       "KEY-01"
     ],
     "evidence": "Results/Evidence/17952983315.json",
-    "role": "product"
+    "role": "product",
+    "prior_coverage_artifact": 17943135149,
+    "archive": "Results/Archives/17952983315.zip"
   },
   {
     "id": "MCEL-RESIDUAL-SPHINCSPLUS",
@@ -496,7 +517,9 @@
       "KEY-01"
     ],
     "evidence": "Results/Evidence/17953625582.json",
-    "role": "product"
+    "role": "product",
+    "prior_coverage_artifact": 17942284408,
+    "archive": "Results/Archives/17953625582.zip"
   },
   {
     "id": "MCEL-SIZE-COMMON64",
@@ -518,7 +541,8 @@
       "SIZE-04"
     ],
     "evidence": "Results/Evidence/17952669947.json",
-    "role": "product"
+    "role": "product",
+    "archive": "Results/Archives/17952669947.zip"
   },
   {
     "id": "MCEL-EXCHANGE-DILITHIUM",
@@ -544,7 +568,8 @@
       "PAGE-04"
     ],
     "evidence": "Results/Evidence/17955409300.json",
-    "prior_coverage_artifact": 17952983315
+    "prior_coverage_artifact": 17952983315,
+    "archive": "Results/Archives/17955409300.zip"
   },
   {
     "id": "MCEL-EXCHANGE-SPHINCSPLUS",
@@ -570,7 +595,8 @@
       "PAGE-04"
     ],
     "evidence": "Results/Evidence/17956805396.json",
-    "prior_coverage_artifact": 17953625582
+    "prior_coverage_artifact": 17953625582,
+    "archive": "Results/Archives/17956805396.zip"
   },
   {
     "id": "MCEL-LEDGER-COMMON64",
@@ -591,7 +617,8 @@
       "COUNT-01",
       "OWN-01"
     ],
-    "evidence": "Results/Evidence/17956815243.json"
+    "evidence": "Results/Evidence/17956815243.json",
+    "archive": "Results/Archives/17956815243.zip"
   },
   {
     "id": "MCEL-INDEX-CLANG",
@@ -610,7 +637,8 @@
     "checks": [
       "INDEX-01"
     ],
-    "evidence": "Results/Evidence/17956740678.json"
+    "evidence": "Results/Evidence/17956740678.json",
+    "archive": "Results/Archives/17956740678.zip"
   },
   {
     "id": "MCEL-H04-QUALITY",
@@ -629,7 +657,8 @@
     "checks": [
       "H04-QUALITY"
     ],
-    "evidence": "Results/Evidence/17955389385.json"
+    "evidence": "Results/Evidence/17955389385.json",
+    "archive": "Results/Archives/17955389385.zip"
   },
   {
     "id": "MCEL-ANALYSIS-RECORDS",
@@ -648,7 +677,8 @@
     "checks": [
       "INVENTORY-01"
     ],
-    "evidence": "Results/Evidence/17956291380.json"
+    "evidence": "Results/Evidence/17956291380.json",
+    "archive": "Results/Archives/17956291380.zip"
   },
   {
     "id": "MCEL-COV-DELTA-DILITHIUM",
@@ -694,7 +724,8 @@
       "COV-27"
     ],
     "evidence": "Results/Evidence/17994268812.json",
-    "prior_coverage_artifact": 17955409300
+    "prior_coverage_artifact": 17955409300,
+    "archive": "Results/Archives/17994268812.zip"
   },
   {
     "id": "MCEL-COV-DELTA-SPHINCSPLUS",
@@ -740,7 +771,8 @@
       "COV-27"
     ],
     "evidence": "Results/Evidence/17994741975.json",
-    "prior_coverage_artifact": 17956805396
+    "prior_coverage_artifact": 17956805396,
+    "archive": "Results/Archives/17994741975.zip"
   },
   {
     "id": "MCEL-RELEASE-API-DILITHIUM",
@@ -815,7 +847,8 @@
       "API-56"
     ],
     "evidence": "Results/Evidence/18001790304.json",
-    "prior_coverage_artifact": 17994268812
+    "prior_coverage_artifact": 17994268812,
+    "archive": "Results/Archives/18001790304.zip"
   },
   {
     "id": "MCEL-RELEASE-API-SPHINCSPLUS",
@@ -890,6 +923,7 @@
       "API-56"
     ],
     "evidence": "Results/Evidence/18000214334.json",
-    "prior_coverage_artifact": 17994741975
+    "prior_coverage_artifact": 17994741975,
+    "archive": "Results/Archives/18000214334.zip"
   }
 ]

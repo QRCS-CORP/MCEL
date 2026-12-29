@@ -71,7 +71,7 @@
 
 /*!
 * \def MCEL_CONFIG_DILITHIUM_KYBER
-* \brief Sets the asymmetric cryptographic primitive-set to Dilithium/Kyber.
+* \brief Legacy compatibility marker. The signature profile is selected in \c mcel.h.
 */
 #define MCEL_CONFIG_DILITHIUM_KYBER
 

@@ -12,6 +12,10 @@
     "contract.log": {
       "sha256": "779dad1a183d0df4e9353214a0136f5d1f7743cbcce743c0102d01b4ba119278",
       "text": "MCEL storage and consumer contract qualification\n[PASS] STORE-01 record refusal and framing\n[PASS] STORE-02 history refusal before publication\n[PASS] STORE-03 overwrite refusal without head adoption\n[PASS] STORE-04 append-only head publication\n[PASS] PAGE-01 filtered interior page\n[PASS] PAGE-02 final offset and retained count\n[PASS] PAGE-03 empty secondary lookup\n[PASS] PROOF-01 exact capacity after short buffer\n8 of 8 contract checks passed\n"
+    },
+    "baseline.txt": {
+      "sha256": "5d5a0325c7fa1ca17f425de8808f9b631413a70cf9614a53ee3bfeda17ac3ec1",
+      "text": "17936973400 05cbd59799afbba96f9af65ec5fa828b2a6751e6abf2cd946332fb033c7970e7\n"
     }
   }
 }

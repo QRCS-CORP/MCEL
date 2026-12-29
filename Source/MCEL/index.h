@@ -132,11 +132,11 @@ MCEL_EXPORT_API typedef struct mcel_index_entry
  */
 MCEL_EXPORT_API typedef struct mcel_index
 {
-	uint8_t indexhash[MCEL_INDEX_HASH_SIZE]; /*!< Index integrity hash */
+	uint8_t indexhash[MCEL_INDEX_HASH_SIZE]; /*!< Optional hash storage. Creation clears it and updates leave it to the caller. */
 	mcel_index_entry** buckets; /*!< Hash table bucket array */
 	size_t bucketcount; /*!< Number of buckets */
 	size_t entrycount; /*!< Total number of entries */
-	uint64_t buildtimestamp; /*!< Index build time */
+	uint64_t buildtimestamp; /*!< Optional build time. Initialized to zero and maintained by the caller. */
 	uint64_t indexedthrough; /*!< Last processed record position; UINT64_MAX before the first nonempty batch */
 	uint8_t indextype; /*!< Index type (mcel_index_types) */
 } mcel_index;
@@ -195,7 +195,7 @@ MCEL_EXPORT_API bool mcel_index_insert(mcel_index* index, const uint8_t* key, si
  * \param index [const] A pointer to the index structure.
  * \param key [const] A pointer to the key bytes to search for.
  * \param keylen The key length in bytes.
- * \param positionsout A pointer to receive the allocated array of positions.
+ * \param positionsout Caller receives NULL for no matches. Release a returned array with \c qsc_memutils_alloc_free.
  * \param countout A pointer to receive the number of matching positions.
  *
  * \return Returns true if the lookup succeeded (even if no matches found).

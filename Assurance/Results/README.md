@@ -1,6 +1,6 @@
 # Reading the qualification evidence
 
-Each artifact number opens the original result text and its SHA-256 digest. The [job register](jobs.json) maps each record to the GitHub run, job, archive digest, runner, workflow revision and individual checks. Workflow links identify the exact source used by each job.
+Each artifact number opens selected result text and the SHA-256 digest of each selected member. The [original archives](Archives/) retain the complete outputs. The [job register](jobs.json) maps each record to the GitHub run, job, archive digest, runner, workflow revision and individual checks. Workflow links identify the exact source used by each job.
 
 ## Runtime records
 
@@ -46,6 +46,23 @@ The release API jobs used the retained profile counters to reproduce the prior L
 
 The 90% branch target applies to each profile across the seven units. The individual figures for `index.c` and `merkle.c` are 88.75% and 89.47% respectively. All outcomes remain in the totals. Follow `prior_coverage_artifact` in [jobs.json](jobs.json) to trace each merge and use [coverage.json](coverage.json) for the final measurements.
 
+### Cumulative counts
+
+The two profiles produced the same counts at each step. Each row gives the running totals for one profile. The instrumented reruns of earlier groups do not add a second copy of those groups.
+
+| Last input added | Functions | Lines | Branch outcomes |
+|---|---:|---:|---:|
+| Native suite | 73 | 2,313 | 745 |
+| Signing, head, policy and query | 75 | 2,358 | 774 |
+| Wire formats and policy contexts | 75 | 2,364 | 784 |
+| Storage, pagination and proofs | 75 | 2,434 | 807 |
+| Allocation, limits and provider checks | 75 | 2,449 | 823 |
+| Offline exchange and API checks | 75 | 2,510 | 846 |
+| Additional coverage groups | 75 | 2,549 | 927 |
+| Release API checks | 75 | 2,570 | 1,178 |
+
+The [coverage history](coverage.json) records the digest of each LLVM export. For each of the fourteen merges, the archived `replay.json` matches the previous archive’s `coverage.json` byte for byte. Each `baseline.txt` identifies that previous archive and its SHA-256 digest. The job register now includes all fourteen predecessor links.
+
 ## Common evidence
 
 | Method | Result | Reproduction source |
@@ -65,28 +82,76 @@ The [CodeQL inventory](Evidence/17956291380.json) preserves the six analyses fro
 
 [Six CTest records](platforms.json) contain the original LastTest.log text, source revisions and job links. Linux and Windows results come from the four completed native jobs at the assessed revision. The two macOS results come from the compatible revision identified in the report. These platform records confirm native behaviour and add no groups to the runtime count.
 
-## Check a record
+## Archive verification
 
-From the Assurance directory, verify the package manifest first. To verify the individual log bytes, decode each JSON text field as UTF-8 without changing line endings. This example checks every published text member, including the Windows records.
+On 28 December 2026 the review matched all 32 selected jobs to their successful GitHub job records across 13 runs. The job IDs, revisions, archive IDs and archive digests matched. The 26 job archives contain 358 members listed in their internal manifests, plus the 26 manifests. The six platform archives each contain one CTest log. The package preserves all 390 entries and provides 177 text members directly in JSON.
+
+Run these commands from the Assurance directory with Git line endings preserved. The first command checks the package. The Python example checks each original archive, all internal manifests, the selected text and the coverage history. It reads archives in place.
 
 ```sh
 sha256sum -c SHA256SUMS
 python3 - <<'PYTHON'
 import hashlib
 import json
+import zipfile
 from pathlib import Path
 
-records = json.loads(Path("Results/platforms.json").read_text(encoding="utf-8"))
-records.extend(json.loads(path.read_text(encoding="utf-8"))
-               for path in Path("Results/Evidence").glob("*.json"))
-for record in records:
-    for name, item in record["members"].items():
-        if hashlib.sha256(item["text"].encode("utf-8")).hexdigest() != item["sha256"]:
-            raise SystemExit(f"Digest mismatch in {name}")
-print(f"Verified member hashes in {len(records)} records")
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+def read(path):
+    return json.loads(Path(path).read_bytes())
+
+def check(condition, label):
+    if not condition:
+        raise SystemExit(f"Mismatch in {label}")
+
+jobs = read("Results/jobs.json")
+records = jobs + read("Results/platforms.json")
+archives = {row["artifact"]: row for row in records}
+check(len(records) == len(archives) == 32, "archive count")
+members = 0
+for row in records:
+    path = Path(row["archive"])
+    check(digest(path.read_bytes()) == row["archive_sha256"], path)
+    record = read(row["evidence"]) if "evidence" in row else row
+    with zipfile.ZipFile(path) as archive:
+        if "evidence" in row:
+            lines = archive.read("SHA256SUMS").decode().splitlines()
+            check(len(lines) + 1 == len(archive.namelist()), path)
+            for line in lines:
+                expected, name = line.split(maxsplit=1)
+                check(digest(archive.read(name.removeprefix("./"))) == expected, name)
+        for name, item in record["members"].items():
+            data = archive.read(name)
+            check(data == item["text"].encode() and digest(data) == item["sha256"], name)
+            members += 1
+check(members == 177, "text member count")
+
+coverage = read("Results/coverage.json")
+for profile, history in coverage["history"].items():
+    check(len(history) == 8, profile)
+    previous = None
+    for step in history:
+        row = archives[step["artifact"]]
+        check(row["profile"] == profile, profile)
+        with zipfile.ZipFile(row["archive"]) as archive:
+            export = archive.read("coverage.json")
+            check(digest(export) == step["coverage_sha256"], row["id"])
+            totals = json.loads(export)["data"][0]["totals"]
+            for metric in ("functions", "lines", "branches"):
+                check(totals[metric]["covered"] == step[metric], metric)
+            if previous is not None:
+                prior = archives[row["prior_coverage_artifact"]]
+                check(prior["artifact"] == previous["artifact"], row["id"])
+                baseline = archive.read("baseline.txt").decode().split()
+                check(baseline == [str(prior["artifact"]), prior["archive_sha256"]], row["id"])
+                check(digest(archive.read("replay.json")) == step["replay_sha256"]
+                      == previous["coverage_sha256"], row["id"])
+        previous = step
+    check(previous["artifact"] == coverage["profiles"][profile], profile)
+print(f"Verified {len(records)} archives, {members} text members and both coverage histories")
 PYTHON
 ```
-
-A member digest covers the original file bytes. The archive digest covers the entire GitHub ZIP, including files outside the published selection. The package manifest covers the files in this distribution.
 
 [Return to the assurance report](../README.md)

@@ -12,6 +12,10 @@
     "wire.log": {
       "sha256": "0857ed22fcdb203692ef70f2828e9d6b45fd1238ebb86584d267e68ec9e95e36",
       "text": "MCEL independent wire qualification\n[PASS] WIRE-01 record header encoding\n[PASS] WIRE-02 block header encoding\n[PASS] WIRE-03 checkpoint fields and encoding\n[PASS] WIRE-04 binary anchor slices and encoding\n[PASS] CTX-01 independent sequence histories\n[PASS] CTX-02 inclusive payload and record type policy\n6 of 6 wire checks passed\n"
+    },
+    "baseline.txt": {
+      "sha256": "acedf686a3e36fd03822fb1b2574289bd3402d3c322745afdc14f681583643b5",
+      "text": "17889403710 a8b7eb9555b2c661684dbd517948dae9061d314b845c6e199897cc4ad7ee062a\n"
     }
   }
 }

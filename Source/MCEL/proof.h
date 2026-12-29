@@ -68,15 +68,15 @@
  * Inclusion proofs consist of:
  * - The target record commitment hash
  * - An ordered path of sibling hashes from leaf to root
- * - Direction bits indicating left/right position at each level
+ * - One direction byte per level identifying the current node as left or right
  * - Ledger metadata (root, record count, timestamp)
  *
- * Proofs can be serialized for transmission and independently verified
- * against a known Merkle root. This enables selective disclosure scenarios
- * where a party can prove specific records exist without exposing the full
- * ledger history.
+ * A verifier uses a trusted root and leaf count to check a serialized proof
+ * without requesting the other records in the tree.
  *
- * Typical proof size is ~1KB for ledgers with millions of records.
+ * The encoding uses 90 fixed bytes, then all sibling hashes and then all
+ * direction bytes. At depth d it occupies 90 + 33d bytes, including 90
+ * bytes for a singleton (d = 0). The maximum depth is 32.
  */
 
 /*!
@@ -102,20 +102,20 @@
  * \brief The MCEL Merkle inclusion proof structure.
  *
  * \details
- * This structure contains all information needed to verify that a specific
- * record exists in a ledger state. The proof includes the sibling hashes
- * needed to reconstruct the path from leaf to root, along with direction
- * bits indicating whether each sibling is on the left or right.
+ * The path runs from the leaf toward the root. Each direction byte gives the
+ * side of the current node before combining it with its sibling. The caller
+ * checks the leaf and position against the intended record and supplies the
+ * expected root and count independently.
  */
 MCEL_EXPORT_API typedef struct mcel_merkle_proof
 {
 	uint8_t merkleroot[MCEL_BLOCK_HASH_SIZE]; /*!< Ledger Merkle root at proof time */
 	uint8_t recordhash[MCEL_BLOCK_HASH_SIZE]; /*!< Target record commitment hash */
 	uint8_t** pathhashes; /*!< Array of sibling hash pointers */
-	uint8_t* pathdirections; /*!< Direction bits (0=left, 1=right) */
+	uint8_t* pathdirections; /*!< Current node at each level (0 for left, 1 for right) */
 	uint64_t ledgerrecordcount; /*!< Total records in ledger */
 	uint64_t recordposition; /*!< Position of target record */
-	uint64_t prooftimestamp; /*!< Proof generation timestamp */
+	uint64_t prooftimestamp; /*!< Generation time in epoch seconds, supplied as metadata */
 	size_t pathlength; /*!< Number of hashes in the path */
 	uint8_t version; /*!< Proof format version */
 } mcel_merkle_proof;

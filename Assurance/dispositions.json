@@ -492,7 +492,7 @@
         "MCEL-H04-QUALITY",
         "MCEL-ANALYSIS-RECORDS"
       ],
-      "scope": "The 15-file review covers 75 definitions and 65 declarations. Preserve the query limit documentation observation and exclude an enforced 10000-result cap.",
+      "scope": "The 15-file review covers 75 definitions and 65 declarations. The query reference documents the caller-selected limit. The value 10,000 is optional and zero requests all remaining matches.",
       "open_gates": []
     },
     {

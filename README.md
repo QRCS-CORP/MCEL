@@ -150,6 +150,8 @@ The [platform records](Assurance/Results/platforms.json) cover the 33 native gro
 
 On 27 December 2026 the QRCS campaign owner [accepted the public reference results](Assurance/index.json) under QRCS-PSAAS-1.1. Nine of eleven requirements are satisfied within scope. [Fuzzing and integrated timing and binary analysis](Assurance/README.md#requirements-for-full-qualification) remain open. Commercial SDK qualification is separate.
 
+The [source review](Assurance/README.md#source-and-api-review) maps all 65 public functions to the specification. The [evidence guide](Assurance/Results/README.md#archive-verification) explains how to check the 32 original GitHub Actions archives and trace each coverage merge.
+
 ## License and commercial integration
 
 Copyright © 2025–2026 Quantum Resistant Cryptographic Solutions Corporation. All rights reserved. The public implementation is licensed under the [QRCS Public Research and Evaluation License (QRCS-PREL), Version 1.0](License.txt). Public access permits non-commercial evaluation, research and testing under its terms; commercial integration and operational deployment require a separate written agreement with QRCS. QSC is subject to its own applicable license. The Doxygen Awesome stylesheet retains its original MIT notice.

@@ -29,7 +29,7 @@ The [platform records](Results/platforms.json) preserve 33 native groups per pro
 
 ## Evidence and results
 
-The [job register](Results/jobs.json) identifies 26 hosted jobs. Twenty supplied runtime evidence across the two profiles. Four examined the checkpoint model, size formulas, ledger contracts and index implementation. Two supporting jobs checked the analysis tool and retrieved the original CodeQL results. Platform records and QSC results are counted separately.
+The [job register](Results/jobs.json) identifies 26 hosted jobs. The [archive collection](Results/Archives/) retains their original outputs and six separate platform archives. Twenty supplied runtime evidence across the two profiles. Four examined the checkpoint model, size formulas, ledger contracts and index implementation. Two supporting jobs checked the analysis tool and retrieved the original CodeQL results. Platform records and QSC results are counted separately.
 
 | Question | Evidence | Result |
 |---|---|---|
@@ -69,11 +69,27 @@ The witness establishes reachability under the model assumptions. Linear state r
 
 CBMC verified [four size assertions](Results/Evidence/17952669947.json) for block length, key rotation payload length, proof path length and anchor reference length. It also verified [three ledger assertions](Results/Evidence/17956815243.json) for immediate checkpoint ordering, conversion of witness counts to byte lengths and query disposal calls. The seven assertions apply to the common x64 expansions under the documented model assumptions.
 
-### Implementation review
+### Source and API review
 
-The review covered 15 production files, 75 function definitions and 65 declarations. Six [CodeQL inventories](Results/Evidence/17956291380.json) for the assessed source each recorded 58 rules and zero results. [Clang](Results/Evidence/17956740678.json) reported zero diagnostics for the index implementation. Both profiles produced identical index translation units.
+The 28 December 2026 review matched all **65 functions** in Annex B of [QRCS-MCEL-TS 1.2](../docs/pdf/mcel_specification.pdf) to their header declarations, definitions and exported object symbols in both profiles. The seven C files contain ten additional internal functions. The production inventory comprises these files and eight headers, including [mcelcommon.h](../Source/MCEL/mcelcommon.h). The documentation entry point and native tests sit outside that inventory.
 
-The reviewed evidence identified no confirmed critical, high or medium finding requiring repair. One documentation clarification affects query limits. [query.h](../Source/MCEL/query.h) describes 10,000 as a maximum. [query.c](../Source/MCEL/query.c) applies the caller’s limit and treats zero as unlimited. Applications that require a ceiling should supply a nonzero limit.
+| Module | Public functions | Contract checked |
+|---|---:|---|
+| [Ledger](../Source/MCEL/mcel.h) | 34 | Record headers occupy 58 bytes. Block and checkpoint headers occupy 62 bytes each. A checkpoint bundle occupies 158 bytes plus the profile signature. The store supplies write, read, append and size callbacks. Flush is optional. |
+| [Domains](../Source/MCEL/domain.h) | 2 | The domain name and customization select the commitment context. The output occupies 32 bytes. |
+| [Merkle tree](../Source/MCEL/merkle.h) | 7 | Raw membership paths use 32 bytes per level for two or more leaves. A full consistency witness supplies the newer leaf vector. Equal positive counts and equal roots also permit an empty witness at verification. |
+| [Structured proofs](../Source/MCEL/proof.h) | 6 | A depth of *d* requires 90 + 33*d* bytes. The sibling hashes precede the direction bytes. Each byte identifies the current node, with zero for left and one for right. A singleton has depth zero. |
+| [Anchors](../Source/MCEL/anchor.h) | 4 | The caller sets version one and clears the reserved byte. An eight-byte header precedes two nonempty fields of up to 65,535 bytes each. Decoded views borrow the input buffer. |
+| [Index](../Source/MCEL/index.h) | 8 | Incremental batches advance by records processed, including records without keys. Callers release a returned position array with `qsc_memutils_alloc_free`. |
+| [Queries](../Source/MCEL/query.h) | 4 | A nonempty key and accompanying index select lookup. Other requests scan record headers. A zero limit returns all remaining matches. Applications can select 10,000 explicitly. |
+
+**Reading a query result.** Positions identify entries in the supplied array. Storage adapters return byte offsets separately. A keyed lookup retains index order and counts all filtered candidates before pagination. A sequential scan can reverse the input order. When it sets `hasmore`, its `totalmatches` counts only the skipped and returned matches. Use `mcel_query_count` for a full count of header matches. It ignores pagination and index keys.
+
+**Source history.** The [December implementation revision](https://github.com/QRCS-CORP/MCEL/commit/9bb822a65a2c80dd72e33c63bd2a26e74245dce8) updated all seven units, including profile integration, artifact encoding, checkpoint storage, proof handling and indexing. The [native suite revision](https://github.com/QRCS-CORP/MCEL/commit/bc8dae10d7a56f583b32b31436a804181f41f4c0) removed five duplicate calls. One CTest entry runs 33 distinct groups. The [distribution revision](https://github.com/QRCS-CORP/MCEL/commit/d29c002951746a686266bb6d1880950293537139) removed the separate integration layer from the public tree. The assessed revision and [initial review input](https://github.com/QRCS-CORP/MCEL/tree/dec2b784365473bf13c8b94bc4683f7bf8305961) share the same source tree.
+
+**Effect on evidence.** The revised comments describe the existing API, including profile-specific key sizes and the RCS-256 payload implementation. A local Linux x64 comparison against the assessed source produced identical preprocessed text and identical object bytes for all seven units in each profile. The [review record](index.json) identifies the two source trees, compiler and flags. The hosted results retain their original revisions. This comparison adds no runtime groups, platform qualification or leakage measurements.
+
+**Retained analysis.** Six [CodeQL inventories](Results/Evidence/17956291380.json) each recorded 58 rules and zero results. [Clang](Results/Evidence/17956740678.json) reported zero diagnostics for the index implementation. The earlier assessment recorded no confirmed critical, high or medium finding requiring repair. The December 28 review covered functional correspondence and evidence integrity. The [open requirements](#requirements-for-full-qualification) still govern full acceptance.
 
 ## QSC evidence
 
