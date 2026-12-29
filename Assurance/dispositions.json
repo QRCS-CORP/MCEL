@@ -62,10 +62,21 @@
         "deployment",
         "measurement"
       ],
-      "related_jobs": [],
-      "scope": "Bounds and interruption results remain limited to the observed cases. Public workload and input measurement evidence remains incomplete.",
+      "related_jobs": [
+        "MCEL-CONTRACT-DILITHIUM",
+        "MCEL-CONTRACT-SPHINCSPLUS",
+        "MCEL-RESIDUAL-DILITHIUM",
+        "MCEL-RESIDUAL-SPHINCSPLUS",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS"
+      ],
+      "scope": "MCEL receives artifacts through the caller and storage callbacks. Network handshakes are outside the offline ledger. STORE-01 through STORE-04 and EX-04 show specific interruption and recovery outcomes. Input processing and ledger state changes remain applicable.",
       "open_gates": [
         "measurement"
+      ],
+      "required_evidence": [
+        "MCEL-MEAS-DILITHIUM",
+        "MCEL-MEAS-SPHINCSPLUS"
       ]
     },
     {
@@ -210,10 +221,20 @@
         "deployment",
         "measurement"
       ],
-      "related_jobs": [],
-      "scope": "Proof size and selected capacity limits are documented. Exhaustive resource bounds and qualifying workload evidence remain open.",
+      "related_jobs": [
+        "MCEL-CONTRACT-DILITHIUM",
+        "MCEL-CONTRACT-SPHINCSPLUS",
+        "MCEL-RESIDUAL-DILITHIUM",
+        "MCEL-RESIDUAL-SPHINCSPLUS",
+        "MCEL-SIZE-COMMON64"
+      ],
+      "scope": "Proof depth, encoding sizes and buffer capacities constrain individual objects. The host sets workload limits. A zero query limit allows all matches. The retained bounds and pagination cases leave aggregate work across requests unresolved.",
       "open_gates": [
         "measurement"
+      ],
+      "required_evidence": [
+        "MCEL-MEAS-DILITHIUM",
+        "MCEL-MEAS-SPHINCSPLUS"
       ]
     },
     {
@@ -234,11 +255,17 @@
         "MCEL-COV-DELTA-DILITHIUM",
         "MCEL-COV-DELTA-SPHINCSPLUS",
         "MCEL-RELEASE-API-DILITHIUM",
-        "MCEL-RELEASE-API-SPHINCSPLUS"
+        "MCEL-RELEASE-API-SPHINCSPLUS",
+        "MCEL-CONTRACT-DILITHIUM",
+        "MCEL-CONTRACT-SPHINCSPLUS"
       ],
-      "scope": "Wire and COV cases support the exercised framing and canonical length contracts. Broader measurement is pending.",
+      "scope": "WIRE-01 through WIRE-04 and PROOF-01 cover specific encodings and capacity. The historical parser observations combine interfaces and leave the public parser and ledger sequence obligations open.",
       "open_gates": [
         "measurement"
+      ],
+      "required_evidence": [
+        "MCEL-MEAS-DILITHIUM",
+        "MCEL-MEAS-SPHINCSPLUS"
       ]
     },
     {
@@ -443,10 +470,19 @@
       "gates": [
         "analytical"
       ],
-      "related_jobs": [],
-      "scope": "Historical screens and method controls supply no accepted integrated empirical or compiled-code decision.",
+      "related_jobs": [
+        "MCEL-RESIDUAL-DILITHIUM",
+        "MCEL-RESIDUAL-SPHINCSPLUS",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS"
+      ],
+      "scope": "Public-only framing and verification are outside the confidentiality assessment. QSC evidence applies to its original components and configurations. KEY-01 and KEY-02 establish functional handling of provider refusal. Confidential record processing and key handling still require integrated empirical and compiled-code decisions.",
       "open_gates": [
         "analytical"
+      ],
+      "required_evidence": [
+        "MCEL-SR12-EMPIRICAL",
+        "MCEL-SR12-BINARY"
       ]
     },
     {
@@ -459,11 +495,23 @@
       ],
       "related_jobs": [
         "MCEL-COV-DELTA-DILITHIUM",
-        "MCEL-COV-DELTA-SPHINCSPLUS"
+        "MCEL-COV-DELTA-SPHINCSPLUS",
+        "MCEL-CONTRACT-DILITHIUM",
+        "MCEL-CONTRACT-SPHINCSPLUS",
+        "MCEL-RESIDUAL-DILITHIUM",
+        "MCEL-RESIDUAL-SPHINCSPLUS",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS",
+        "MCEL-SIZE-COMMON64",
+        "MCEL-LEDGER-COMMON64"
       ],
-      "scope": "Bounded observations of capacity, index and proof work do not close the outstanding public measurement obligation.",
+      "scope": "ALLOC-01 through ALLOC-06, POLICY-01, pagination and size assertions support the individual limits exercised. Host quotas alone cannot establish aggregate resource use across repeated inputs.",
       "open_gates": [
         "measurement"
+      ],
+      "required_evidence": [
+        "MCEL-MEAS-DILITHIUM",
+        "MCEL-MEAS-SPHINCSPLUS"
       ]
     },
     {
@@ -536,11 +584,19 @@
         "MCEL-DILITHIUM",
         "MCEL-SPHINCSPLUS",
         "MCEL-COV-DELTA-DILITHIUM",
-        "MCEL-COV-DELTA-SPHINCSPLUS"
+        "MCEL-COV-DELTA-SPHINCSPLUS",
+        "MCEL-WIRE-DILITHIUM",
+        "MCEL-WIRE-SPHINCSPLUS",
+        "MCEL-CONTRACT-DILITHIUM",
+        "MCEL-CONTRACT-SPHINCSPLUS"
       ],
-      "scope": "Retain the exercised framing and capacity outcomes including COV-02, COV-03 and COV-19. Deterministic checks do not establish the fuzzing gate.",
+      "scope": "COV-02, COV-03 and COV-19 retain credit for anchor and proof framing. The records do not establish completion of a public parser workload under criteria declared in advance.",
       "open_gates": [
         "measurement"
+      ],
+      "required_evidence": [
+        "MCEL-MEAS-DILITHIUM",
+        "MCEL-MEAS-SPHINCSPLUS"
       ]
     },
     {
@@ -685,11 +741,17 @@
         "MCEL-SAN-DELTA-DILITHIUM",
         "MCEL-SAN-DELTA-SPHINCSPLUS",
         "MCEL-RESIDUAL-DILITHIUM",
-        "MCEL-RESIDUAL-SPHINCSPLUS"
+        "MCEL-RESIDUAL-SPHINCSPLUS",
+        "MCEL-EXCHANGE-DILITHIUM",
+        "MCEL-EXCHANGE-SPHINCSPLUS"
       ],
-      "scope": "Historical endurance observations remain separate from public stateful measurement acceptance.",
+      "scope": "Allocation recovery, storage refusal, disposal and reopening have direct functional evidence. Repeated stateful public workloads remain applicable. Separate SDK rotation and process recovery results cover different operations.",
       "open_gates": [
         "measurement"
+      ],
+      "required_evidence": [
+        "MCEL-MEAS-DILITHIUM",
+        "MCEL-MEAS-SPHINCSPLUS"
       ]
     },
     {
@@ -1119,5 +1181,53 @@
     "formal": "scoped_accepted",
     "dependency": "scoped_accepted",
     "interoperability": "scoped_accepted"
+  },
+  "evidence_review": {
+    "date": "2026-12-28",
+    "scope": "Applicability and reuse of retained evidence for the two open public requirements.",
+    "job_reference_rule": "Related jobs support only the outcomes described for each property. The four evidence IDs identify decisions still needed. They add no jobs or test groups.",
+    "requirements": {
+      "MCEL-MEAS-DILITHIUM": {
+        "requirement": "measurement",
+        "profiles": [
+          "DILITHIUM"
+        ],
+        "applicable": true,
+        "decision": "blocked",
+        "reason": "The historical parser observations cover a mixed set of interfaces. They do not establish the predeclared target allocations or completed public stateful workload for DILITHIUM."
+      },
+      "MCEL-MEAS-SPHINCSPLUS": {
+        "requirement": "measurement",
+        "profiles": [
+          "SPHINCSPLUS"
+        ],
+        "applicable": true,
+        "decision": "blocked",
+        "reason": "The historical SPHINCSPLUS observations cannot be separated by public interface or bound to an accepted public stateful workload. DILITHIUM counts do not transfer."
+      },
+      "MCEL-SR12-EMPIRICAL": {
+        "requirement": "analytical",
+        "profiles": [
+          "DILITHIUM",
+          "SPHINCSPLUS"
+        ],
+        "applicable": true,
+        "decision": "blocked",
+        "reason": "The historical screen lacks an accepted correspondence to both integrated builds and their declared criteria. Tool controls retain their original scope."
+      },
+      "MCEL-SR12-BINARY": {
+        "requirement": "analytical",
+        "profiles": [
+          "DILITHIUM",
+          "SPHINCSPLUS"
+        ],
+        "applicable": true,
+        "decision": "blocked",
+        "reason": "Historical listings and the local comparison of object files before and after documentation edits establish no integrated binary verdict. No approved equivalent covers both profiles."
+      }
+    },
+    "qualification_change": false,
+    "new_executions": 0,
+    "scope_change": false
   }
 }

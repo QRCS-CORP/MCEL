@@ -101,12 +101,18 @@ The selected signature entry point declarations matched. The two changed impleme
 
 The [property register](dispositions.json) records 48 properties accepted within scope, seven blocked and 15 inapplicable. Of 16 assurance disciplines, eleven are accepted within scope, three are blocked and two are inapplicable.
 
-| Requirement | Evidence still needed |
-|---|---|
-| Fuzzing | Document the assessed builds, corpus, execution logs, completed predeclared budgets, coverage and reviewed outcomes for public parser and applicable stateful workloads. |
-| Timing and binary analysis | Establish integrated empirical timing and optimized binary results for the assessed builds, or record an authorized equivalent decision with its technical basis. |
+The [applicability review](dispositions.json) identifies four outstanding evidence records. They cover two requirements. No additional test groups enter the count.
 
-Fuzzing affects TM-07, DR-11, SR-01, SR-13, AT-02 and AT-12. Empirical timing and binary analysis share SR-12. Both disciplines require evidence for the integrated public build.
+| Requirement | Evidence record | Decision |
+|---|---|---|
+| Fuzzing | `MCEL-MEAS-DILITHIUM` | Historical parser runs combine several interfaces. The records do not establish completion of the assessed DILITHIUM parser and stateful workloads. |
+| Fuzzing | `MCEL-MEAS-SPHINCSPLUS` | The SPHINCSPLUS record has the same limitation. Each profile needs its own evidence or a documented basis for equivalence. |
+| Timing and binary analysis | `MCEL-SR12-EMPIRICAL` | Historical screening lacks a reviewed link to the integrated public builds and their acceptance criteria. |
+| Timing and binary analysis | `MCEL-SR12-BINARY` | Historical listings lack an accepted integrated binary assessment for both profiles. The object comparison above concerns documentation changes only. |
+
+**Fuzzing.** Network handshakes fall outside this offline ledger. External artifact processing and repeated ledger operations remain in scope for TM-07, DR-11, SR-01, SR-13, AT-02 and AT-12. The [contract records](Results/README.md#runtime-records) cover specific boundary and recovery cases. Qualification requires a link between the assessed build, applicable targets, budgets declared before execution, corpus, logs, coverage and reviewed results. The host sets workload limits. The measured object sizes alone do not establish a bound on aggregate work.
+
+**Timing and binary analysis.** SR-12 excludes framing and verification when all inputs are public. The conditional QSC results apply within their recorded scopes. Key handling and confidential record processing remain in scope. The [provider checks](Results/README.md#runtime-records) establish functional outcomes. Both integrated decisions require evidence for the assessed builds or a technically supported equivalent approved by the acceptance authority.
 
 The host maintains the trusted checkpoint, manages key replacement and revocation, sets capacity limits and reconciles storage after interruption. The accepted results cover the public reference implementation under these conditions.
 

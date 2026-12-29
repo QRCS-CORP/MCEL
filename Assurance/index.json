@@ -123,10 +123,32 @@
       "workflow_coverage_links_verified": 14,
       "coverage_links_restored": 8,
       "baseline_members_restored": 6,
-      "property_job_references_verified": 186,
+      "property_job_references_verified": 217,
       "qsc_component_records_verified": 8
     },
     "new_qualification_jobs": 0,
-    "acceptance_change": "none"
+    "acceptance_change": "none",
+    "applicability": {
+      "reference": "dispositions.json#/evidence_review",
+      "properties": [
+        "TM-07",
+        "DR-11",
+        "SR-01",
+        "SR-12",
+        "SR-13",
+        "AT-02",
+        "AT-12"
+      ],
+      "required_evidence": [
+        "MCEL-MEAS-DILITHIUM",
+        "MCEL-MEAS-SPHINCSPLUS",
+        "MCEL-SR12-EMPIRICAL",
+        "MCEL-SR12-BINARY"
+      ],
+      "accepted_requirements": 9,
+      "newly_satisfied": 0,
+      "scope_change": false,
+      "waiver": false
+    }
   }
 }
