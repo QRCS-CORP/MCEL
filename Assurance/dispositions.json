@@ -1185,7 +1185,7 @@
   "evidence_review": {
     "date": "2026-12-28",
     "scope": "Applicability and reuse of retained evidence for the two open public requirements.",
-    "job_reference_rule": "Related jobs support only the outcomes described for each property. The four evidence IDs identify decisions still needed. They add no jobs or test groups.",
+    "job_reference_rule": "Related jobs support only the outcomes described for each property. The four evidence IDs identify incomplete technical evidence. The owner disposition records their deferral for scoped engineering acceptance. They add no jobs or test groups.",
     "requirements": {
       "MCEL-MEAS-DILITHIUM": {
         "requirement": "measurement",
@@ -1228,6 +1228,32 @@
     },
     "qualification_change": false,
     "new_executions": 0,
-    "scope_change": false
+    "scope_change": false,
+    "owner_disposition": {
+      "date": "2026-12-28",
+      "authority": "QRCS campaign owner",
+      "decision": "residual_limitations_accepted_for_scoped_engineering_acceptance",
+      "record_ids": [
+        "MCEL-MEAS-DILITHIUM",
+        "MCEL-MEAS-SPHINCSPLUS",
+        "MCEL-SR12-EMPIRICAL",
+        "MCEL-SR12-BINARY"
+      ],
+      "technical_disposition": "blocked",
+      "technical_requirements_remaining": [
+        "measurement",
+        "analytical"
+      ],
+      "scope": "The public C reference implementation at the assessed baseline, both signature profiles, within the documented evidence, assumptions and host responsibilities.",
+      "rationale": "Retained functional, instrumentation, coverage, bounded verification, component inheritance and source review evidence support the existing scoped acceptance. The four records do not establish the remaining integrated measurement and analytical requirements. The owner accepts these documented residual limitations and defers additional execution.",
+      "full_qualification": "blocked",
+      "technical_equivalence_claimed": false,
+      "criteria_waived": false,
+      "scope_reduced": false,
+      "additional_execution": "deferred",
+      "private_execution": "deferred",
+      "commercial_release_authorized": false,
+      "new_test_results": 0
+    }
   }
 }

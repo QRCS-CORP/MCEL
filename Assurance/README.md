@@ -2,7 +2,7 @@
 
 The Merkle-Chained Evidence Ledger passed **149 functional groups in each of two signature profiles**. Both profiles met the production coverage targets with **98.35% line coverage and 92.76% branch coverage**. AddressSanitizer and UndefinedBehaviorSanitizer covered all 149 groups in each profile with leak detection enabled. The logs contain no sanitizer diagnostics. The assessment also verified nine reference outputs, four symbolic lemmas and seven bounded assertions.
 
-On 27 December 2026 the QRCS campaign owner concluded the public campaign with [scoped acceptance](index.json) of the C reference implementation under **QRCS-PSAAS-1.1**. Nine of eleven requirements are satisfied. [Two requirements](#requirements-for-full-qualification) remain open for full qualification.
+On 28 December 2026 the QRCS campaign owner finalized [scoped engineering acceptance](index.json) of the public C reference implementation under **QRCS-PSAAS-1.1**, accepting the documented residual limitations and deferring further execution. Nine of eleven requirements are satisfied within scope. [Two requirements](#requirements-for-full-qualification) remain open for full technical qualification.
 
 [Evidence and reproduction guide](Results/README.md) · [Job register](Results/jobs.json) · [Dependency records](dependencies.json) · [SHA-256 manifest](SHA256SUMS)
 
@@ -101,7 +101,7 @@ The selected signature entry point declarations matched. The two changed impleme
 
 The [property register](dispositions.json) records 48 properties accepted within scope, seven blocked and 15 inapplicable. Of 16 assurance disciplines, eleven are accepted within scope, three are blocked and two are inapplicable.
 
-The [applicability review](dispositions.json) identifies four outstanding evidence records. They cover two requirements. No additional test groups enter the count.
+The [applicability review](dispositions.json) identifies four incomplete evidence records covering two mandatory requirements. On 28 December 2026 the campaign owner accepted the residual limitations of all four records for scoped engineering acceptance. The technical dispositions remain blocked, with additional execution deferred. This decision does not change applicability, acceptance criteria or evidence counts.
 
 | Requirement | Evidence record | Decision |
 |---|---|---|
@@ -114,7 +114,7 @@ The [applicability review](dispositions.json) identifies four outstanding eviden
 
 **Timing and binary analysis.** SR-12 excludes framing and verification when all inputs are public. The conditional QSC results apply within their recorded scopes. Key handling and confidential record processing remain in scope. The [provider checks](Results/README.md#runtime-records) establish functional outcomes. Both integrated decisions require evidence for the assessed builds or a technically supported equivalent approved by the acceptance authority.
 
-The host maintains the trusted checkpoint, manages key replacement and revocation, sets capacity limits and reconciles storage after interruption. The accepted results cover the public reference implementation under these conditions.
+The host maintains the trusted checkpoint, manages key replacement and revocation, sets capacity limits and reconciles storage after interruption. The accepted results cover the public reference implementation under these conditions. The owner decision concludes the scoped public assessment without additional testing or private execution. Full qualification remains blocked under Section 5 of QRCS-PSAAS-1.1; commercial SDK and release acceptance remain separate.
 
 ## Reproduction and integrity
 

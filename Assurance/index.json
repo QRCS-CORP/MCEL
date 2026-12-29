@@ -16,10 +16,17 @@
   "acceptance": {
     "disposition": "scoped_accepted",
     "authority": "QRCS campaign owner",
-    "date": "2026-12-27",
+    "date": "2026-12-28",
     "scope": "MCEL public C reference implementation at the listed revisions, limited to DILITHIUM and SPHINCSPLUS and the documented evidence and host responsibilities.",
     "full_acceptance": "blocked",
-    "closed": false
+    "closed": false,
+    "initial_scoped_acceptance_date": "2026-12-27",
+    "scoped_acceptance_finalized": true,
+    "residual_limitations_accepted_by_owner": true,
+    "residual_disposition": "dispositions.json#/evidence_review/owner_disposition",
+    "closed_meaning": "Full QRCS-PSAAS-1.1 technical closure; remains false while mandatory gates are blocked.",
+    "additional_execution": "deferred",
+    "commercial_release_authorized": false
   },
   "assessment": {
     "property_counts": {
@@ -76,7 +83,7 @@
   },
   "public_campaign": {
     "status": "concluded_with_scoped_acceptance",
-    "date": "2026-12-27",
+    "date": "2026-12-28",
     "authority": "QRCS campaign owner",
     "mandatory_requirements": 11,
     "open_requirements": [
@@ -84,7 +91,11 @@
       "analytical"
     ],
     "coverage": "scoped_accepted",
-    "full_qualification": "blocked"
+    "full_qualification": "blocked",
+    "scoped_acceptance_finalized": true,
+    "residual_disposition": "dispositions.json#/evidence_review/owner_disposition",
+    "additional_execution": "deferred",
+    "private_execution": "deferred"
   },
   "review": {
     "date": "2026-12-28",

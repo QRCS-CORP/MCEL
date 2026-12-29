@@ -148,7 +148,7 @@ The MCEL public C reference implementation passed **149 functional groups in eac
 
 The [platform records](Assurance/Results/platforms.json) cover the 33 native groups in both profiles on Linux x64 and Windows x64 at MCEL `25d5849` and macOS ARM64 at `27adee8`. These groups count once within the 149. The assessment also verified nine reference outputs, four symbolic lemmas and seven bounded assertions.
 
-On 27 December 2026 the QRCS campaign owner [accepted the public reference results](Assurance/index.json) under QRCS-PSAAS-1.1. Nine of eleven requirements are satisfied within scope. [Fuzzing and integrated timing and binary analysis](Assurance/README.md#requirements-for-full-qualification) remain open. Commercial SDK qualification is separate.
+On 28 December 2026 the QRCS campaign owner [finalized scoped engineering acceptance](Assurance/index.json) under QRCS-PSAAS-1.1, accepting the documented residual limitations and deferring further execution. Nine of eleven requirements are satisfied within scope. [Fuzzing and integrated timing and binary analysis](Assurance/README.md#requirements-for-full-qualification) remain open for full technical qualification. Commercial SDK qualification is separate.
 
 The [source review](Assurance/README.md#source-and-api-review) maps all 65 public functions to the specification. The [evidence guide](Assurance/Results/README.md#archive-verification) explains how to check the 32 original GitHub Actions archives and trace each coverage merge.
 
