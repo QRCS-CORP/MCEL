@@ -1,10 +1,10 @@
 # MCEL public assurance
 
-The Merkle-Chained Evidence Ledger passed **149 functional groups in each of two signature profiles**. Both profiles met the production coverage targets with **98.35% line coverage and 92.76% branch coverage**. AddressSanitizer and UndefinedBehaviorSanitizer covered all 149 groups in each profile with leak detection enabled. The logs contain no sanitizer diagnostics. The assessment also verified nine reference outputs, four symbolic lemmas and seven bounded assertions.
+**QRCS accepted the public C reference implementation for its assessed scope on 28 December 2026.** DILITHIUM and SPHINCSPLUS each passed 149 distinct functional groups and met both production coverage targets. The review identified no confirmed critical, high or medium finding requiring repair.
 
-On 28 December 2026 the QRCS campaign owner finalized [scoped engineering acceptance](index.json) of the public C reference implementation under **QRCS-PSAAS-1.1**, accepting the documented residual limitations and deferring further execution. Nine of eleven requirements are satisfied within scope. [Two requirements](#requirements-for-full-qualification) remain open for full technical qualification.
+[Owner decision](index.json) · [Evidence guide](Results/README.md) · [Job register](Results/jobs.json) · [Dependency records](dependencies.json) · [SHA-256 manifest](SHA256SUMS)
 
-[Evidence and reproduction guide](Results/README.md) · [Job register](Results/jobs.json) · [Dependency records](dependencies.json) · [SHA-256 manifest](SHA256SUMS)
+The assessment follows QRCS-PSAAS 1.1. The 30 December documentation review applied the QRCS Assurance Project Template to the retained evidence. The owner decision covers the offline ledger, the documented host responsibilities and the builds listed below.
 
 ## What a verifier can establish
 
@@ -29,7 +29,7 @@ The [platform records](Results/platforms.json) preserve 33 native groups per pro
 
 ## Evidence and results
 
-The [job register](Results/jobs.json) identifies 26 hosted jobs. The [archive collection](Results/Archives/) retains their original outputs and six separate platform archives. Twenty supplied runtime evidence across the two profiles. Four examined the checkpoint model, size formulas, ledger contracts and index implementation. Two supporting jobs checked the analysis tool and retrieved the original CodeQL results. Platform records and QSC results are counted separately.
+The [job register](Results/jobs.json) covers 20 runtime jobs, four analytical jobs, one synthetic tool control and one CodeQL evidence recovery job. The [archive collection](Results/Archives/) contains those 26 records and six separate platform archives. Only the runtime jobs contribute to the functional group count.
 
 | Question | Evidence | Result |
 |---|---|---|
@@ -40,7 +40,7 @@ The [job register](Results/jobs.json) identifies 26 hosted jobs. The [archive co
 | Can a separate process adopt and verify an offline ledger? | [DILITHIUM](Results/Evidence/17955409300.json) and [SPHINCSPLUS](Results/Evidence/17956805396.json) | A verifier adopted a two-checkpoint history, reopened it, rejected an earlier audit endpoint and recovered after incomplete reads. Both processes used the same implementation. |
 | Which boundary conditions did the API checks exercise? | [DILITHIUM](Results/Evidence/17994268812.json) and [SPHINCSPLUS](Results/Evidence/17994741975.json) | 27 checks per profile covered encoding, capacity, indexing, policy, allocation, disposal and storage. |
 | How does the optimized release build handle missing arguments and boundary values? | [DILITHIUM](Results/Evidence/18001790304.json) and [SPHINCSPLUS](Results/Evidence/18000214334.json) | All 56 release API groups passed in each profile. The checks cover return values for input, size, callback and state conditions. |
-| What did instrumentation cover? | [Runtime logs and counting method](Results/README.md) | 149 distinct groups per profile, including all 33 native groups. |
+| What did instrumentation cover? | [Runtime logs and counting method](Results/README.md) | All 149 groups per profile ran under AddressSanitizer and UndefinedBehaviorSanitizer with leak detection enabled. The logs contain no sanitizer diagnostics. |
 
 ### Production coverage
 
@@ -89,7 +89,7 @@ The 28 December 2026 review matched all **65 functions** in Annex B of [QRCS-MCE
 
 **Effect on evidence.** The revised comments describe the existing API, including profile-specific key sizes and the RCS-256 payload implementation. A local Linux x64 comparison against the assessed source produced identical preprocessed text and identical object bytes for all seven units in each profile. The [review record](index.json) identifies the two source trees, compiler and flags. The hosted results retain their original revisions. This comparison adds no runtime groups, platform qualification or leakage measurements.
 
-**Retained analysis.** Six [CodeQL inventories](Results/Evidence/17956291380.json) each recorded 58 rules and zero results. [Clang](Results/Evidence/17956740678.json) reported zero diagnostics for the index implementation. The earlier assessment recorded no confirmed critical, high or medium finding requiring repair. The December 28 review covered functional correspondence and evidence integrity. The [open requirements](#requirements-for-full-qualification) still govern full acceptance.
+**Retained analysis.** Six [CodeQL inventories](Results/Evidence/17956291380.json) each recorded 58 rules and zero results. [Clang](Results/Evidence/17956740678.json) reported zero diagnostics for the index implementation. The review covered functional correspondence and evidence integrity. The CodeQL inventories report the original analyses. Retrieval of those inventories adds no scan.
 
 ## QSC evidence
 
@@ -99,22 +99,16 @@ The selected signature entry point declarations matched. The two changed impleme
 
 ## Requirements for full qualification
 
-The [property register](dispositions.json) records 48 properties accepted within scope, seven blocked and 15 inapplicable. Of 16 assurance disciplines, eleven are accepted within scope, three are blocked and two are inapplicable.
+The owner finalized the engineering assessment with **nine of eleven requirements satisfied within scope**. Two requirements apply to broader qualification under section 5. The [owner disposition](dispositions.json) retains the four evidence records below and defers additional execution.
 
-The [applicability review](dispositions.json) identifies four incomplete evidence records covering two mandatory requirements. On 28 December 2026 the campaign owner accepted the residual limitations of all four records for scoped engineering acceptance. The technical dispositions remain blocked, with additional execution deferred. This decision does not change applicability, acceptance criteria or evidence counts.
-
-| Requirement | Evidence record | Decision |
+| Requirement | Evidence records | Scope of the retained evidence |
 |---|---|---|
-| Fuzzing | `MCEL-MEAS-DILITHIUM` | Historical parser runs combine several interfaces. The records do not establish completion of the assessed DILITHIUM parser and stateful workloads. |
-| Fuzzing | `MCEL-MEAS-SPHINCSPLUS` | The SPHINCSPLUS record has the same limitation. Each profile needs its own evidence or a documented basis for equivalence. |
-| Timing and binary analysis | `MCEL-SR12-EMPIRICAL` | Historical screening lacks a reviewed link to the integrated public builds and their acceptance criteria. |
-| Timing and binary analysis | `MCEL-SR12-BINARY` | Historical listings lack an accepted integrated binary assessment for both profiles. The object comparison above concerns documentation changes only. |
+| Fuzzing | `MCEL-MEAS-DILITHIUM` and `MCEL-MEAS-SPHINCSPLUS` | The [boundary and recovery checks](Results/README.md#runtime-records) establish specific outcomes. Historical parser work combines several interfaces. It does not establish the planned parser and stateful workload budgets for each assessed profile. |
+| Timing and binary analysis | `MCEL-SR12-EMPIRICAL` and `MCEL-SR12-BINARY` | Functional provider checks, historical screening and selected listings do not establish integrated timing or optimized binary behavior for confidential operations on these builds. The object comparison establishes equivalence across the comment edits. |
 
-**Fuzzing.** Network handshakes fall outside this offline ledger. External artifact processing and repeated ledger operations remain in scope for TM-07, DR-11, SR-01, SR-13, AT-02 and AT-12. The [contract records](Results/README.md#runtime-records) cover specific boundary and recovery cases. Qualification requires a link between the assessed build, applicable targets, budgets declared before execution, corpus, logs, coverage and reviewed results. The host sets workload limits. The measured object sizes alone do not establish a bound on aggregate work.
+The [property register](dispositions.json) tracks 70 properties and 16 disciplines separately. The two requirements above account for seven properties and three disciplines that require further evidence for full qualification. Within scope, 48 properties and 11 disciplines are accepted. The other 15 properties and two disciplines are inapplicable.
 
-**Timing and binary analysis.** SR-12 excludes framing and verification when all inputs are public. The conditional QSC results apply within their recorded scopes. Key handling and confidential record processing remain in scope. The [provider checks](Results/README.md#runtime-records) establish functional outcomes. Both integrated decisions require evidence for the assessed builds or a technically supported equivalent approved by the acceptance authority.
-
-The host maintains the trusted checkpoint, manages key replacement and revocation, sets capacity limits and reconciles storage after interruption. The accepted results cover the public reference implementation under these conditions. The owner decision concludes the scoped public assessment without additional testing or private execution. Full qualification remains blocked under Section 5 of QRCS-PSAAS-1.1; commercial SDK and release acceptance remain separate.
+External artifacts and repeated ledger operations fall within the workload review. Network handshakes fall outside this offline ledger. SR-12 applies to key handling and confidential record processing. It excludes framing and verification when all inputs are public. The host manages trusted checkpoints, replacement keys, revocation, capacity limits and recovery after interruption.
 
 ## Reproduction and integrity
 

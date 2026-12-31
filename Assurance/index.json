@@ -67,7 +67,10 @@
       "analytical"
     ],
     "scoped_requirements": 9,
-    "documentation_observation": "The API reference now describes MCEL_QUERY_LIMIT_MAX as an optional application limit. The query uses the caller’s limit and zero requests all remaining matches."
+    "documentation_observation": "The API reference now describes MCEL_QUERY_LIMIT_MAX as an optional application limit. The query uses the caller’s limit and zero requests all remaining matches.",
+    "profile_occurrences_unit": "Distinct combinations of signature profile and group name",
+    "runtime_observations_per_profile": 200,
+    "repeated_observations_per_profile": 51
   },
   "records": {
     "report": "README.md",
@@ -160,6 +163,50 @@
       "newly_satisfied": 0,
       "scope_change": false,
       "waiver": false
+    }
+  },
+  "publication_review": {
+    "date": "2026-12-30",
+    "template": "QRCS Assurance Project Template, companion to QRCS-PSAAS 1.1",
+    "reviewer": "OpenAI Codex, internal documentation and retained evidence review",
+    "decision_record": "acceptance",
+    "decision_changed": false,
+    "additional_execution": false,
+    "record_scope": "Results/jobs.json and Results/platforms.json",
+    "run_attempt": 1,
+    "archive_bytes_by_artifact_id": {
+      "17704959453": 1015,
+      "17705179091": 1027,
+      "17705213154": 1025,
+      "17706197613": 1005,
+      "17706846041": 1008,
+      "17707448084": 1005,
+      "17872556207": 187277,
+      "17872706069": 5732,
+      "17873020824": 184840,
+      "17889403710": 351778,
+      "17889701832": 355793,
+      "17893009658": 8495,
+      "17893039515": 8488,
+      "17936662222": 349781,
+      "17936973400": 353090,
+      "17942284408": 354735,
+      "17942503706": 6370,
+      "17943022431": 6444,
+      "17943135149": 358850,
+      "17952669947": 4011,
+      "17952983315": 356099,
+      "17953625582": 352652,
+      "17955389385": 109445,
+      "17955409300": 361913,
+      "17956291380": 1444,
+      "17956740678": 2679,
+      "17956805396": 357802,
+      "17956815243": 5729,
+      "17994268812": 365918,
+      "17994741975": 362276,
+      "18000214334": 369718,
+      "18001790304": 372971
     }
   }
 }

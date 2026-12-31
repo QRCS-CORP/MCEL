@@ -17,7 +17,7 @@ Each artifact number opens selected result text and the SHA-256 digest of each s
 | Instrumented coverage checks | 27 | [17994268812](Evidence/17994268812.json) | [17994741975](Evidence/17994741975.json) | [Workflow](https://github.com/QRCS-CORP/MCEL/blob/1f385c52ed01d4078fabfc8eef84e24747005b0d/.github/workflows/mcel-coverage-delta.yml) |
 | Instrumented release API checks | 56 | [18001790304](Evidence/18001790304.json) | [18000214334](Evidence/18000214334.json) | [Workflow](https://github.com/QRCS-CORP/MCEL/blob/85985864e2f0defcc86381979e3bd42f50045c06/.github/workflows/mcel-final-01.yml) |
 
-The first four rows identify 51 groups. The instrumented sets of 37 and 14 cover exactly those groups. The four other instrumented sets add 8, 7, 27 and 56 groups respectively. Both profiles use the same 149 group names, for 298 observations across the two profiles.
+**Counting the results.** Each profile records 200 group occurrences. The first four rows contain 51 groups. The instrumented sets of 37 and 14 repeat those same groups. The last four sets add 8, 7, 27 and 56 new groups. Removing the 51 repeats leaves **149 distinct groups per profile**. Both profiles use the same names, so the 400 occurrences represent 298 distinct combinations of profile and group. The separate platform jobs add no new group names.
 
 The native DILITHIUM record also contains the independent Appendix A comparison. Its nine outputs cover plaintext, ciphertext, one record, two Merkle roots, a block, two checkpoints and an anchor. The four wire checks compare record, block, checkpoint and anchor bytes. The two CTX checks cover independent policy histories and payload rules.
 
@@ -80,11 +80,13 @@ The [CodeQL inventory](Evidence/17956291380.json) preserves the six analyses fro
 
 ## Platform provenance
 
-[Six CTest records](platforms.json) contain the original LastTest.log text, source revisions and job links. Linux and Windows results come from the four completed native jobs at the assessed revision. The two macOS results come from the compatible revision identified in the report. These platform records confirm native behaviour and add no groups to the runtime count.
+[Six CTest records](platforms.json) contain the original LastTest.log text, source revisions and job links. The [assessed run](https://github.com/QRCS-CORP/MCEL/actions/runs/51436235642) completed the four Linux and Windows jobs. Its two cancelled macOS jobs contribute no results. The two measured macOS ARM64 results come from [run 51434873282](https://github.com/QRCS-CORP/MCEL/actions/runs/51434873282) at the matching source revision shown in the report. These platform records confirm native behaviour and add no groups to the runtime count.
 
 ## Archive verification
 
 On 28 December 2026 the review matched all 32 selected jobs to their successful GitHub job records across 13 runs. The job IDs, revisions, archive IDs and archive digests matched. The 26 job archives contain 358 members listed in their internal manifests, plus the 26 manifests. The six platform archives each contain one CTest log. The package preserves all 390 entries and provides 177 text members directly in JSON.
+
+The [catalogue](../index.json) records the archive byte count by artifact ID. The 32 archives occupy 5,560,415 bytes in total. All selected jobs belong to attempt 1 of their recorded runs.
 
 Run these commands from the Assurance directory with Git line endings preserved. The first command checks the package. The Python example checks each original archive, all internal manifests, the selected text and the coverage history. It reads archives in place.
 
