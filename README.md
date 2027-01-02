@@ -12,15 +12,21 @@ This repository provides the C11 reference library, native regression suite, tec
 
 ## Platforms and qualification
 
-| Evidence | Result |
-|---|---|
-| [Native suite](Assurance/Results/platforms.json) | All 33 groups passed in both profiles on Linux x64 and Windows x64 at `25d5849` and on macOS ARM64 at `27adee8`. These groups are included in the 149. |
-| [Instrumented execution](Assurance/Results/README.md#runtime-records) | AddressSanitizer and UndefinedBehaviorSanitizer covered all 149 groups per profile with leak detection enabled. The logs contain no sanitizer diagnostics. |
-| [Coverage](Assurance/Results/coverage.json) | Each profile reached all 75 production functions, 2,570 of 2,613 lines and 1,178 of 1,270 branch outcomes. |
-| [Interface review](Assurance/README.md#source-and-api-review) | All 65 public functions match the declarations, exported symbols and specification inventory. Ten internal functions complete the coverage inventory. |
-| [Verification](Assurance/README.md#checkpoint-and-ledger-properties) | Nine reference outputs matched. The checkpoint model satisfied four lemmas. Bounded checks verified seven assertions. |
+Suppose an auditor receives one event from an archive and needs to check its position in the ledger. The auditor can compare the event with its inclusion proof and a signed checkpoint. To detect a return to an earlier history, the auditor also needs a trusted checkpoint kept outside the archive. QRCS tested these steps separately.
 
-The [evidence guide](Assurance/Results/README.md#archive-verification) explains how to verify the 32 original archives, trace individual checks and reproduce the coverage totals from retained files.
+| What QRCS tested | Procedure and result |
+|---|---|
+| [Record integrity and position](Assurance/Results/README.md#runtime-records) | Created records, sealed blocks and verified proofs. The native suite checked the original record and rejected an invalid proof direction. Both profiles passed 33 native groups on Linux x64 and Windows x64 at `25d5849` and on macOS ARM64 at `27adee8`. |
+| [Offline verification](Assurance/README.md#evidence-and-results) | One process published two linked checkpoints. A second adopted the history, reopened it and refused an earlier endpoint. It recovered after incomplete reads. Both profiles passed. |
+| [Storage and API behavior](Assurance/Results/README.md#runtime-records) | Refused storage writes, supplied short buffers and exercised pagination limits. The application retained the previous head after a refused overwrite. A proof request succeeded with the exact required capacity. |
+| [Instrumented execution](Assurance/Results/README.md#runtime-records) | AddressSanitizer and UndefinedBehaviorSanitizer covered 149 distinct groups per profile with leak detection enabled. The retained logs show no sanitizer diagnostics. |
+| [Coverage](Assurance/Results/README.md#coverage-by-translation-unit) | Both profiles reached 75 of 75 functions, 2,570 of 2,613 lines and 1,178 of 1,270 branch outcomes across seven production files. Both aggregate targets were met. |
+
+**How to read the count.** The 33 native groups are part of the 149. Each profile recorded 200 executions, including 51 groups repeated under instrumentation. The additional platform runs show where the native suite passed. They add no new groups.
+
+The [interface review](Assurance/README.md#source-and-api-review) matched 65 public functions to the declarations, exports and specification. Ten internal functions complete the coverage inventory. Nine reference outputs matched. The [checkpoint model and bounded checks](Assurance/README.md#checkpoint-and-ledger-properties) established four model results and seven assertions within their stated assumptions.
+
+**Conclusion.** The results support offline verification of the tested evidence and checkpoint history. The owner accepted nine of eleven requirements within scope. [Full qualification](Assurance/README.md#requirements-for-full-qualification) still requires evidence for the planned fuzzing workloads and for timing and compiled-code behavior. The [evidence guide](Assurance/Results/README.md#archive-verification) links the 32 original archives and explains how to check their contents.
 
 ## Documentation
 

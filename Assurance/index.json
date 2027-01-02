@@ -208,5 +208,19 @@
       "18000214334": 369718,
       "18001790304": 372971
     }
+  },
+  "editorial_revision": {
+    "date": "2027-01-01",
+    "standard": "QRCS-CLIPS-1.0",
+    "previous_commit": "a7a78b14abd9f87be4390949018daa57567d4ce8",
+    "previous_inventory_sha256": "59ef8be5e82b465589b1eb96240ed5995e12ab99475a1fe46a0d8091734a6e86",
+    "documents": [
+      "Assurance/README.md",
+      "Assurance/Results/README.md",
+      "README.md"
+    ],
+    "new_executions": 0,
+    "acceptance_change": false,
+    "release_status_change": false
   }
 }

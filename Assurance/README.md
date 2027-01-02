@@ -1,18 +1,22 @@
 # MCEL public assurance
 
-**QRCS accepted the public C reference implementation for its assessed scope on 28 December 2026.** DILITHIUM and SPHINCSPLUS each passed 149 distinct functional groups and met both production coverage targets. The review identified no confirmed critical, high or medium finding requiring repair.
+**The Merkle-Chained Evidence Ledger (MCEL) passed 149 distinct functional groups in each of its two signature profiles.** Both DILITHIUM and SPHINCSPLUS met the aggregate production coverage targets. The QRCS campaign owner accepted the public C reference implementation for the assessed scope on 28 December 2026. The review identified no confirmed critical, high or medium finding requiring repair.
 
-[Owner decision](index.json) · [Evidence guide](Results/README.md) · [Job register](Results/jobs.json) · [Dependency records](dependencies.json) · [SHA-256 manifest](SHA256SUMS)
-
-The assessment follows QRCS-PSAAS 1.1. The 30 December documentation review applied the QRCS Assurance Project Template to the retained evidence. The owner decision covers the offline ledger, the documented host responsibilities and the builds listed below.
+[Results](#evidence-and-results) · [Qualification limits](#requirements-for-full-qualification) · [Evidence guide](Results/README.md) · [Owner decision](index.json) · [Job register](Results/jobs.json) · [Dependencies](dependencies.json) · [Checksums](SHA256SUMS)
 
 ## What a verifier can establish
 
-MCEL commits to canonical record bytes, combines the commitments in an ordered Merkle tree and signs a checkpoint linked to its predecessor. An opening lets a verifier check a record at a particular position. The verifier authenticates the leaf count with the root because the tree duplicates the last node at an uneven level. Checkpoint links establish succession between blocks. A full-leaf consistency witness checks a prefix relationship between nested leaf vectors.
+Consider an audit of a single event exported from a larger ledger. The verifier needs to know whether the event has the expected bytes, whether it occupied the claimed position and whether its checkpoint belongs to the history the auditor trusts. MCEL lets the auditor check those questions offline.
 
-The assessment considers an untrusted store or delivery path that can alter, withhold, replay or reorder evidence. The verifier starts with an authenticated signing key and a trusted checkpoint. Retaining that checkpoint independently lets the verifier detect a history inconsistent with the retained state. A valid signature alone cannot establish that a store supplied the latest history.
+1. **Check the record.** The writer commits to a precisely encoded header and the stored payload. The verifier computes the commitment again from the supplied bytes.
+2. **Check its position.** The writer combines commitments in order in a Merkle tree. An inclusion proof supplies the neighboring hashes needed to reconstruct the root. The verifier authenticates both the root and the leaf count because the tree repeats the last node at an uneven level.
+3. **Check the history.** Each signed checkpoint links to its predecessor. The verifier compares the chain with a checkpoint kept independently. A separate consistency witness uses the complete newer list of leaves to check whether an earlier list is its prefix.
 
-The application controls key provisioning, signing authority, clock policy and witness trust. It serializes access to shared ledger state. For encrypted records it also controls associated data and nonce uniqueness for each key across restarts. The [technical specification](../docs/pdf/mcel_specification.pdf) defines the encodings. The [formal analysis](../docs/pdf/mcel_formal.pdf) states the cryptographic assumptions.
+A store can alter, withhold, reorder or replay evidence. A valid signature on an old checkpoint can still verify. The verifier therefore needs an authenticated public key and a trusted checkpoint outside the store. The result establishes what the writer committed to. The application decides which events to admit and whether the source of an event is reliable.
+
+The host controls signing authority, key provisioning, clock policy and witness trust. It serializes access to shared ledger state. For encrypted records it also manages associated data and nonce uniqueness for each key across restarts. The [technical specification](../docs/pdf/mcel_specification.pdf) defines the encodings. The [formal analysis](../docs/pdf/mcel_formal.pdf) states the assumptions.
+
+QRCS applied PSAAS 1.1 to the assessment and the QRCS Assurance Project Template to the documentation review of 30 December. The decision covers the offline ledger with these host responsibilities and the builds below.
 
 ## Assessed implementation
 
@@ -29,13 +33,15 @@ The [platform records](Results/platforms.json) preserve 33 native groups per pro
 
 ## Evidence and results
 
+**The writer and verifier agreed on the published history.** After reopening the ledger, the verifier rejected an earlier endpoint and recovered from incomplete reads. The process boundary matters here. The writer and verifier used separate processes running the same implementation. Independent byte fixtures supplied a separate check on the encoded formats.
+
 The [job register](Results/jobs.json) covers 20 runtime jobs, four analytical jobs, one synthetic tool control and one CodeQL evidence recovery job. The [archive collection](Results/Archives/) contains those 26 records and six separate platform archives. Only the runtime jobs contribute to the functional group count.
 
 | Question | Evidence | Result |
 |---|---|---|
 | Do the reference commitments agree with the specification? | [Appendix A comparison](Results/Evidence/17872556207.json) | All nine outputs matched in one comparison. |
 | Do the encoded artifacts match independent fixtures? | [DILITHIUM](Results/Evidence/17936973400.json) and [SPHINCSPLUS](Results/Evidence/17936662222.json) | Record, block, checkpoint and anchor encodings matched in both profiles. |
-| How does the ledger respond to storage refusal and boundary conditions? | [DILITHIUM](Results/Evidence/17943135149.json) and [SPHINCSPLUS](Results/Evidence/17942284408.json) | Four storage outcomes, three pagination cases and one proof-buffer case passed per profile. |
+| How does the ledger respond to storage refusal and boundary conditions? | [DILITHIUM](Results/Evidence/17943135149.json) and [SPHINCSPLUS](Results/Evidence/17942284408.json) | The writer refused to adopt a new head after a rejected overwrite. The proof check retried with exactly enough space after a short buffer. All eight cases passed per profile, including four storage cases, three pagination cases and one buffer check. |
 | How does the implementation handle resource and policy limits? | [DILITHIUM](Results/Evidence/17952983315.json) and [SPHINCSPLUS](Results/Evidence/17953625582.json) | Six allocation cases, the sequence limit and key-buffer cleanup on provider refusal passed per profile. |
 | Can a separate process adopt and verify an offline ledger? | [DILITHIUM](Results/Evidence/17955409300.json) and [SPHINCSPLUS](Results/Evidence/17956805396.json) | A verifier adopted a two-checkpoint history, reopened it, rejected an earlier audit endpoint and recovered after incomplete reads. Both processes used the same implementation. |
 | Which boundary conditions did the API checks exercise? | [DILITHIUM](Results/Evidence/17994268812.json) and [SPHINCSPLUS](Results/Evidence/17994741975.json) | 27 checks per profile covered encoding, capacity, indexing, policy, allocation, disposal and storage. |
@@ -56,6 +62,8 @@ The targets apply to the seven production units together in each profile. Every 
 
 ### Checkpoint and ledger properties
 
+The campaign asked whether the verifier can accept the expected sequence, what must precede acceptance and whether it can consume the same checkpoint twice. These are questions about a model of the protocol. The implementation checks below address specific calculations in C.
+
 The [Tamarin model](Formal/MCEL.spthy) starts with a provisioned head and models two ordered successors under a fixed signature profile. It represents canonical commitments by a free constructor, signatures by the built-in signing theory and verifier state by linear facts. The [proof log](Results/Evidence/17872706069.json) verifies one reachable trace and three universal statements.
 
 | Lemma | Verified statement |
@@ -67,7 +75,7 @@ The [Tamarin model](Formal/MCEL.spthy) starts with a provisioned head and models
 
 The witness establishes reachability under the model assumptions. Linear state represents consumption within one history. Restart recovery, key rotation and durable storage require separate evidence.
 
-CBMC verified [four size assertions](Results/Evidence/17952669947.json) for block length, key rotation payload length, proof path length and anchor reference length. It also verified [three ledger assertions](Results/Evidence/17956815243.json) for immediate checkpoint ordering, conversion of witness counts to byte lengths and query disposal calls. The seven assertions apply to the common x64 expansions under the documented model assumptions.
+The C Bounded Model Checker (CBMC) verified [four size assertions](Results/Evidence/17952669947.json) for block length, key rotation payload length, proof path length and anchor reference length. It also verified [three ledger assertions](Results/Evidence/17956815243.json) for immediate checkpoint ordering, conversion of witness counts to byte lengths and query disposal calls. The seven assertions apply to the common x64 expansions under the documented model assumptions.
 
 ### Source and API review
 
@@ -98,6 +106,8 @@ MCEL uses cSHAKE256 for domain separation, SHA3-256 for digest operations, the s
 The selected signature entry point declarations matched. The two changed implementation units also produced matching preprocessed output using the pinned headers under Linux x64 with GCC 14.2. This supports source compatibility for those settings. Binary and ARM equivalence require separate evidence. The hosted build uses the QSC revision above. The [snapshot inventory](../cmake/QSC-SNAPSHOT-SHA256.txt) identifies a separate source distribution.
 
 ## Requirements for full qualification
+
+**Conclusion.** The evidence supports the assessed record, proof and checkpoint behavior under the stated trust assumptions. Applications still need an independent reference for detecting rollback.
 
 The owner finalized the engineering assessment with **nine of eleven requirements satisfied within scope**. Two requirements apply to broader qualification under section 5. The [owner disposition](dispositions.json) retains the four evidence records below and defers additional execution.
 

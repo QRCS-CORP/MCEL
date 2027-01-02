@@ -1,8 +1,14 @@
-# Reading the qualification evidence
+# MCEL qualification results
 
-Each artifact number opens selected result text and the SHA-256 digest of each selected member. The [original archives](Archives/) retain the complete outputs. The [job register](jobs.json) maps each record to the GitHub run, job, archive digest, runner, workflow revision and individual checks. Workflow links identify the exact source used by each job.
+**Both DILITHIUM and SPHINCSPLUS passed 149 distinct functional groups.** The tests followed records from commitment through block sealing and signed publication to offline verification. They also checked how the public C implementation responds to incomplete input, refused writes and resource limits.
+
+[Assurance assessment](../README.md) · [Job register](jobs.json) · [Coverage](#coverage-by-translation-unit) · [Native platforms](#platform-provenance) · [Archive verification](#archive-verification)
 
 ## Runtime records
+
+Each row identifies the checks in one job per profile. The number in a profile column opens an extract with the observations and their SHA-256 digests. The workflow identifies the harness and build settings at the executed revision. The [original archives](Archives/) retain the complete outputs.
+
+For example, open the **Storage, pagination and proofs** row and read `contract.log`. The `STORE-03` check refused an overwrite and verified that the ledger did not adopt the new head. The `PROOF-01` check supplied a short buffer, then retried with the exact required capacity. Both passed in each profile.
 
 | Group | Checks per profile | DILITHIUM | SPHINCSPLUS | Recipe |
 |---|---:|---|---|---|
@@ -19,6 +25,10 @@ Each artifact number opens selected result text and the SHA-256 digest of each s
 
 **Counting the results.** Each profile records 200 group occurrences. The first four rows contain 51 groups. The instrumented sets of 37 and 14 repeat those same groups. The last four sets add 8, 7, 27 and 56 new groups. Removing the 51 repeats leaves **149 distinct groups per profile**. Both profiles use the same names, so the 400 occurrences represent 298 distinct combinations of profile and group. The separate platform jobs add no new group names.
 
+### What the checks exercised
+
+The 33 native groups exercised record commitments, block sealing, checkpoints, inclusion and consistency proofs, index changes, queries and recovery. The checks also covered invalid proof directions, record length and the integrity of a previously known head. The four supplemental groups covered a generated signing pair, a saved checkpoint head, checkpoint policy and a query by time and key.
+
 The native DILITHIUM record also contains the independent Appendix A comparison. Its nine outputs cover plaintext, ciphertext, one record, two Merkle roots, a block, two checkpoints and an anchor. The four wire checks compare record, block, checkpoint and anchor bytes. The two CTX checks cover independent policy histories and payload rules.
 
 The contract records separate callback outcomes, pagination and proof handling. ALLOC-01 through ALLOC-06 exercise recovery and ordering after allocation refusal. POLICY-01 checks the final successor and cursor exhaustion. KEY-01 checks native key-buffer cleanup when the substitute provider refuses a request.
@@ -29,7 +39,7 @@ API-01 through API-56 check status returns and boundary conditions in optimized 
 
 ## Coverage by translation unit
 
-The final LLVM exports agree for both profiles. Each fraction is covered over measured. The production boundary contains the seven MCEL translation units. Test fixtures and QSC sources are outside these totals.
+**Both profiles met the aggregate targets.** Each reached 98.35% of lines against a 95% target and 92.76% of branch outcomes against a 90% target. Each fraction below shows the count reached over the count measured. The two profiles produced the same totals. The production boundary contains the seven MCEL translation units. Test fixtures and QSC sources are outside these totals.
 
 | Source | Functions | Lines | Branch outcomes |
 |---|---:|---:|---:|
@@ -41,6 +51,8 @@ The final LLVM exports agree for both profiles. Each fraction is covered over me
 | proof.c | 8/8 | 370/385 | 164/172 |
 | query.c | 8/8 | 309/320 | 139/154 |
 | **Total** | **75/75** | **2,570/2,613** | **1,178/1,270** |
+
+The aggregate leaves 43 lines and 92 branch outcomes unobserved per profile. The index and Merkle units fell below 90% branch coverage individually. The acceptance threshold applies to the combined production code.
 
 The release API jobs used the retained profile counters to reproduce the prior LLVM measurements. The production build commands and source mappings matched in each profile. Merging each profile’s new counters once added 21 covered lines and 251 branch outcomes. All 251 mapped outcomes were reached.
 
@@ -81,6 +93,10 @@ The [CodeQL inventory](Evidence/17956291380.json) preserves the six analyses fro
 ## Platform provenance
 
 [Six CTest records](platforms.json) contain the original LastTest.log text, source revisions and job links. The [assessed run](https://github.com/QRCS-CORP/MCEL/actions/runs/51436235642) completed the four Linux and Windows jobs. Its two cancelled macOS jobs contribute no results. The two measured macOS ARM64 results come from [run 51434873282](https://github.com/QRCS-CORP/MCEL/actions/runs/51434873282) at the matching source revision shown in the report. These platform records confirm native behaviour and add no groups to the runtime count.
+
+## Conclusion
+
+The retained jobs support the [owner’s scoped decision](../index.json). The six platform records confirm where the 33 native groups ran. The broader instrumented results apply to the measured Linux builds. The [two remaining requirements](../README.md#requirements-for-full-qualification) concern the planned fuzzing workloads and timing and binary evidence.
 
 ## Archive verification
 
